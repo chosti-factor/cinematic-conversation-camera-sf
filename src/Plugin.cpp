@@ -6536,8 +6536,9 @@ namespace CCC
 			REX::WARN("NPCs' eyes: the look routine isn't as expected (another mod changed it, or another game version); NPCs keep looking into the camera");
 			return;
 		}
-		const std::int32_t   keep = 0xFFFFFA65;                          // the jne's own displacement
-		const std::uintptr_t target = at + kExpected.size() + keep;      // where it goes when the swap is skipped
+		std::int32_t keep = 0;  // the jne's own displacement (-0x59B)
+		std::memcpy(&keep, &found[9], sizeof(keep));
+		const std::uintptr_t target = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(at + kExpected.size()) + keep);  // where it goes when the swap is skipped
 		const std::int32_t   jump = static_cast<std::int32_t>(target - (at + 5));
 		std::array<std::uint8_t, 13> patch{};
 		patch.fill(0x90);  // nop
