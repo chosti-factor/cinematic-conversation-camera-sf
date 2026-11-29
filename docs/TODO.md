@@ -254,7 +254,7 @@ Wednesday the 25th, about two days earlier.
 ## From players (Nexus, 2026-11-28; 45 posts read, no bug reports)
 
 In order (the README Roadmap has the same):
-- [ ] 1.1.2's second part to test: Ikande's second conversation (from first person) still had his eyes
+- [x] (2026-11-29: works, Ikande's eyes on you) 1.1.2's second part to test: Ikande's second conversation (from first person) still had his eyes
       in the lens (the clip, 14:36): your own look-at point (PlayerCharacter::GetLookingAtLocation,
       ID 102782 +0x3B) is the camera's position when a camera test (ID 113408) says so, as from
       first person. A second patch, on the same switch, takes its head path. Tested: Ikande still
