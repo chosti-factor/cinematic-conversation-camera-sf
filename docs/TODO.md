@@ -239,11 +239,26 @@ In order (the README Roadmap has the same):
       TheDragonborn99; the most reported). Find the game's eye/head tracking target for
       1.16.244 and point it at your character's head; also covers your character looking at
       the wrong person. Promised to look into.
+      Lead (2026-11-29, Player Dialogue Overhaul's source, GPL, Nexus 18966; credit it if used):
+      the actors' look routine (Address Library ID 100797) swaps the point from
+      PlayerCharacter::GetLookingAtLocation (ID 102782, vtable slot 0x9E: your head when your
+      model is shown) for the camera's position whenever the dialogue camera is active and the
+      target is you, unless the dialogue camera state's flag +0x37E (a scene's imposed shot) is
+      set. They patch one byte at routine +0xC23 (`cmp byte ptr [rax+0x37E], 0`) to read a
+      padding byte, +0x383, which they keep equal to +0x37E, and set to 1 while you're on
+      screen: then NPCs look at your head. Setting +0x37E itself stopped the game choosing shots.
 - [ ] A switch to keep the camera on the NPC while your options are open (InterGalacThicc:
       "like in the vanilla game"). Promised "in the coming days". Easy.
 - [ ] Your character's voice quieter at a distance (mach1991, a player voice mod, Ikande in
       Ops): the audio listener follows the camera? Keep it at your character, or the voices'
       volume steady. Investigate first.
+      Lead (Player Dialogue Overhaul's source; credit it if used): Wwise's per-emitter output bus
+      volume (SetGameObjectOutputBusVolume) isn't exported, but its message is: the engine's
+      queue (ID 874897), reserve a message (ID 150737), type 0x14 with emitter +4, listener +0xC
+      (-1 = all), value +0x14 (gain 0-16), handled by ID 150730 / 151181. The line's sound is the
+      actor's high process +0x3C8, its audio object from WwiseActiveEventMgr (ID 938679) via ID
+      73423. Our case is likely distance attenuation from the listener at the camera, so first
+      find where the listener is placed.
 - [x] Tactical Cover: its custom camera and shoulder swap stopped working (Srcharles313). Its own
       design: it hooks slot 12 of ThirdPersonState's vtable too, finds CCC SF there (loaded
       first) and stands down unless the owner is on its sCameraChainModules (DDC.dll only).

@@ -68,6 +68,12 @@ listed here).
 | Camera Noise and Head Bob Edition | Camera | Reported incompatible by a player (1.1.0). On the Roadmap: why, and whether they can work together |
 | [Player Camera during dialogue](https://www.nexusmods.com/starfield/mods/17856) | Dialogue camera | Another dialogue camera mod (and one CCC SF builds on): use one or the other |
 
+## Likely incompatible: other dialogue camera mods
+
+| Mod | Area | Why |
+| --- | --- | --- |
+| [Player Dialogue Overhaul](https://www.nexusmods.com/starfield/mods/18966) | Your character speaking replies aloud; the dialogue camera | Untested. Its camera switches the game's own dialogue camera between you and the NPC, which CCC SF drives too: use one or the other for the camera (it has `bCameraWhileSpeaking=0` and `bCameraWhileChoosing=0` to leave the camera alone; whether its voice then works alongside CCC SF is to be tested). Its own code (GPL, 0.47.1), not CCC SF's |
+
 ## Likely incompatible (untested)
 
 | Mod or setting | Why |
