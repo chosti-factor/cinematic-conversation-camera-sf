@@ -12,9 +12,10 @@ to the log for testing.
   issue). The game's look routine swaps the point an NPC looks at for the camera's position
   whenever you're the one they look at and the dialogue camera is up; with the game's own
   camera, at your eyes, that's much the same point, but with this mod's shots it's the lens
-  across the room. That swap is now skipped, so they look at your head. Hidden setting
-  `bNpcsLookAtYou` ([Director], default 1; read at the game's start); the log says
-  "NPCs' eyes: ...".
+  across the room. While this mod films a conversation, that swap is now skipped, so they
+  look at your head; everywhere else (quest scenes left to the game's camera, intercoms, ship
+  hails) the game decides as before. Hidden setting `bNpcsLookAtYou` ([Director], default 1;
+  read at the game's start); the log says "NPCs' eyes: ...".
 - A crash on talking through an intercom (Akila's bank hostage quest), and a crash or hang in a
   mod's quest whose conversation turns to a dartboard: the one talking was an object, not a
   person, and the mod read a person's seat, race and voice from it. Conversations with an

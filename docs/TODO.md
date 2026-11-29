@@ -236,7 +236,8 @@ Wednesday the 25th, about two days earlier.
 
 In order (the README Roadmap has the same):
 - [ ] 1.1.2 to test: NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
-      saying "NPCs' eyes: NPCs look at your character"; the Akila bank intercom (no crash, the
+      saying "NPCs' eyes: NPCs look at your character"; a ship hail (the other captain still
+      looks at you through the screen); the Akila bank intercom (no crash, the
       game's camera; the log "isn't a person"); ordinary conversations unchanged. Then release.
 - [x] (1.1.2, written; to test) NPCs' eyes on the camera, not on you (Srcharles313, mach1991 with Ikande's interrogation,
       TheDragonborn99; the most reported). Find the game's eye/head tracking target for
@@ -252,9 +253,11 @@ In order (the README Roadmap has the same):
       screen: then NPCs look at your head. Setting +0x37E itself stopped the game choosing shots.
       1.1.2 (the user: use the idea, no code from it, no credit): our own way, checked against
       Starfield.exe (tools in the session scratchpad: Address Library v5 reader + objdump): the
-      test at +0xC23 and its jne become one jmp to the jne's target, so the swap never happens
-      (also with the game's own camera, where you're beside the lens anyway). PatchNpcsLookAtYou,
-      at load, bytes checked first; bNpcsLookAtYou ([Director], hidden).
+      test at +0xC23 jumps to 32 bytes of ours (in the trampoline) that also take the jne's
+      keep-the-point path while a switch is on: on only while this mod films the conversation,
+      so the game's own camera (quest scenes, intercoms, ship hails) is as vanilla.
+      PatchNpcsLookAtYou at load (bytes checked first), NpcsLookAtYou from the main thread;
+      bNpcsLookAtYou ([Director], hidden). Test a ship hail too.
 - [ ] A switch to keep the camera on the NPC while your options are open (InterGalacThicc:
       "like in the vanilla game"). Promised "in the coming days". Easy.
 - [ ] Your character's voice quieter at a distance (mach1991, a player voice mod, Ikande in

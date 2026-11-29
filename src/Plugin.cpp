@@ -260,6 +260,7 @@ namespace CCC
 		// loading screen (a later save loaded). Until then this mod neither films people talking
 		// nor takes the conversation camera.
 		std::atomic<bool>                     g_beforeCharGen{ false };
+		void NpcsLookAtYou(bool a_on);  // 1.1.2: NPCs' eyes on you while this mod films (defined at the end)
 		bool                                  g_restoreFirstPersonPending = false;
 		bool                                  g_filmThirdPerson = false;  // filming from first person: the game is in third person for it (0.8.8)
 		// Your own conversation started while filming had put the game in third person (0.9.38:
@@ -6330,6 +6331,7 @@ namespace CCC
 				{
 					const auto&  st = Settings::Get();
 					const bool   live = g_state.active && !g_state.handedBack && !g_state.smallSpeaker;
+					NpcsLookAtYou(live && st.enabled);  // 1.1.2: NPCs' eyes on you while this mod films
 					static float lastDistance = -1.0f;
 					if (live && st.focusOnSubject && ReadBlurRecords()) {
 						g_blurReady.store(true, std::memory_order_release);
@@ -6514,20 +6516,24 @@ namespace CCC
 	// mod's shots it's the camera across the room, so their eyes went to the lens. Read from the
 	// executable (2026-11-29):
 	//   +0xC23  80 B8 7E 03 00 00 00  cmp byte ptr [rax+0x37E], 0
-	//   +0xC2A  0F 85 65 FA FF FF     jne +0x695 (the path that keeps the looked-at point)
+	//   +0xC2A  0F 85 65 FA FF FF     jne -0x59B (the path that keeps the looked-at point)
 	//   +0xC30  ... the swap: the camera node's world position into the look point
-	// The test and its jump become one jump to the path that keeps the point, so NPCs always look
-	// at you in conversations: with the game's own camera too (quest scenes left to it), where you
-	// are next to the lens anyway. Written once, at the game's start, before any actor updates;
-	// the bytes are checked first, and nothing is written unless they're exactly these.
+	// The test now jumps to a few bytes of our own (next to the game, in the plugin's trampoline)
+	// that also take the keep-the-point path while this mod films the conversation, a switch it
+	// sets (NpcsLookAtYou below) and the game never sees. Everywhere else (quest scenes left to the
+	// game's camera, intercoms, ship hails, the mod off) the game decides as it always has. Written
+	// once, at the game's start, before any actor updates; the bytes are checked first, and nothing
+	// is written unless they're exactly these.
+	std::atomic<std::uint8_t*> g_npcsLookAtYouSwitch{ nullptr };
+
 	void PatchNpcsLookAtYou()
 	{
 		const auto& s = Settings::Get();
-		if (!s.enabled || !s.npcsLookAtYou) {
-			REX::INFO("NPCs' eyes: left as the game has them ({})", !s.enabled ? "the mod is off" : "bNpcsLookAtYou=0");
+		if (!s.npcsLookAtYou) {
+			REX::INFO("NPCs' eyes: left as the game has them (bNpcsLookAtYou=0)");
 			return;
 		}
-		constexpr std::uint64_t kActorLookUpdate = 100797;
+		constexpr std::uint64_t  kActorLookUpdate = 100797;
 		constexpr std::uintptr_t kCameraTest = 0xC23;
 		constexpr std::array<std::uint8_t, 13> kExpected{ 0x80, 0xB8, 0x7E, 0x03, 0x00, 0x00, 0x00, 0x0F, 0x85, 0x65, 0xFA, 0xFF, 0xFF };
 		const auto at = REL::ID(kActorLookUpdate).address() + kCameraTest;
@@ -6538,17 +6544,87 @@ namespace CCC
 		}
 		std::int32_t keep = 0;  // the jne's own displacement (-0x59B)
 		std::memcpy(&keep, &found[9], sizeof(keep));
-		const std::uintptr_t target = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(at + kExpected.size()) + keep);  // where it goes when the swap is skipped
-		const std::int32_t   jump = static_cast<std::int32_t>(target - (at + 5));
+		const auto keepPath = static_cast<std::uintptr_t>(static_cast<std::intptr_t>(at + kExpected.size()) + keep);
+		const auto swapPath = at + kExpected.size();
+
+		// Our few bytes: within 2 GB of the game (the trampoline), so every jump is a rel32.
+		//   +0   cmp byte ptr [rip+switch], 0      80 3D <rel32> 00
+		//   +7   jne keepPath                       0F 85 <rel32>
+		//   +13  cmp byte ptr [rax+0x37E], 0       the game's own test, as it was
+		//   +20  jne keepPath                       0F 85 <rel32>
+		//   +26  jmp swapPath                       E9 <rel32>
+		//   +31  the switch (0 = as the game does, 1 = keep the point: you)
+		constexpr std::size_t kSize = 32;
+		auto* cave = static_cast<std::uint8_t*>(REL::GetTrampoline().allocate(kSize));
+		if (!cave) {
+			REX::WARN("NPCs' eyes: no room next to the game for the switch; NPCs keep looking into the camera");
+			return;
+		}
+		const auto base = reinterpret_cast<std::uintptr_t>(cave);
+		const auto rel = [](std::uintptr_t a_from, std::uintptr_t a_to) {
+			const auto d = static_cast<std::intptr_t>(a_to) - static_cast<std::intptr_t>(a_from);
+			return static_cast<std::int32_t>(d);
+		};
+		const auto fits = [](std::uintptr_t a_from, std::uintptr_t a_to) {
+			const auto d = static_cast<std::intptr_t>(a_to) - static_cast<std::intptr_t>(a_from);
+			return d >= INT32_MIN && d <= INT32_MAX;
+		};
+		if (!fits(at + 5, base) || !fits(base + 13, keepPath) || !fits(base + 31, swapPath)) {
+			REX::WARN("NPCs' eyes: the switch landed too far from the game; NPCs keep looking into the camera");
+			return;
+		}
+		std::array<std::uint8_t, kSize> code{};
+		std::size_t                    i = 0;
+		const auto put = [&](std::initializer_list<std::uint8_t> a_bytes) {
+			for (const auto b : a_bytes) {
+				code[i++] = b;
+			}
+		};
+		const auto put32 = [&](std::int32_t a_value) {
+			std::memcpy(&code[i], &a_value, sizeof(a_value));
+			i += sizeof(a_value);
+		};
+		put({ 0x80, 0x3D });
+		put32(rel(base + 7, base + 31));
+		put({ 0x00 });
+		put({ 0x0F, 0x85 });
+		put32(rel(base + 13, keepPath));
+		put({ 0x80, 0xB8, 0x7E, 0x03, 0x00, 0x00, 0x00 });
+		put({ 0x0F, 0x85 });
+		put32(rel(base + 26, keepPath));
+		put({ 0xE9 });
+		put32(rel(base + 31, swapPath));
+		put({ 0x00 });  // the switch, off
+		std::memcpy(cave, code.data(), code.size());
+
 		std::array<std::uint8_t, 13> patch{};
-		patch.fill(0x90);  // nop
-		patch[0] = 0xE9;   // jmp rel32
+		patch.fill(0x90);  // nop (never reached: the jump leaves first)
+		patch[0] = 0xE9;   // jmp rel32 to our bytes
+		const auto jump = rel(at + 5, base);
 		std::memcpy(&patch[1], &jump, sizeof(jump));
 		if (!REL::WriteSafe(at, patch.data(), patch.size())) {
 			REX::WARN("NPCs' eyes: couldn't write to the look routine; NPCs keep looking into the camera");
 			return;
 		}
-		REX::INFO("NPCs' eyes: NPCs look at your character in conversations, not into the camera (the look routine at +{:X})", at - REX::FModule::GetExecutingModule().GetBaseAddress());
+		g_npcsLookAtYouSwitch.store(cave + 31, std::memory_order_release);
+		REX::INFO("NPCs' eyes: NPCs look at your character while this mod films a conversation (the look routine at +{:X})",
+			at - REX::FModule::GetExecutingModule().GetBaseAddress());
+	}
+
+	// On while this mod films the conversation you're in (not one left to the game's camera).
+	void NpcsLookAtYou(bool a_on)
+	{
+		auto* sw = g_npcsLookAtYouSwitch.load(std::memory_order_acquire);
+		if (!sw) {
+			return;
+		}
+		const std::uint8_t value = a_on ? 1 : 0;
+		if (std::atomic_ref<std::uint8_t>{ *sw }.load(std::memory_order_relaxed) != value) {
+			std::atomic_ref<std::uint8_t>{ *sw }.store(value, std::memory_order_release);
+			if (Settings::Get().debugLog) {
+				REX::INFO("NPCs' eyes: {}", a_on ? "on you (this mod films the conversation)" : "as the game has them");
+			}
+		}
 	}
 }
 
@@ -6574,7 +6650,7 @@ namespace
 SFSE_PLUGIN_PRELOAD(const SFSE::PreLoadInterface* a_sfse)
 {
 	KeepPreviousLog();
-	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 160 });
+	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 256 });  // 1.1.2: +32 for the NPCs' eyes switch
 	return true;
 }
 

@@ -40,7 +40,7 @@ Last updated: 1.1.2 (2026-11-29).
 | `bReactionShotsPlayer` | -1 | Director | Reaction shots of you |
 | `bChoiceCloseUpsPlayer` | -1 | Director | Close-up of you on skill choices |
 | `bFacePlayer` | 1 | Director | Your expressions |
-| `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera (1.1.2; read at the game's start) |
+| `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera, in the conversations this mod films (1.1.2; read at the game's start) |
 
 ## [Camera]
 

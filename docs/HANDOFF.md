@@ -75,8 +75,10 @@ Last updated: 1.1.2 (2026-11-29).
 
 ## Where things stand (2026-11-29, 1.1.2)
 
-- 1.1.2 (test build): NPCs look at you, not into the camera (a 13-byte patch of the actors' look
-  routine, ID 100797 +0xC23, written at load after checking the bytes; `bNpcsLookAtYou`), and
+- 1.1.2 (test build): NPCs look at you, not into the camera, while this mod films (the actors'
+  look routine, ID 100797 +0xC23: its test jumps to 32 bytes of ours in the trampoline, which
+  skip the camera swap while a switch is on; NpcsLookAtYou sets it from the main thread when a
+  conversation is live; written at load after checking the bytes; `bNpcsLookAtYou`), and
   conversations with an object speaker (intercoms) left to the game's camera (they crashed).
   Reverse engineering: Starfield.exe and the Address Library bin are in the session uploads
   (`/mnt/user-data/uploads/Starfield/Starfield.exe`, versionlib v5 = a header of 96 bytes then
