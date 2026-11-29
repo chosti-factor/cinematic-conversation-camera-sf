@@ -4,7 +4,7 @@ A working list for the Nexus page: which mods work with Cinematic Conversation C
 which don't, and what still needs a test. Grouped by how sure we are. Game version
 1.16.244; CCC SF 0.9.27 to 1.1.1.
 
-Last updated: 1.1.1 (2026-11-28: players' reports on Nexus).
+Last updated: 1.1.2 (2026-11-29: Tactical Cover's update).
 
 ## What CCC SF touches (why some mods matter and most don't)
 
@@ -32,7 +32,7 @@ listed here).
 
 | Mod | Area | Notes |
 | --- | --- | --- |
-| [Tactical Cover](https://www.nexusmods.com/starfield/mods/18915) | Third-person camera (cover) | Works with one line in `Data\SFSE\Plugins\TacticalCover.ini`, under `[Camera]`: `sCameraChainModules=DDC.dll,CinematicConversationCameraSF.dll` (tested 2026-11-28 with 1.1.1: its log says its camera is chained in front of CCC SF's; cover, its camera and conversations all work). Without it, Tactical Cover finds CCC SF on the third-person camera and turns its own camera and shoulder swap off, as it's designed to with any mod it doesn't know. Its author has been asked to add CCC SF to its default list |
+| [Tactical Cover](https://www.nexusmods.com/starfield/mods/18915) | Third-person camera (cover) | Works out of the box from its update after 1.0.0 (its author added CCC SF to its default list, 2026-11-28). With its 1.0.0: one line in `Data\SFSE\Plugins\TacticalCover.ini`, under `[Camera]`: `sCameraChainModules=DDC.dll,CinematicConversationCameraSF.dll` (tested 2026-11-28 with 1.1.1: its log says its camera is chained in front of CCC SF's; cover, its camera and conversations all work). Without it, Tactical Cover finds CCC SF on the third-person camera and turns its own camera and shoulder swap off, as it's designed to with any mod it doesn't know. Its author has been asked to add CCC SF to its default list |
 | [SFSE Menu Framework](https://www.nexusmods.com/starfield/mods/18201) | Settings page | Optional; gives CCC SF its in-game settings page (F1). One crash in its own code in the 1.0 test (its window-blur build, in its window handling; none of CCC SF on the stack), not seen again |
 | [rbtUI2](https://www.nexusmods.com/starfield/mods/17873) | HUD reskin, including the HUD message layer | Letterbox, subtitle in the bar and messages all work |
 | [Enhanced Subtitles](https://www.nexusmods.com/starfield/mods/1914) | Subtitles | Tested (0.9.28): CCC SF moves its taller, higher subtitle into the bottom bar. No cost to the frame rate (59.5 fps in the same conversation as without it, once other apps were closed) |

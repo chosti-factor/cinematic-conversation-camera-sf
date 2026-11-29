@@ -3,7 +3,7 @@
 The working list from now to the 1.0 public beta. Ticked as things are done; anything that
 runs out of time moves to "Moved to after 1.0" at the bottom, on the user's call.
 
-Last updated: 1.1.1 (2026-11-28). Dates assume the Friday 27 November release; for
+Last updated: 1.1.2 (2026-11-29). Dates assume the Friday 27 November release; for
 Wednesday the 25th, about two days earlier.
 
 ## 1. Starts and exits (now to about 19 Nov)
@@ -235,7 +235,10 @@ Wednesday the 25th, about two days earlier.
 ## From players (Nexus, 2026-11-28; 45 posts read, no bug reports)
 
 In order (the README Roadmap has the same):
-- [ ] NPCs' eyes on the camera, not on you (Srcharles313, mach1991 with Ikande's interrogation,
+- [ ] 1.1.2 to test: NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
+      saying "NPCs' eyes: NPCs look at your character"; the Akila bank intercom (no crash, the
+      game's camera; the log "isn't a person"); ordinary conversations unchanged. Then release.
+- [x] (1.1.2, written; to test) NPCs' eyes on the camera, not on you (Srcharles313, mach1991 with Ikande's interrogation,
       TheDragonborn99; the most reported). Find the game's eye/head tracking target for
       1.16.244 and point it at your character's head; also covers your character looking at
       the wrong person. Promised to look into.
@@ -247,6 +250,11 @@ In order (the README Roadmap has the same):
       set. They patch one byte at routine +0xC23 (`cmp byte ptr [rax+0x37E], 0`) to read a
       padding byte, +0x383, which they keep equal to +0x37E, and set to 1 while you're on
       screen: then NPCs look at your head. Setting +0x37E itself stopped the game choosing shots.
+      1.1.2 (the user: use the idea, no code from it, no credit): our own way, checked against
+      Starfield.exe (tools in the session scratchpad: Address Library v5 reader + objdump): the
+      test at +0xC23 and its jne become one jmp to the jne's target, so the swap never happens
+      (also with the game's own camera, where you're beside the lens anyway). PatchNpcsLookAtYou,
+      at load, bytes checked first; bNpcsLookAtYou ([Director], hidden).
 - [ ] A switch to keep the camera on the NPC while your options are open (InterGalacThicc:
       "like in the vanilla game"). Promised "in the coming days". Easy.
 - [ ] Your character's voice quieter at a distance (mach1991, a player voice mod, Ikande in
@@ -259,7 +267,21 @@ In order (the README Roadmap has the same):
       actor's high process +0x3C8, its audio object from WwiseActiveEventMgr (ID 938679) via ID
       73423. Our case is likely distance attenuation from the listener at the camera, so first
       find where the listener is placed.
-- [x] Tactical Cover: its custom camera and shoulder swap stopped working (Srcharles313). Its own
+- [x] (1.1.2, written; to test) An intercom crash (Akila's bank hostage quest; three reports
+      on the Bugs tab) and a crash or hang in the mod Double Out's dartboard conversation
+      (Chronicles5): the speaker was an object, cast to an Actor (seat, race, voice reads). Now
+      an object speaker leaves the conversation to the game's camera to its end. If Double Out
+      still hangs, ask for the log: it may be a scene camera action on an object instead.
+- [ ] From players, 2026-11-29 (Nexus page 1-3): your character invisible but for the clothes
+      in conversations from first person (MemoryKill; switching to third person first avoids
+      it); Darkstar Astrodynamics' notes removed and re-added at each conversation start, with a
+      stutter and messages (Jimmbalaya; likely the full-body rebuild's 3D refresh, which reloads
+      the player's model and its inventory items); a patch for Horizon UI (Solus543: it shows the
+      vanilla and its own dialogue options); camera height on wide shots (absentpassenger:
+      the preset editor); "Mass Effect" style, the camera on whoever speaks, on you only once
+      you've picked (NeoKingArthur; ties in with the camera on the NPC while you choose).
+      Russian translation from kopasov: optional file on Nexus (the user).
+- [x] Tactical Cover (its update after 1.0.0 has CCC SF on its default list): its custom camera and shoulder swap stopped working (Srcharles313). Its own
       design: it hooks slot 12 of ThirdPersonState's vtable too, finds CCC SF there (loaded
       first) and stands down unless the owner is on its sCameraChainModules (DDC.dll only).
       CCC SF's hook always calls the original first, so chaining is safe. Fixed by the line

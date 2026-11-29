@@ -4,7 +4,7 @@ Every setting the mod reads, where it goes, its default, and whether it's on the
 settings page or hidden. The INI explains each one in full; this is the reference. How the
 layout came about (the reviews, what moved where and why): [INI_HISTORY.md](INI_HISTORY.md).
 
-Last updated: 1.0.0 (2026-11-25).
+Last updated: 1.1.2 (2026-11-29).
 
 - **The INI:** `Data\SFSE\Plugins\CinematicConversationCameraSF.ini`. Your own changes go in
   `CinematicConversationCameraSF_user.ini` (same folder, same section names), which updates
@@ -40,6 +40,7 @@ Last updated: 1.0.0 (2026-11-25).
 | `bReactionShotsPlayer` | -1 | Director | Reaction shots of you |
 | `bChoiceCloseUpsPlayer` | -1 | Director | Close-up of you on skill choices |
 | `bFacePlayer` | 1 | Director | Your expressions |
+| `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera (1.1.2; read at the game's start) |
 
 ## [Camera]
 

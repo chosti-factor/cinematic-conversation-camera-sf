@@ -1920,8 +1920,28 @@ namespace CCC
 					return;
 				}
 			}
+			// 1.1.2 (players' reports on Nexus: a crash on talking through the intercom in Akila's bank
+			// hostage quest; a crash or a hang in a mod's quest whose conversation turns to a dartboard):
+			// the one talking isn't a person but an object (an intercom, a terminal, a sign). The shots
+			// are built around a person's head, and what follows reads a person's seat, race, voice and
+			// face, which an object doesn't have (the reads went into whatever lay past its record). So
+			// the game's own camera keeps the conversation, to its end.
+			static bool objectSpoke = false;
 			if (!speaker || !player || speaker == player) {
+				objectSpoke = false;
 				return Skip(std::format("no dialogue speaker (camera state {}, speaker {:p})", stateIndex, static_cast<void*>(speaker)));
+			}
+			if (!speaker->IsActor() || objectSpoke) {
+				if (!objectSpoke) {
+					objectSpoke = true;
+					std::uint32_t type = 0, id = 0;
+					const char*   editorId = nullptr;
+					const auto    base = speaker->GetBaseObject();
+					ReadFormInfo(reinterpret_cast<std::uintptr_t>(base.get()), type, id, editorId);
+					REX::INFO("Speaker {:08X} isn't a person (form type {}, base {:08X} '{}'): the game's camera keeps this conversation",
+						speaker->GetFormID(), std::to_underlying(speaker->GetFormType()), id, editorId ? editorId : "");
+				}
+				return Skip("the speaker isn't a person (an intercom or another object); the game's camera keeps the conversation");
 			}
 			if (!inDialogueState) {
 				// Not fatal: the hook only runs while the dialogue camera updates, so a state
@@ -6277,7 +6297,7 @@ namespace CCC
 					static auto lastLogged = std::chrono::steady_clock::time_point{};
 					const int   serial = g_lineSerial.load(std::memory_order_acquire);
 					const auto  tick = std::chrono::steady_clock::now();
-					if (talking && (!wasTalking || (serial != lastSerial && tick - lastLogged > 500ms))) {
+					if (talking && speaker->IsActor() && (!wasTalking || (serial != lastSerial && tick - lastLogged > 500ms))) {
 						OnSpeakerLine(static_cast<RE::Actor*>(speaker));
 						lastLogged = tick;
 					}
@@ -6484,6 +6504,51 @@ namespace CCC
 			}
 		}
 	}
+
+	// 1.1.2 (players' reports on Nexus, the most reported issue): NPCs looked into the camera
+	// instead of at your character. The actors' look routine (Address Library 100797, Starfield
+	// 1.16.244 +190E8A0) takes the point to look at from the one looked at (for you, your head),
+	// then, when that's you and the player camera is in its dialogue state, swaps in the position
+	// of the scene's camera, unless the dialogue camera state's byte +0x37E is set (a shot a scene
+	// imposed). With the game's own camera, at your eyes, that's much the same point; with this
+	// mod's shots it's the camera across the room, so their eyes went to the lens. Read from the
+	// executable (2026-11-29):
+	//   +0xC23  80 B8 7E 03 00 00 00  cmp byte ptr [rax+0x37E], 0
+	//   +0xC2A  0F 85 65 FA FF FF     jne +0x695 (the path that keeps the looked-at point)
+	//   +0xC30  ... the swap: the camera node's world position into the look point
+	// The test and its jump become one jump to the path that keeps the point, so NPCs always look
+	// at you in conversations: with the game's own camera too (quest scenes left to it), where you
+	// are next to the lens anyway. Written once, at the game's start, before any actor updates;
+	// the bytes are checked first, and nothing is written unless they're exactly these.
+	void PatchNpcsLookAtYou()
+	{
+		const auto& s = Settings::Get();
+		if (!s.enabled || !s.npcsLookAtYou) {
+			REX::INFO("NPCs' eyes: left as the game has them ({})", !s.enabled ? "the mod is off" : "bNpcsLookAtYou=0");
+			return;
+		}
+		constexpr std::uint64_t kActorLookUpdate = 100797;
+		constexpr std::uintptr_t kCameraTest = 0xC23;
+		constexpr std::array<std::uint8_t, 13> kExpected{ 0x80, 0xB8, 0x7E, 0x03, 0x00, 0x00, 0x00, 0x0F, 0x85, 0x65, 0xFA, 0xFF, 0xFF };
+		const auto at = REL::ID(kActorLookUpdate).address() + kCameraTest;
+		std::array<std::uint8_t, 13> found{};
+		if (!SafeCopy(found.data(), reinterpret_cast<const void*>(at), found.size()) || found != kExpected) {
+			REX::WARN("NPCs' eyes: the look routine isn't as expected (another mod changed it, or another game version); NPCs keep looking into the camera");
+			return;
+		}
+		const std::int32_t   keep = 0xFFFFFA65;                          // the jne's own displacement
+		const std::uintptr_t target = at + kExpected.size() + keep;      // where it goes when the swap is skipped
+		const std::int32_t   jump = static_cast<std::int32_t>(target - (at + 5));
+		std::array<std::uint8_t, 13> patch{};
+		patch.fill(0x90);  // nop
+		patch[0] = 0xE9;   // jmp rel32
+		std::memcpy(&patch[1], &jump, sizeof(jump));
+		if (!REL::WriteSafe(at, patch.data(), patch.size())) {
+			REX::WARN("NPCs' eyes: couldn't write to the look routine; NPCs keep looking into the camera");
+			return;
+		}
+		REX::INFO("NPCs' eyes: NPCs look at your character in conversations, not into the camera (the look routine at +{:X})", at - REX::FModule::GetExecutingModule().GetBaseAddress());
+	}
 }
 
 namespace
@@ -6560,6 +6625,8 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 			REX::WARN("Could not install the conversation lens hook; conversations keep the game's 30 degree lens");
 		}
 	}
+
+	CCC::PatchNpcsLookAtYou();
 
 	CCC::g_mainThreadId = ::GetCurrentThreadId();
 	if (const auto* tasks = SFSE::GetTaskInterface()) {

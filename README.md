@@ -20,7 +20,7 @@ this mod draws on.
 
 On Nexus Mods: [Cinematic Conversation Camera for Starfield](https://www.nexusmods.com/starfield/mods/18926) (since 2026-11-27).
 
-Last updated: 1.1.1 (2026-11-28).
+Last updated: 1.1.2 (2026-11-29).
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -227,16 +227,18 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
-- **(Player feedback)** NPCs' eyes looking into the camera rather than at your character,
-  most noticeable in close-ups (several reports). Their eyes follow where the game thinks its camera is, while this
-  mod moves only what's on screen; the fix points them at your character's head. Needs the
-  game's eye and head tracking, as does your character looking at the wrong person (below).
+- **(Player feedback)** NPCs' eyes looking into the camera rather than at your character:
+  fixed in 1.1.2 (a test build), to be tested in play.
 - **(Player feedback)** An option to keep the camera on the NPC while you choose your reply,
   as in vanilla.
 - **(Player feedback)** Your character's voice quieter when the camera is far away (with a
   player voice mod): the
   game hears from the camera, so distance turns it down. Keep it at your character's ears, or
   voices at a steady level.
+- **(Player feedback)** Your character invisible but for the clothes in some conversations
+  from first person.
+- **(Player feedback)** Darkstar Astrodynamics' notes taken out and given back at the start of
+  each conversation (a stutter and item messages).
 - **(Player feedback)** Camera Noise and Head Bob Edition: reported incompatible; find out why, and make the two work
   together if they can.
 - Cleaner cuts in conversations with three or more people (1.0 test: good overall,
@@ -263,6 +265,7 @@ High priority:
   camera action runs, this mod's otherwise. Built on the scene logs gathered from 0.9.20 on.
 
 Medium priority:
+- **(Player feedback)** A patch for Horizon UI's dialogue options.
 - **(Player feedback)** A controller button to switch presets (and maybe the shot) on the fly, as U does on the
   keyboard (the D-pad was suggested).
 - **(Player feedback)** A key to switch between this mod's camera and the vanilla one in the
@@ -368,9 +371,8 @@ with it; UI mods work as long as the dialogue options list and the subtitle keep
 places in the game's menus. [AutoZoom](https://www.nexusmods.com/starfield/mods/10543) (the one
 that switches to first person indoors) is only partially compatible: it caused freezes of your
 character's body and of the ship in the 1.0 test. [Tactical Cover](https://www.nexusmods.com/starfield/mods/18915)
-works with one line in its `TacticalCover.ini`, under `[Camera]`:
-`sCameraChainModules=DDC.dll,CinematicConversationCameraSF.dll` (its own camera and shoulder
-swap switch off without it).
+works with it out of the box from its update after 1.0.0; with its 1.0.0, add
+`CinematicConversationCameraSF.dll` to `sCameraChainModules` in its `TacticalCover.ini`.
 
 ## Known issues
 
