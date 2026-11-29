@@ -230,7 +230,7 @@ Wednesday the 25th, about two days earlier.
 - [x] Live on Nexus, 2026-11-27: https://www.nexusmods.com/starfield/mods/18926. Public beta on Nexus with 1.1.0 (the user, 2026-11-26: 1.0.3 tested, so the launch build is
       1.1.0, not 1.0.0): Friday 27 Nov, 9-11 am Central. The page is set up but for images and
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
-- [ ] Reddit (r/starfieldmods) the Saturday after, 9 am-1 pm Central
+- [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
 ## From players (Nexus, 2026-11-28; 45 posts read, no bug reports)
 
