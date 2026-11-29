@@ -6524,6 +6524,8 @@ namespace CCC
 	// game's camera, intercoms, ship hails, the mod off) the game decides as it always has. Written
 	// once, at the game's start, before any actor updates; the bytes are checked first, and nothing
 	// is written unless they're exactly these.
+	namespace  // with the declaration near the top (both in this file's unnamed namespace)
+	{
 	std::atomic<std::uint8_t*> g_npcsLookAtYouSwitch{ nullptr };
 
 	void PatchNpcsLookAtYou()
@@ -6625,6 +6627,7 @@ namespace CCC
 				REX::INFO("NPCs' eyes: {}", a_on ? "on you (this mod films the conversation)" : "as the game has them");
 			}
 		}
+	}
 	}
 }
 
