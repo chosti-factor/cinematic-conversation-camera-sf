@@ -254,7 +254,11 @@ Wednesday the 25th, about two days earlier.
 ## From players (Nexus, 2026-11-28; 45 posts read, no bug reports)
 
 In order (the README Roadmap has the same):
-- [x] 1.1.2 tested (2026-11-29: eyes on you, the intercom fine twice, a hail untouched; Ikande checked before the release): NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
+- [ ] 1.1.2's second part to test: Ikande's second conversation (from first person) still had his eyes
+      in the lens (the clip, 14:36): your own look-at point (PlayerCharacter::GetLookingAtLocation,
+      ID 102782 +0x3B) is the camera's position when a camera test (ID 113408) says so, as from
+      first person. A second patch, on the same switch, takes its head path. Test Ikande again.
+- [x] 1.1.2 tested (2026-11-29: eyes on you, the intercom fine twice, a hail untouched): NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
       saying "NPCs' eyes: NPCs look at your character"; a ship hail (the other captain still
       looks at you through the screen); the Akila bank intercom (no crash, the
       game's camera; the log "isn't a person"); ordinary conversations unchanged. Then release.

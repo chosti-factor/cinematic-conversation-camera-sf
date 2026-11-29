@@ -6611,6 +6611,74 @@ namespace CCC
 		g_npcsLookAtYouSwitch.store(cave + 31, std::memory_order_release);
 		REX::INFO("NPCs' eyes: NPCs look at your character while this mod films a conversation (the look routine at +{:X})",
 			at - REX::FModule::GetExecutingModule().GetBaseAddress());
+
+		// 1.1.2 (the user's test: Ikande, in a conversation started from first person, still looked
+		// into the lens): the point the look routine keeps is your own "looking at" location
+		// (PlayerCharacter::GetLookingAtLocation, Address Library 102782, +1A52340), and that one
+		// is itself the camera's position whenever a camera test says so (ID 113408, which the
+		// dialogue camera state's flags and the view decide): from first person, your eyes are the
+		// camera. Read from the executable:
+		//   +0x3B  84 C0         test al, al          (the camera test's answer)
+		//   +0x3D  74 2A         je +0x2A             (no: your head, from your character's 3D)
+		//   +0x3F  48 8B D6      mov rdx, rsi         (yes: the camera's position follows)
+		// The same switch makes it take the "no" path, so it's your head (the full body is built
+		// for the conversation); with the switch off, the game decides as always.
+		constexpr std::uint64_t  kPlayerLookingAt = 102782;
+		constexpr std::uintptr_t kCameraAnswer = 0x3B;
+		constexpr std::array<std::uint8_t, 7> kExpected2{ 0x84, 0xC0, 0x74, 0x2A, 0x48, 0x8B, 0xD6 };
+		const auto at2 = REL::ID(kPlayerLookingAt).address() + kCameraAnswer;
+		std::array<std::uint8_t, 7> found2{};
+		if (!SafeCopy(found2.data(), reinterpret_cast<const void*>(at2), found2.size()) || found2 != kExpected2) {
+			REX::WARN("NPCs' eyes: your own look-at point isn't as expected; from first person, NPCs may still look into the camera");
+			return;
+		}
+		const auto headPath = at2 + 4 + static_cast<std::int8_t>(found2[3]);  // the je's target
+		const auto cameraPath = at2 + kExpected2.size();                         // after the mov
+		//   +0   cmp byte ptr [rip+switch], 0   80 3D <rel32> 00
+		//   +7   jne headPath                    0F 85 <rel32>
+		//   +13  test al, al                     84 C0
+		//   +15  je headPath                     0F 84 <rel32>
+		//   +21  mov rdx, rsi                    48 8B D6
+		//   +24  jmp cameraPath                  E9 <rel32>
+		constexpr std::size_t kSize2 = 32;
+		auto* cave2 = static_cast<std::uint8_t*>(REL::GetTrampoline().allocate(kSize2));
+		const auto base2 = reinterpret_cast<std::uintptr_t>(cave2);
+		if (!cave2 || !fits(at2 + 5, base2) || !fits(base2 + 7, base + 31) || !fits(base2 + 13, headPath) || !fits(base2 + 29, cameraPath)) {
+			REX::WARN("NPCs' eyes: no room next to the game for your own look-at point; from first person, NPCs may still look into the camera");
+			return;
+		}
+		std::array<std::uint8_t, kSize2> code2{};
+		code2.fill(0xCC);  // int3 past the end
+		std::size_t j = 0;
+		const auto put2 = [&](std::initializer_list<std::uint8_t> a_bytes) {
+			for (const auto b : a_bytes) {
+				code2[j++] = b;
+			}
+		};
+		const auto put2_32 = [&](std::int32_t a_value) {
+			std::memcpy(&code2[j], &a_value, sizeof(a_value));
+			j += sizeof(a_value);
+		};
+		put2({ 0x80, 0x3D });
+		put2_32(rel(base2 + 7, base + 31));  // the same switch as above
+		put2({ 0x00 });
+		put2({ 0x0F, 0x85 });
+		put2_32(rel(base2 + 13, headPath));
+		put2({ 0x84, 0xC0 });
+		put2({ 0x0F, 0x84 });
+		put2_32(rel(base2 + 21, headPath));
+		put2({ 0x48, 0x8B, 0xD6 });
+		put2({ 0xE9 });
+		put2_32(rel(base2 + 29, cameraPath));
+		std::memcpy(cave2, code2.data(), code2.size());
+		std::array<std::uint8_t, 7> patch2{ 0xE9, 0, 0, 0, 0, 0x90, 0x90 };
+		const auto jump2 = rel(at2 + 5, base2);
+		std::memcpy(&patch2[1], &jump2, sizeof(jump2));
+		if (!REL::WriteSafe(at2, patch2.data(), patch2.size())) {
+			REX::WARN("NPCs' eyes: couldn't write to your own look-at point; from first person, NPCs may still look into the camera");
+			return;
+		}
+		REX::INFO("NPCs' eyes: from first person too (your look-at point at +{:X})", at2 - REX::FModule::GetExecutingModule().GetBaseAddress());
 	}
 
 	// On while this mod films the conversation you're in (not one left to the game's camera).
@@ -6653,7 +6721,7 @@ namespace
 SFSE_PLUGIN_PRELOAD(const SFSE::PreLoadInterface* a_sfse)
 {
 	KeepPreviousLog();
-	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 256 });  // 1.1.2: +32 for the NPCs' eyes switch
+	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 288 });  // 1.1.2: +64 for the NPCs' eyes switch
 	return true;
 }
 
