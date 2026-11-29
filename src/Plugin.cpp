@@ -6527,6 +6527,7 @@ namespace CCC
 	namespace  // with the declaration near the top (both in this file's unnamed namespace)
 	{
 	std::atomic<std::uint8_t*> g_npcsLookAtYouSwitch{ nullptr };
+	std::atomic<float*>        g_npcsLookAtYouHead{ nullptr };  // your head, for the eyes' targets (x, y, z)
 
 	void PatchNpcsLookAtYou()
 	{
@@ -6679,6 +6680,105 @@ namespace CCC
 			return;
 		}
 		REX::INFO("NPCs' eyes: from first person too (your look-at point at +{:X})", at2 - REX::FModule::GetExecutingModule().GetBaseAddress());
+
+		// 1.1.2 (the user's test: with both of the above, Ikande's eyes still went to the lens): the
+		// eyes have a system of their own. Each actor's eye target (Address Library 81954,
+		// +129C7D0) is an object; when it's the scene camera's node ([[+5FB08E8]+0x78], or its
+		// first child), the eyes take the camera's position (raised by fEyeTrackCameraZDeltaMeters)
+		// instead of the object's: in dialogue, NPCs' eyes are set on the camera, which with the
+		// game's own camera is at your eyes. Read from the executable:
+		//   +0x123  49 3B C5  cmp rax, r13     (the camera node's child)
+		//   +0x126  74 65     je  +0x65        (the camera's position, +0x18D)
+		//   +0x128  49 3B C6  cmp rax, r14     (the camera node)
+		//   +0x12B  74 60     je  +0x60
+		//   +0x12D  ...       the other objects' positions
+		//   +0x1BD  C4 C1 7A 10 44 10 FC  where every path goes on with the point written
+		// While the switch is on, a camera target gets your head's position instead (written by
+		// NpcsLookAtYou each frame), then the game's own code goes on from there.
+		constexpr std::uint64_t  kEyeTargets = 81954;
+		constexpr std::uintptr_t kCameraTarget = 0x123;
+		constexpr std::array<std::uint8_t, 10> kExpected3{ 0x49, 0x3B, 0xC5, 0x74, 0x65, 0x49, 0x3B, 0xC6, 0x74, 0x60 };
+		const auto at3 = REL::ID(kEyeTargets).address() + kCameraTarget;
+		std::array<std::uint8_t, 10> found3{};
+		if (!SafeCopy(found3.data(), reinterpret_cast<const void*>(at3), found3.size()) || found3 != kExpected3) {
+			REX::WARN("NPCs' eyes: the eyes' targets aren't as expected; NPCs' eyes may still go to the camera");
+			return;
+		}
+		const auto cameraPoint = at3 + 5 + static_cast<std::int8_t>(found3[4]);  // +0x18D
+		const auto otherPath = at3 + kExpected3.size();                          // +0x12D
+		const auto afterPoint = cameraPoint + 0x30;                              // +0x1BD
+		{
+			constexpr std::array<std::uint8_t, 7> kAfter{ 0xC4, 0xC1, 0x7A, 0x10, 0x44, 0x10, 0xFC };  // vmovss xmm0, [r8+rdx-4]
+			std::array<std::uint8_t, 7>           after{};
+			if (!SafeCopy(after.data(), reinterpret_cast<const void*>(afterPoint), after.size()) || after != kAfter) {
+				REX::WARN("NPCs' eyes: the eyes' targets aren't as expected (after the point); NPCs' eyes may still go to the camera");
+				return;
+			}
+		}
+		//   +0   cmp rax, r13                          49 3B C5
+		//   +3   je  +15                               74 0A
+		//   +5   cmp rax, r14                          49 3B C6
+		//   +8   je  +15                               74 05
+		//   +10  jmp otherPath                         E9 <rel32>
+		//   +15  cmp byte ptr [rip+switch], 0          80 3D <rel32> 00
+		//   +22  je  +61 (the game's camera point)     74 25
+		//   +24  mov eax, [rip+x]; mov [r8+rdx-4], eax 8B 05 <rel32>; 41 89 44 10 FC
+		//   +35  mov eax, [rip+y]; mov [r8+rdx], eax   8B 05 <rel32>; 41 89 04 10
+		//   +45  mov eax, [rip+z]; mov [r8+rdx+4], eax 8B 05 <rel32>; 41 89 44 10 04
+		//   +56  jmp afterPoint                        E9 <rel32>
+		//   +61  jmp cameraPoint                       E9 <rel32>
+		//   +68  your head: x, y, z (floats)
+		constexpr std::size_t kSize3 = 80;
+		auto* cave3 = static_cast<std::uint8_t*>(REL::GetTrampoline().allocate(kSize3));
+		const auto base3 = reinterpret_cast<std::uintptr_t>(cave3);
+		if (!cave3 || !fits(at3 + 5, base3) || !fits(base3 + 15, otherPath) || !fits(base3 + 22, base + 31) || !fits(base3 + 61, afterPoint) ||
+			!fits(base3 + 66, cameraPoint)) {
+			REX::WARN("NPCs' eyes: no room next to the game for the eyes' targets; NPCs' eyes may still go to the camera");
+			return;
+		}
+		std::array<std::uint8_t, kSize3> code3{};
+		code3.fill(0xCC);
+		std::size_t k = 0;
+		const auto put3 = [&](std::initializer_list<std::uint8_t> a_bytes) {
+			for (const auto b : a_bytes) {
+				code3[k++] = b;
+			}
+		};
+		const auto put3_32 = [&](std::int32_t a_value) {
+			std::memcpy(&code3[k], &a_value, sizeof(a_value));
+			k += sizeof(a_value);
+		};
+		put3({ 0x49, 0x3B, 0xC5, 0x74, 0x0A, 0x49, 0x3B, 0xC6, 0x74, 0x05 });
+		put3({ 0xE9 });
+		put3_32(rel(base3 + 15, otherPath));
+		put3({ 0x80, 0x3D });
+		put3_32(rel(base3 + 22, base + 31));  // the same switch
+		put3({ 0x00, 0x74, 0x25 });
+		put3({ 0x8B, 0x05 });
+		put3_32(rel(base3 + 30, base3 + 68));
+		put3({ 0x41, 0x89, 0x44, 0x10, 0xFC });
+		put3({ 0x8B, 0x05 });
+		put3_32(rel(base3 + 41, base3 + 72));
+		put3({ 0x41, 0x89, 0x04, 0x10 });
+		put3({ 0x8B, 0x05 });
+		put3_32(rel(base3 + 51, base3 + 76));
+		put3({ 0x41, 0x89, 0x44, 0x10, 0x04 });
+		put3({ 0xE9 });
+		put3_32(rel(base3 + 61, afterPoint));
+		put3({ 0xE9 });
+		put3_32(rel(base3 + 66, cameraPoint));
+		std::memset(&code3[68], 0, 12);  // your head, until the first write
+		std::memcpy(cave3, code3.data(), code3.size());
+		std::array<std::uint8_t, 10> patch3{ 0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90, 0x90, 0x90 };
+		const auto jump3 = rel(at3 + 5, base3);
+		std::memcpy(&patch3[1], &jump3, sizeof(jump3));
+		g_npcsLookAtYouHead.store(reinterpret_cast<float*>(cave3 + 68), std::memory_order_release);
+		if (!REL::WriteSafe(at3, patch3.data(), patch3.size())) {
+			g_npcsLookAtYouHead.store(nullptr, std::memory_order_release);
+			REX::WARN("NPCs' eyes: couldn't write to the eyes' targets; NPCs' eyes may still go to the camera");
+			return;
+		}
+		REX::INFO("NPCs' eyes: their eyes too (the eyes' targets at +{:X})", at3 - REX::FModule::GetExecutingModule().GetBaseAddress());
 	}
 
 	// On while this mod films the conversation you're in (not one left to the game's camera).
@@ -6687,6 +6787,16 @@ namespace CCC
 		auto* sw = g_npcsLookAtYouSwitch.load(std::memory_order_acquire);
 		if (!sw) {
 			return;
+		}
+		// Your head first, so the eyes never get an old or empty point when the switch comes on.
+		if (auto* head = g_npcsLookAtYouHead.load(std::memory_order_acquire); head && a_on) {
+			if (const auto at = Camera::HeadPosition(RE::PlayerCharacter::GetSingleton())) {
+				std::atomic_ref<float>{ head[0] }.store(at->x, std::memory_order_relaxed);
+				std::atomic_ref<float>{ head[1] }.store(at->y, std::memory_order_relaxed);
+				std::atomic_ref<float>{ head[2] }.store(at->z, std::memory_order_release);
+			} else {
+				a_on = false;  // no head to look at: as the game has it
+			}
 		}
 		const std::uint8_t value = a_on ? 1 : 0;
 		if (std::atomic_ref<std::uint8_t>{ *sw }.load(std::memory_order_relaxed) != value) {
@@ -6721,7 +6831,7 @@ namespace
 SFSE_PLUGIN_PRELOAD(const SFSE::PreLoadInterface* a_sfse)
 {
 	KeepPreviousLog();
-	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 288 });  // 1.1.2: +64 for the NPCs' eyes switch
+	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 384 });  // 1.1.2: +144 for the NPCs' eyes (3 patches)
 	return true;
 }
 

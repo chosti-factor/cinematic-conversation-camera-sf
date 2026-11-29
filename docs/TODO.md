@@ -257,7 +257,11 @@ In order (the README Roadmap has the same):
 - [ ] 1.1.2's second part to test: Ikande's second conversation (from first person) still had his eyes
       in the lens (the clip, 14:36): your own look-at point (PlayerCharacter::GetLookingAtLocation,
       ID 102782 +0x3B) is the camera's position when a camera test (ID 113408) says so, as from
-      first person. A second patch, on the same switch, takes its head path. Test Ikande again.
+      first person. A second patch, on the same switch, takes its head path. Tested: Ikande still
+      at the lens (both patches logged, the switch on). The eyes have their own target (ID 81954
+      +0x123: when the target is the camera node or its child, the camera's position + fEyeTrackCameraZDeltaMeters);
+      a third patch, same switch, writes your head (C_Head, refreshed each frame by the Watchdog)
+      there instead. Test Ikande again; the log should add "NPCs' eyes: their eyes too".
 - [x] 1.1.2 tested (2026-11-29: eyes on you, the intercom fine twice, a hail untouched): NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
       saying "NPCs' eyes: NPCs look at your character"; a ship hail (the other captain still
       looks at you through the screen); the Akila bank intercom (no crash, the

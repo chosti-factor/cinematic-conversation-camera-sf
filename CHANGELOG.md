@@ -9,14 +9,15 @@ to the log for testing.
 
 ### Fixed (players' reports on Nexus)
 - NPCs look at your character in conversations, not into the camera (the most reported
-  issue). The game's look routine swaps the point an NPC looks at for the camera's position
-  whenever you're the one they look at and the dialogue camera is up; with the game's own
-  camera, at your eyes, that's much the same point, but with this mod's shots it's the lens
-  across the room. While this mod films a conversation, that swap is now skipped, so they
-  look at your head (from first person too, where the game takes your own look-at point from
-  the camera, as your eyes are there: the user's test with Ikande); everywhere else (quest scenes left to the game's camera, intercoms, ship
-  hails) the game decides as before. Hidden setting `bNpcsLookAtYou` ([Director], default 1;
-  read at the game's start); the log says "NPCs' eyes: ...".
+  issue). The game points an NPC's head and eyes at the dialogue camera whenever you're the
+  one they talk to; with the game's own camera, at your eyes, that's much the same point, but
+  with this mod's shots it's the lens across the room. While this mod films a conversation,
+  three places in the game now use your head instead: the look routine (where they turn),
+  your own look-at point (from first person, where the game takes it from the camera), and
+  their eyes, which follow a target of their own. Everywhere else (quest scenes left to the
+  game's camera, intercoms, ship hails) the game decides as before. Hidden setting
+  `bNpcsLookAtYou` ([Director], default 1; read at the game's start); the log says
+  "NPCs' eyes: ...".
 - A crash on talking through an intercom (Akila's bank hostage quest), and a crash or hang in a
   mod's quest whose conversation turns to a dartboard: the one talking was an object, not a
   person, and the mod read a person's seat, race and voice from it. Conversations with an
