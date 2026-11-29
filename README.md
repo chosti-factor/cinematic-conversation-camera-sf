@@ -16,7 +16,7 @@ who first showed it could be done in Starfield. CCC and Player Camera During Dia
 GPL-3.0-or-later, and so is this project. See [CREDITS.md](CREDITS.md) for everything
 this mod draws on.
 
-## Status: 1.1.1, public beta
+## Status: 1.1.2, public beta
 
 On Nexus Mods: [Cinematic Conversation Camera for Starfield](https://www.nexusmods.com/starfield/mods/18926) (since 2026-11-27).
 
@@ -227,8 +227,6 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
-- **(Player feedback)** NPCs' eyes looking into the camera rather than at your character:
-  fixed in 1.1.2 (a test build), to be tested in play.
 - **(Player feedback)** An option to keep the camera on the NPC while you choose your reply,
   as in vanilla.
 - **(Player feedback)** Your character's voice quieter when the camera is far away (with a

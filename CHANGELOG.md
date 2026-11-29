@@ -5,7 +5,7 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
-## 1.1.2 - unreleased (test build)
+## 1.1.2 - 2026-11-29 (public beta)
 
 ### Fixed (players' reports on Nexus)
 - NPCs look at your character in conversations, not into the camera (the most reported

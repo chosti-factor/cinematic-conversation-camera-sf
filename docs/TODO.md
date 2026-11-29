@@ -232,10 +232,29 @@ Wednesday the 25th, about two days earlier.
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
 - [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
+## To 1.1.3
+
+- [ ] Your character's head missing after a first-person conversation (the user's 1.1.2 test,
+      2026-11-29, Akila: the three-way talk with Marshal Blake and Sam Coe). Seen in the shots,
+      then in third-person play too; not back after switching view or the helmet; a reloaded
+      save fixed it. The log: the body rebuild needed three more requests (3.6 s, not the usual
+      0.1 s), right after one that failed (Akila City Security, 4 s). Likely one of the repeated
+      3D updates (flags 63) built the first-person, headless model. First a diagnostic build:
+      the player's 3D (head bone, face geometry, culled flags) after each rebuild and back in
+      third person after a first-person conversation; then, if confirmed, one clean rebuild in
+      third person after a rebuild that needed retries. Linked: Darkstar Astrodynamics' notes
+      re-added at each rebuild (fewer rebuilds help both).
+- [ ] A wide shot "all blurry" in the same talk (not sure which): likely the 6.2 m
+      over-your-shoulder shot of Sam, focused on him with your head and shoulder close to the
+      lens. Check with a clip next time.
+- [ ] The NAT T-pose (2026-11-29): CCC SF stood aside (no speaker); the game went to third person
+      after the ride and the body froze. Probably AutoZoom (its known body freezes); to confirm,
+      the NAT with AutoZoom off.
+
 ## From players (Nexus, 2026-11-28; 45 posts read, no bug reports)
 
 In order (the README Roadmap has the same):
-- [ ] 1.1.2 to test: NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
+- [x] 1.1.2 tested (2026-11-29: eyes on you, the intercom fine twice, a hail untouched; Ikande checked before the release): NPCs' eyes on you (close-ups especially; Ikande's interrogation), the log
       saying "NPCs' eyes: NPCs look at your character"; a ship hail (the other captain still
       looks at you through the screen); the Akila bank intercom (no crash, the
       game's camera; the log "isn't a person"); ordinary conversations unchanged. Then release.
