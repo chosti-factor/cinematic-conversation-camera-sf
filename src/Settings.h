@@ -16,6 +16,7 @@ namespace CCC
 		bool     showMessages{ false };  // on-screen messages: each line's expression tag and each shot (testing aid; off from 0.9.60)
 		float    messageSeconds{ 6.0f };  // how long a message stays in the top bar
 		int      presetKey{ 0x55 };       // switches presets on the fly (U; 0 = none), 0.8.3
+		int      presetButton{ 0x0008 };  // the same on a controller, held in a conversation (D-pad right; 0 = none), 1.1.4
 		float    conversationLens{ -1.0f };  // the conversation lens, degrees (-1 = the preset's own)
 		bool     filmConversations{ true }; // film people talking near you (the listen key)
 		int      listenKey{ 0x4E };          // virtual-key code, 0 = no prompt or key (N)

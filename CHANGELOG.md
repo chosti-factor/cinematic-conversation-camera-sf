@@ -7,6 +7,11 @@ to the log for testing.
 
 ## 1.1.4 - unreleased (in testing)
 
+### Added (a player's request on Nexus)
+- The preset switch on a controller: hold D-pad right for half a second while a conversation is
+  filmed to go to the next preset, as U does on the keyboard (`iPresetButton` in [Debug]). The
+  new preset's name shows on screen, for U too.
+
 ### Fixed
 - Filming people talking from first person: when someone in the scene turned to talk to you, a
   shot over your shoulder or of you both showed the empty space where you should be (you're

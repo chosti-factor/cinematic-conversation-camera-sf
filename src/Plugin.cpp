@@ -5392,6 +5392,23 @@ namespace CCC
 				auto*                          ui = RE::UI::GetSingleton();
 				down = !(ui && ui->IsMenuOpen(console));
 			}
+			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): the controller's
+			// preset button (iPresetButton, D-pad right), held half a second, in a conversation this
+			// mod films only: in the dialogue menu the D-pad's left and right are free, while out in
+			// the world they open the favorites. Held, so a tap still does whatever the game does.
+			static std::chrono::steady_clock::time_point buttonSince{};
+			static bool                                  buttonFired = false;
+			const bool buttonHeld = s.presetButton > 0 && g_state.active && !g_state.handedBack && GameHasFocus() && ControllerButtonHeld(s.presetButton);
+			if (!buttonHeld) {
+				buttonSince = {};
+				buttonFired = false;
+			} else if (buttonSince == std::chrono::steady_clock::time_point{}) {
+				buttonSince = std::chrono::steady_clock::now();
+			} else if (!buttonFired && std::chrono::steady_clock::now() - buttonSince >= 500ms) {
+				buttonFired = true;
+				down = true;
+				wasDown = false;  // one switch per hold
+			}
 			if (down && !wasDown) {
 				constexpr std::array<const char*, 7> kOrder{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
 				std::string current{ s.preset };
@@ -5409,6 +5426,10 @@ namespace CCC
 				Director::SwitchPreset();
 				g_remeasureRoom.store(true);
 				REX::INFO("Preset key: now {} (until the game is restarted; sPreset in the INI sets the one it starts with)", kOrder[next]);
+				// 1.1.4: say which, on screen (before, only with the testing messages on).
+				if (!s.showMessages) {
+					ShowHudMessage(std::format("Preset: {}", kOrder[next]));
+				}
 			}
 			wasDown = down;
 			if (s.showMessages) {

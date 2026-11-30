@@ -82,6 +82,7 @@ Last updated: 1.1.3 (2026-11-30).
 | `bShowMessages` | 0 | Debug | Testing messages |
 | `fMessageSeconds` | 6 |  | How long a testing message stays |
 | `iPresetKey` | 85 (U) |  | The preset key (U) |
+| `iPresetButton` | 8 |  | The preset key on a controller: held half a second in a conversation this mod films (8 = D-pad right; 0 = none) (1.1.4) |
 | `bObstacleCheck` | 1 |  | Avoid walls and objects |
 | `bAvoidBystandersNpc` | 1 |  | Avoid people in the way |
 | `bFollowFace` | 1 |  | Close-ups follow the face |
