@@ -242,6 +242,13 @@ Wednesday the 25th, about two days earlier.
       frame or between the camera and them (OverPlayerShoulder, room shots, the opening), and
       leave those out from first person (or build your body, as conversations do, if that's
       cheap and doesn't flicker).
+      Written (1.1.4 build): the cause found in the code: filming starts only on NPC-to-NPC lines,
+      but a later line addressed to you made you the filmed listener (0x14), and the shots
+      kOverPlayerShoulder and kTwoShot are built on the listener: your hidden shoulder, or the
+      middle between them and nobody. From first person (g_filmThirdPerson) with you as the
+      listener, those two are left out. To test: a scene where someone turns to you while it
+      films from first person; the log "speaks to you; you're hidden (filming from first
+      person), so only shots of them alone".
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the

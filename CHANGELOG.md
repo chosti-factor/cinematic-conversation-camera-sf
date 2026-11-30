@@ -5,6 +5,14 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
+## 1.1.4 - unreleased (in testing)
+
+### Fixed
+- Filming people talking from first person: when someone in the scene turned to talk to you, a
+  shot over your shoulder or of you both showed the empty space where you should be (you're
+  hidden while it films from first person). Then it uses only shots of them alone (close,
+  three-quarter, medium); the log says "speaks to you; you're hidden".
+
 ## 1.1.3 - 2026-11-30 (public beta)
 
 ### Added (players' requests on Nexus)

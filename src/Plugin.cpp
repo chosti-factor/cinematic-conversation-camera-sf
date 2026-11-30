@@ -5999,6 +5999,18 @@ namespace CCC
 				return;
 			}
 			const RE::NiPoint3 sh = *speakerHead, lh = *listenerHead;
+			// 1.1.4 (the user: filming from first person showed the empty space where you should be):
+			// someone in the scene turns to talk to you. From first person you're hidden while it
+			// films (no full body of you is built), so a shot over your shoulder, or of you both, shows
+			// nobody there. Then only shots of them alone: close, three-quarter and medium, from your
+			// side of the line.
+			const bool youHidden = g_filmThirdPerson && listener == RE::PlayerCharacter::GetSingleton();
+			static std::uint32_t youHiddenLogged = 0;
+			if (youHidden && youHiddenLogged != line) {
+				youHiddenLogged = line;
+				REX::INFO("Filming people talking: {} speaks to you; you're hidden (filming from first person), so only shots of them alone",
+					speaker->GetDisplayFullName() ? speaker->GetDisplayFullName() : "the speaker");
+			}
 			// Three or more people in the scene lately (0.8.10): their heads, for the group shot.
 			std::vector<RE::NiPoint3> groupHeads;
 			if (groupIds.size() >= 3) {
@@ -6051,6 +6063,12 @@ namespace CCC
 				if (drifted && !newLine) {
 					first = g_film.shot;
 				}
+				const auto withYou = [](Shots::ShotType a_type) {
+					return a_type == Shots::ShotType::kOverPlayerShoulder || a_type == Shots::ShotType::kTwoShot;
+				};
+				if (youHidden && withYou(first)) {
+					first = g_film.shot != Shots::ShotType::kThreeQuarterNpc ? Shots::ShotType::kThreeQuarterNpc : Shots::ShotType::kCloseUp;
+				}
 				order.push_back(first);
 				std::vector<Shots::ShotType> rest{ Shots::ShotType::kOverPlayerShoulder, Shots::ShotType::kThreeQuarterNpc, Shots::ShotType::kMediumNpc,
 					Shots::ShotType::kCloseUp };
@@ -6059,7 +6077,7 @@ namespace CCC
 				}
 				std::ranges::shuffle(rest, rng);
 				for (const auto type : rest) {
-					if (std::ranges::find(order, type) == order.end()) {
+					if (std::ranges::find(order, type) == order.end() && !(youHidden && withYou(type))) {
 						order.push_back(type);
 					}
 				}
