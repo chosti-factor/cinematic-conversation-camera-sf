@@ -5,7 +5,7 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
-## 1.1.3 - unreleased (in testing)
+## 1.1.3 - 2026-11-30 (public beta)
 
 ### Added (players' requests on Nexus)
 - Stay on them while you choose (`bStayOnNpcWhileChoosing`, [Director], on the settings

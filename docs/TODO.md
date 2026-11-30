@@ -3,7 +3,7 @@
 The working list from now to the 1.0 public beta. Ticked as things are done; anything that
 runs out of time moves to "Moved to after 1.0" at the bottom, on the user's call.
 
-Last updated: 1.1.2 (2026-11-29). Dates assume the Friday 27 November release; for
+Last updated: 1.1.3 (2026-11-30). Dates assume the Friday 27 November release; for
 Wednesday the 25th, about two days earlier.
 
 ## 1. Starts and exits (now to about 19 Nov)
@@ -232,7 +232,8 @@ Wednesday the 25th, about two days earlier.
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
 - [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
-## To 1.1.3
+## 1.1.3 (released 2026-11-30; the user pushes the `v1.1.3` tag)
+
 
 Written 2026-11-29 (build 1.1.3, to test):
 - [x] (tested 2026-11-30: works; reactions of you are their own setting) Stay on them while you choose (`bStayOnNpcWhileChoosing`, Director page): on, the camera

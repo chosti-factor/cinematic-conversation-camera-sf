@@ -4,7 +4,7 @@ Every setting the mod reads, where it goes, its default, and whether it's on the
 settings page or hidden. The INI explains each one in full; this is the reference. How the
 layout came about (the reviews, what moved where and why): [INI_HISTORY.md](INI_HISTORY.md).
 
-Last updated: 1.1.2 (2026-11-29).
+Last updated: 1.1.3 (2026-11-30).
 
 - **The INI:** `Data\SFSE\Plugins\CinematicConversationCameraSF.ini`. Your own changes go in
   `CinematicConversationCameraSF_user.ini` (same folder, same section names), which updates

@@ -4,7 +4,7 @@ A working list for the Nexus page: which mods work with Cinematic Conversation C
 which don't, and what still needs a test. Grouped by how sure we are. Game version
 1.16.244; CCC SF 0.9.27 to 1.1.1.
 
-Last updated: 1.1.2 (2026-11-29: Tactical Cover's update).
+Last updated: 1.1.3 (2026-11-30: Horizon UI, DarkStar Astrodynamics).
 
 ## What CCC SF touches (why some mods matter and most don't)
 

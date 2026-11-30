@@ -5,7 +5,7 @@ Updated at milestones (each minor version) and whenever a test changes what we k
 the repository is public.
 Read README.md (plan), CHANGELOG.md (what each version did) and CREDITS.md first.
 
-Last updated: 1.1.2 (2026-11-29).
+Last updated: 1.1.3 (2026-11-30).
 
 ## Working rules
 
@@ -73,7 +73,25 @@ Last updated: 1.1.2 (2026-11-29).
 - The session's stop hook flags the owner-authored commits as "Unverified" and asks for them to
   be re-authored as Claude: they stay the owner's (the rule above); say so briefly and go on.
 
-## Where things stand (2026-11-29, 1.1.2)
+## Where things stand (2026-11-30, 1.1.3)
+
+- 1.1.3 (released 2026-11-30, tested by the user): stay on them while you choose
+  (`bStayOnNpcWhileChoosing`); your background's expression as its own switch
+  (`bBackgroundFacePlayer`); Starborn the default preset; hearing from your head, facing the
+  speaker (`bListenFromYou`, hidden: a write_call at 82754 +0x178 on the call to 82753, which
+  places the Wwise listener from the render camera's world rotation rows +0x80/+0x90 and
+  position +0xB0; we pass a copy with your head and a front toward the speaker); the body
+  rebuild asks again only once the game has taken the request (its pending flags,
+  [[player+0x228]+8]+0x582) and had a second with it, one clean rebuild after a conversation
+  that needed one, and a root or head node left hidden in third person shown again (the
+  headless body: Akila and the Neon robot merchant, both a second request over a slow rebuild;
+  the slowness came with Player Dialogue Overhaul loaded); the obstacle check also casts 25 cm
+  wide over the last metre before the lens; Horizon UI's dialogue options left to it (a list
+  with alpha 0 and its mouse off). Known: DarkStar Astrodynamics' notes come back at each
+  first-person conversation (the rebuild, not its model part; 1.1.4). A 1.1.3 test build
+  crashed walking the 3D's child nodes (NiNode::children isn't safe there): don't walk it.
+
+## Where things stood (2026-11-29, 1.1.2)
 
 - 1.1.2 (released 2026-11-29, tested with Ikande): NPCs look at you, not into the camera, while
   this mod films. Three patches on one switch (NpcsLookAtYou sets it from the main thread when a
