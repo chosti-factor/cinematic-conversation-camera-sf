@@ -37,7 +37,6 @@ to the log for testing.
   a conversation whose rebuild did need asking again is followed by one clean rebuild once
   you're back in the game's own view. The log says at those moments whether your character's
   body and head node are shown ("Body: ...").
-
 - The view blocked by a wall or someone standing close (in a three-way conversation in Ryujin
   Tower): the obstacle check looked only along a thin line to the face in shot, so a wall's
   edge or a person just beside the lens could fill much of the picture. It now also checks a
@@ -50,7 +49,8 @@ to the log for testing.
 - Darkstar Astrodynamics' notes given again at each conversation from first person: fewer
   rebuilds now (above), but not fixed. A hidden test setting, `iBodyUpdateFlags` ([Advanced]),
   sets the parts the rebuild asks for; leaving out the model part (62) still built your full
-  body, but the notes still came back.
+  body, but the notes still came back. Conversations started from third person don't rebuild
+  your body, and don't give the notes again.
 
 ## 1.1.2 - 2026-11-29 (public beta)
 
