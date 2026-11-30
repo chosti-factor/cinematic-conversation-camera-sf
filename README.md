@@ -227,16 +227,9 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
-- **(Player feedback)** An option to keep the camera on the NPC while you choose your reply,
-  as in vanilla.
-- **(Player feedback)** Your character's voice quieter when the camera is far away (with a
-  player voice mod): the
-  game hears from the camera, so distance turns it down. Keep it at your character's ears, or
-  voices at a steady level.
-- **(Player feedback)** Your character invisible but for the clothes in some conversations
-  from first person.
 - **(Player feedback)** Darkstar Astrodynamics' notes taken out and given back at the start of
-  each conversation (a stutter and item messages).
+  each conversation started from first person (a stutter and item messages): set off by the
+  rebuild of your full body for the conversation, which doesn't happen from third person.
 - **(Player feedback)** Camera Noise and Head Bob Edition: reported incompatible; find out why, and make the two work
   together if they can.
 - Cleaner cuts in conversations with three or more people (1.0 test: good overall,

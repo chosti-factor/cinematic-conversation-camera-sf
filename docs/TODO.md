@@ -280,6 +280,9 @@ Written 2026-11-29 (build 1.1.3, to test):
       but the notes still came back; not the model part. Left at 63. Next: ask Jimmbalaya whether it
       happens in conversations started from third person too, where no rebuild happens; if not,
       try other subsets (2 skin alone, 4|8 head and face) or find what DSA listens to.)
+      Then (the same day): from third person, no notes (no rebuild there). The rebuild sets it off,
+      not its model part. Moved to 1.1.4 (the user). Ideas: iBodyUpdateFlags=60, then 32; or
+      DSA's scripts (what it listens to).
       Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
       your 3D, which fires the game's 3D-loaded event that mod probably answers. To test (with
       DSA): `iBodyUpdateFlags=62` under [Advanced]: does the full body still build from first

@@ -54,6 +54,7 @@ listed here).
 | --- | --- | --- |
 | [Player Voice - Male And Female - English And German](https://www.nexusmods.com/starfield/mods/18804) | Your character's voice | Works, and your face's expressions go well with it (players on Nexus). Reported: your voice gets quieter when the camera is far from you (with Ikande in Ops); on the Roadmap |
 | [AutoZoom](https://www.nexusmods.com/starfield/mods/10543) (Nexus mod 10543: the plugin `AutoZoom.esm` that switches you to first person when you load into an interior and back to third person outside; not the other zoom mods of similar names) | Camera, first and third person | Conversations and filming people talking work (0.9.29), but in the 1.0 test it caused unexpected freezes of your character's body and of the ship. Use it with that in mind, or leave it off |
+| [DarkStar Astrodynamics](https://www.nexusmods.com/starfield/mods/9458) | Its notes in your inventory | Works, but its notes are taken out and given back at the start of each conversation started from first person (a stutter and item messages; Jimmbalaya on Nexus, confirmed 1.1.3): set off by the rebuild of your full body, which conversations from third person don't need. Starting them from third person avoids it. On the Roadmap |
 
 ## Likely compatible (untested)
 
