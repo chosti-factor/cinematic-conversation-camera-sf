@@ -265,9 +265,19 @@ Written 2026-11-29 (build 1.1.3, to test):
       off and alpha 0 (that we hadn't faded) is left alone. To test with Horizon: only Horizon's
       options; the log "is hidden by another UI mod"; the choice still read ("HUD: chose ...").
       Also check the bars and bSubtitlesInBars with its Comms subtitles.
+      Tested 2026-11-30: its options alone, ours hidden (works). bSubtitlesInBars didn't move its
+      subtitles: Horizon hides the game's SubtitleText_mc (alpha 0) and draws a card (hzcSub, the
+      first child of an unnamed, mouse-off layer added to HUDMessagesMenu's Menu_mc; two text
+      fields, the line multiline). Now that layer is moved so the card is centred in the bottom bar
+      (Horizon places the card itself each line). To test: "another UI mod's subtitle ... moved
+      into the bottom bar".
 - [ ] Surround sound (the user's home theater: voices sometimes from behind): the listener now
       faces the speaker from your head (rows: front +0x80, up +0x90, side +0xA0 of the copy).
-- [ ] Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
+- [x] (2026-11-30, the user's test with DSA: iBodyUpdateFlags=62 built the full body, head and all,
+      but the notes still came back; not the model part. Left at 63. Next: ask Jimmbalaya whether it
+      happens in conversations started from third person too, where no rebuild happens; if not,
+      try other subsets (2 skin alone, 4|8 head and face) or find what DSA listens to.)
+      Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
       your 3D, which fires the game's 3D-loaded event that mod probably answers. To test (with
       DSA): `iBodyUpdateFlags=62` under [Advanced]: does the full body still build from first
       person (head and all), and do the notes stop? If yes, make 62 the default.

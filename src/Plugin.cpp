@@ -230,9 +230,8 @@ namespace CCC
 		// The direct rebuild asks for every part (1 model, 2 skin, 4 head, 8 face, 16 scale, 32
 		// skeleton): 63 was best in testing, 33 left the head missing (was iBodyUpdateFlagsPlayer).
 		// 1.1.3: iBodyUpdateFlags ([Advanced], hidden) for tests: Darkstar Astrodynamics (Jimmbalaya on
-		// Nexus) gives its notes again at each conversation from first person; likely because the model
-		// part (1) of this rebuild reloads your character's 3D, as a game load does. Whether the full
-		// body is built without it is untested.
+		// Nexus) gives its notes again at each conversation from first person. The user's test with 62
+		// (no model part): the full body still built, and the notes still came back.
 		std::uint32_t BodyUpdateFlags() { return static_cast<std::uint32_t>(Settings::Get().bodyUpdateFlags); }
 		constexpr auto kRepairFallbackStart = 1200ms;  // start anyway if the NPC hasn't spoken by then
 		constexpr auto kRepairAcquire = 150ms;         // how long a requested camera mode may take to appear

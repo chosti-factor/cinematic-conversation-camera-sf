@@ -112,7 +112,7 @@ Last updated: 1.1.2 (2026-11-29).
 | `fFilmEndSecondsSceneNpc` | 4 |  | ...or up to this long mid-scene |
 | `fFilmStopDistance` | 0.25 |  | Moving this far ends it |
 | `fFilmWalkOnDistance` | 3 |  | Listen-key start: walking on this far ends it |
-| `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it) | For tests: the parts the first-person body rebuild asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. The model part reloads your character's 3D, which some mods likely take as a game load (Darkstar Astrodynamics gives its notes again) (1.1.3) |
+| `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it) | For tests: the parts the first-person body rebuild asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. Tested with 62 (no model part): the full body still builds, but Darkstar Astrodynamics still gives its notes again (1.1.3) |
 
 ## Hidden: each preset's own numbers (20, until the preset editor)
 

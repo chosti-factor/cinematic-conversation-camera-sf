@@ -17,7 +17,8 @@ to the log for testing.
 - Horizon UI (its dialogue module): the game's options showed over Horizon's own. Horizon hides
   the game's option list by its transparency, and this mod's options fade put it back. A list
   another UI mod has hidden that way (transparency 0 and its mouse input off) is now left to
-  it; the log says "is hidden by another UI mod".
+  it; the log says "is hidden by another UI mod". Subtitles in the bottom bar move Horizon's
+  own subtitle card too (the log: "another UI mod's subtitle ... moved into the bottom bar").
 - Voices quieter on wide shots (with a player voice mod, your own lines most of all): the game
   hears from its camera, which with this mod's shots can be across the room. In the
   conversations this mod films, you now hear from your character's head, as in the game's own
@@ -43,9 +44,9 @@ to the log for testing.
 - Starborn is the default preset (was Nebula). A preset you chose yourself, on the settings
   page or in `CinematicConversationCameraSF_user.ini`, stays as it is.
 - Darkstar Astrodynamics' notes given again at each conversation from first person: fewer
-  rebuilds now (above). A hidden test setting, `iBodyUpdateFlags` ([Advanced]), sets the
-  parts the rebuild asks for, to find out whether your full body can be built without
-  reloading your character's 3D, which is likely what that mod takes as a game load.
+  rebuilds now (above), but not fixed. A hidden test setting, `iBodyUpdateFlags` ([Advanced]),
+  sets the parts the rebuild asks for; leaving out the model part (62) still built your full
+  body, but the notes still came back.
 
 ## 1.1.2 - 2026-11-29 (public beta)
 
