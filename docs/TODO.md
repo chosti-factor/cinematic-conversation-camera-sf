@@ -242,6 +242,11 @@ Wednesday the 25th, about two days earlier.
       frame or between the camera and them (OverPlayerShoulder, room shots, the opening), and
       leave those out from first person (or build your body, as conversations do, if that's
       cheap and doesn't flicker).
+- [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
+      shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
+      Asked which power (Precognition?); waiting for the answer. Likely something the
+      conversation's start or exit does to the player (the body rebuild's 3D update, the camera
+      switches) clearing the equipped power's quick slot.
 - [ ] DarkStar Astrodynamics' notes at each conversation from first person (see 1.1.3 below):
       iBodyUpdateFlags=60, then 32; or what DSA's scripts listen to.
 
