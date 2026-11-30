@@ -122,6 +122,7 @@ namespace CCC
 			// -1 (or anything below 10) = the preset's own lenses; 30 = the game's own.
 			a_s.conversationLens = a_s.conversationLens < 10.0f ? -1.0f : std::clamp(a_s.conversationLens, 20.0f, 70.0f);
 			a_s.playerFace = ReadInt(a_path, L"Director", L"bFacePlayer", a_s.playerFace ? 1 : 0) != 0;
+			a_s.backgroundFace = ReadInt(a_path, L"Director", L"bBackgroundFacePlayer", a_s.backgroundFace ? 1 : 0) != 0;
 			a_s.questionFaceChance = std::clamp(ReadInt(a_path, L"Advanced", L"iQuestionChancePlayer", a_s.questionFaceChance), 0, 100);
 			a_s.signatureChance = std::clamp(ReadInt(a_path, L"Advanced", L"iSignatureChancePlayer", a_s.signatureChance), 0, 100);
 			a_s.closeUpChanceMildPlayer = std::clamp(ReadInt(a_path, L"Advanced", L"iCloseUpChanceMildPlayer", a_s.closeUpChanceMildPlayer), 0, 100);

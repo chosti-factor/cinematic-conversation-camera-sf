@@ -37,6 +37,7 @@ namespace CCC
 		float    roomShotMaxIndoors{ -1.0f };   // metres; 0 = as far as CCC's framing wants, -1 = the preset's own (0.8.1)
 		float    roomShotMaxOutdoors{ -1.0f };
 		bool     playerFace{ true };      // your character's expressions during conversations
+		bool     backgroundFace{ true };  // and, among them, your background's expression now and then (1.1.3)
 		int      questionFaceChance{ 40 };  // % of untagged questions you ask with a questioning look
 		int      signatureChance{ 30 };     // % of neutral moments your background's expression shows
 		int      closeUpChanceMildPlayer{ 25 };    // 0.8.6: by your expression's tier (the Npc tier lists)

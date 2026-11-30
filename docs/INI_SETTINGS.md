@@ -41,6 +41,7 @@ Last updated: 1.1.2 (2026-11-29).
 | `bStayOnNpcWhileChoosing` | 0 | Director | Stay on them while you choose: the camera on the NPC while your options are up, on you only once you speak (1.1.3) |
 | `bChoiceCloseUpsPlayer` | -1 | Director | Close-up of you on skill choices |
 | `bFacePlayer` | 1 | Director | Your expressions |
+| `bBackgroundFacePlayer` | 1 | Director | Your background's expression now and then (with bFacePlayer=1); 0 = only answers to their lines and your tagged choices (1.1.3) |
 | `bListenFromYou` | 1 | Hidden (INI) | You hear from your character's head, not the camera, in the conversations this mod films: voices keep their level on wide shots (1.1.3; read at the game's start) |
 | `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera, in the conversations this mod films (1.1.2; read at the game's start) |
 

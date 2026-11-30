@@ -12,6 +12,10 @@ to the log for testing.
   page; off by default): the camera stays on the NPC while your options are up, as the game's
   own camera does, and cuts to you only when you speak your line (with a player voice mod).
   With Reaction shots of you off too, the camera is on whoever speaks.
+- Your background's expression (`bBackgroundFacePlayer`, [Director], on the settings page; on
+  by default): with your expressions on, now and then your face wears your background's
+  expression (a Bounty Hunter's suspicious look...). Off: your face only answers their lines
+  and your tagged choices.
 
 ### Fixed (players' reports on Nexus)
 - Horizon UI (its dialogue module): the game's options showed over Horizon's own. Horizon hides

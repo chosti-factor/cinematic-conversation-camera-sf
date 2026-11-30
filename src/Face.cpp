@@ -284,6 +284,11 @@ namespace CCC::Face
 
 	std::string MaybeSignature()
 	{
+		// 1.1.3 (the user): bBackgroundFacePlayer off: no background expression at neutral moments
+		// or on untagged options; your face still answers their lines and your tagged choices.
+		if (!Settings::Get().backgroundFace) {
+			return {};
+		}
 		const auto signature = Signature();
 		if (signature.empty()) {
 			return {};
@@ -306,7 +311,7 @@ namespace CCC::Face
 		if (!Settings::Get().playerFace || !g_current.empty() || g_listenPending) {
 			return;
 		}
-		auto expression = Signature();
+		auto expression = Settings::Get().backgroundFace ? Signature() : std::string{};
 		if (expression.empty()) {
 			expression = "Concentrating";
 		}

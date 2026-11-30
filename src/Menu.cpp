@@ -79,6 +79,8 @@ namespace CCC::Menu
 				N_("A close-up of you when you pick a [Persuade], [Intimidate] or similar option, for the line you say. The preset's own: on in CCC SF's presets, off in CCC's.") },
 			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bFacePlayer", N_("Your expressions"), Kind::kBool, 0, 1, nullptr,
 				N_("Your face answers the NPC's lines and your choices (the game keeps it neutral).") },
+			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bBackgroundFacePlayer", N_("Your background's expression"), Kind::kBool, 0, 1, nullptr,
+				N_("With your expressions on: now and then, at a neutral moment or on an option without a tag, your face wears your background's expression (Bounty Hunter: suspicious; Diplomat: friendly...), and on reaction shots of you. Off: only answers to their lines and your tagged choices.") },
 			// ---- Camera ----
 			{ N_("Camera"), N_("Focus"), "Camera", "sFocusStyle", N_("Focus style"), Kind::kChoice, 0, 0, nullptr,
 				N_("Wide: long shots keep a deep sharp zone. Cinematic: a shallow one everywhere."), kFocusStyles },
