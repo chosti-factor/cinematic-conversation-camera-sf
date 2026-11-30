@@ -1399,118 +1399,7 @@ namespace CCC::Hud
 			double lastSet{ 0.0 };
 			bool   missingLogged{ false };
 			bool   movedLogged{ false };
-			// 1.1.3 (Horizon UI's subtitles): another UI's subtitle card, moved by its layer.
-			bool   otherActive{ false };
-			double otherBaseY{ 0.0 };
-			double otherLastSet{ 0.0 };
-			bool   otherLogged{ false };
-			bool   otherMissingLogged{ false };
 		} g_sub;
-
-		Value ChildAt(const Value& a_obj, int a_index)
-		{
-			Value index{ static_cast<std::int32_t>(a_index) };
-			Value child;
-			if (!SafeInvoke(const_cast<Value*>(&a_obj), "getChildAt", &child, &index, 1) || !child.IsDisplayObject()) {
-				return {};
-			}
-			return child;
-		}
-
-		bool IsTextField(const Value& a_obj)
-		{
-			Value probe;
-			return SafeGet(&a_obj, "textHeight", &probe) && SafeGet(&a_obj, "wordWrap", &probe);
-		}
-
-		// 1.1.3 (the user's test with Horizon UI: its subtitles stayed above the bottom bar). Horizon
-		// UI's subtitles module hides the game's subtitle (its transparency 0) and draws its own card:
-		// a layer added to the HUD messages menu's Menu_mc, whose first child is the card (a name and
-		// the line, two text fields). Horizon places the card itself on each line, so the layer is
-		// moved instead, by what centres the card in the bottom bar. Found by its shape; anything
-		// else, and it's left alone.
-		bool FindOtherSubtitleLayer(Value& a_menu, Value& a_layer, Value& a_card)
-		{
-			const int children = static_cast<int>(Member(a_menu, "numChildren", 0.0));
-			for (int i = children - 1; i >= 0; --i) {
-				Value layer = ChildAt(a_menu, i);
-				if (!layer.IsDisplayObject() || BoolMember(layer, "mouseChildren", true) || !StringMember(layer, "name").starts_with("instance")) {
-					continue;
-				}
-				Value card = ChildAt(layer, 0);
-				if (!card.IsDisplayObject() || static_cast<int>(Member(card, "numChildren", 0.0)) != 2) {
-					continue;
-				}
-				const Value a = ChildAt(card, 0), b = ChildAt(card, 1);
-				if (a.IsDisplayObject() && b.IsDisplayObject() && IsTextField(a) && IsTextField(b) && BoolMember(b, "multiline", false)) {
-					a_layer = layer;
-					a_card = card;
-					return true;
-				}
-			}
-			return false;
-		}
-
-		bool GlobalY(MovieRoot* a_root, Value& a_obj, double a_localY, double& a_out);
-
-		void UpdateOtherSubtitle(MovieRoot* a_root, Value& a_top, Value& a_menu, float a_ease, bool a_otherUi)
-		{
-			const auto& s = Settings::Get();
-			Value       layer, card;
-			if (!a_otherUi || !FindOtherSubtitleLayer(a_menu, layer, card)) {
-				if (a_otherUi && !g_sub.otherMissingLogged && a_ease > 0.0f) {
-					g_sub.otherMissingLogged = true;
-					REX::INFO("HUD: the game's subtitle is hidden by another UI mod, whose own subtitle wasn't found; it stays where that mod puts it");
-				}
-				return;
-			}
-			const double y = Member(layer, "y", std::numeric_limits<double>::quiet_NaN());
-			if (!std::isfinite(y)) {
-				return;
-			}
-			if (!g_sub.otherActive) {
-				if (a_ease <= 0.0f) {
-					return;
-				}
-				g_sub.otherActive = true;
-				g_sub.otherBaseY = y;
-				g_sub.otherLastSet = y;
-			} else if (std::abs(y - g_sub.otherLastSet) > 0.5) {
-				g_sub.otherBaseY = y;  // the mod placed it again
-			}
-			double target = g_sub.otherBaseY;
-			double g0 = 0.0, g100 = 0.0, cardTop = 0.0;
-			if (a_ease > 0.0f && BoolMember(card, "visible", false) && GlobalY(a_root, layer, 0.0, g0) && GlobalY(a_root, layer, 100.0, g100) &&
-				std::abs(g100 - g0) > 1.0 && GlobalY(a_root, card, 0.0, cardTop)) {
-				const double scale = (g100 - g0) / 100.0;
-				double       stageHeight = 1080.0;
-				Value        stage;
-				if (SafeGet(&a_top, "stage", &stage) && stage.IsObject()) {
-					stageHeight = Member(stage, "stageHeight", stageHeight);
-				}
-				const double height = Member(card, "height", 0.0) * scale;
-				const double unmoved = cardTop - (y - g_sub.otherBaseY) * scale;  // where the mod has it
-				const double bar = stageHeight * std::clamp(s.letterboxHeight, 0.02f, 0.3f);
-				double       wantTop = stageHeight - bar * 0.5 - height * 0.5;
-				wantTop = (std::min)(wantTop, stageHeight - 6.0 - height);
-				const double e = a_ease * a_ease * (3.0 - 2.0 * a_ease);
-				target = g_sub.otherBaseY + (wantTop - unmoved) / scale * e;
-				if (!g_sub.otherLogged && a_ease >= 1.0f && height > 1.0) {
-					g_sub.otherLogged = true;
-					REX::INFO("HUD: another UI mod's subtitle (Horizon UI's?) moved into the bottom bar ({:.0f} high, from {:.0f} to {:.0f})", height, unmoved, wantTop);
-				}
-			} else if (a_ease > 0.0f) {
-				target = g_sub.otherLastSet;  // no line showing: where it was
-			}
-			if (std::abs(target - y) > 0.25) {
-				const Value v{ target };
-				SafeSet(&layer, "y", &v);
-			}
-			g_sub.otherLastSet = target;
-			if (a_ease <= 0.0f) {
-				g_sub.otherActive = false;
-			}
-		}
 
 		bool GlobalY(MovieRoot* a_root, Value& a_obj, double a_localY, double& a_out)
 		{
@@ -1531,7 +1420,7 @@ namespace CCC::Hud
 		{
 			// 0.9.41: left alone while it's where the game puts it and the bars are out (the
 			// 0.9.40 log: 45 us a frame for good once bars had been in, nothing to move).
-			if (!g_sub.active && !g_sub.otherActive && a_ease <= 0.0f) {
+			if (!g_sub.active && a_ease <= 0.0f) {
 				return;
 			}
 			const auto& s = Settings::Get();
@@ -1549,8 +1438,6 @@ namespace CCC::Hud
 				}
 				return;
 			}
-			// Another UI mod's subtitles (1.1.3): the game's is hidden by its transparency.
-			UpdateOtherSubtitle(ref->root, top, menu, a_ease, Member(holder, "alpha", 1.0) < 0.05);
 			const double y = Member(holder, "y", std::numeric_limits<double>::quiet_NaN());
 			if (!std::isfinite(y)) {
 				return;
@@ -1707,7 +1594,7 @@ namespace CCC::Hud
 			if (!g_broken) {
 				UpdateLetterbox(g_filmBars, "HUDMessagesMenu", (g_filmingOthers && !dialogueOpen) || (a_filming && dialogueSettling), a_delta);
 			}
-			if (!g_broken && (s.subtitlesInBars || g_sub.active || g_sub.otherActive)) {
+			if (!g_broken && (s.subtitlesInBars || g_sub.active)) {
 				// The conversation's bars, or filming people talking's (0.9.31: the subtitle only
 				// followed the conversation's, so it stayed put while filming others).
 				UpdateSubtitles(s.subtitlesInBars ? (std::max)(g_bars.ease, g_filmBars.ease) : 0.0f);

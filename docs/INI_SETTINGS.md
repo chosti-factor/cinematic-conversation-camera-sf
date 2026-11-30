@@ -59,7 +59,7 @@ Last updated: 1.1.2 (2026-11-29).
 |---|---|---|---|
 | `bLetterbox` | 1 | Interface | Letterbox bars |
 | `fLetterboxHeight` | 0.12 | Interface | Bar height |
-| `bSubtitlesInBars` | 0 | Interface | Subtitles in the bottom bar |
+| `bSubtitlesInBars` | 0 | Interface | Subtitles in the bottom bar (the game's own subtitles; not every UI mod's: one that draws its own, such as Horizon UI, is placed in its own settings) |
 | `bHideOptionsWhileSpeaking` | 1 | Interface | Hide the options while they speak |
 
 ## [SceneFilming]

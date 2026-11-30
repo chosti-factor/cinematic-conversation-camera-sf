@@ -21,8 +21,8 @@ to the log for testing.
 - Horizon UI (its dialogue module): the game's options showed over Horizon's own. Horizon hides
   the game's option list by its transparency, and this mod's options fade put it back. A list
   another UI mod has hidden that way (transparency 0 and its mouse input off) is now left to
-  it; the log says "is hidden by another UI mod". Subtitles in the bottom bar move Horizon's
-  own subtitle card too (the log: "another UI mod's subtitle ... moved into the bottom bar").
+  it; the log says "is hidden by another UI mod". Subtitles in the bottom bar move the game's
+  own subtitles only, not every UI mod's: Horizon's are placed in its own settings.
 - Voices quieter on wide shots (with a player voice mod, your own lines most of all): the game
   hears from its camera, which with this mod's shots can be across the room. In the
   conversations this mod films, you now hear from your character's head, as in the game's own

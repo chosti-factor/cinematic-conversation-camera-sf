@@ -94,7 +94,7 @@ namespace CCC::Menu
 			{ N_("Interface"), N_("Letterbox"), "Interface", "fLetterboxHeight", N_("Bar height"), Kind::kFloat, 0.02f, 0.3f, "%.2f",
 				N_("Each bar's share of the screen's height. 0.12 is close to a 2.39:1 film frame on a 16:9 screen.") },
 			{ N_("Interface"), N_("Letterbox"), "Interface", "bSubtitlesInBars", N_("Subtitles in the bottom bar"), Kind::kBool, 0, 1, nullptr,
-				N_("On: centred in the bottom bar while the bars are in. Off: where the game puts them (vanilla positioning, kept for mods that place subtitles themselves), which can overlap the top edge of the bottom bar.") },
+				N_("On: centred in the bottom bar while the bars are in. Off: where the game puts them (vanilla positioning, kept for mods that place subtitles themselves), which can overlap the top edge of the bottom bar. The game's own subtitles only: a UI mod that draws its own (Horizon UI's, for one) isn't moved; place them in that mod's own settings.") },
 			{ N_("Interface"), N_("Dialogue options"), "Interface", "bHideOptionsWhileSpeaking", N_("Hide while NPCs speak"), Kind::kBool, 0, 1, nullptr,
 				N_("The game hides your options during most of their lines, but brings them back before some lines end. On: hidden for the whole of each line, back as it ends (except their greeting, where you pick an option while they speak). Off: as the game does.") },
 			// ---- Scene filming ----

@@ -269,8 +269,9 @@ Written 2026-11-29 (build 1.1.3, to test):
       subtitles: Horizon hides the game's SubtitleText_mc (alpha 0) and draws a card (hzcSub, the
       first child of an unnamed, mouse-off layer added to HUDMessagesMenu's Menu_mc; two text
       fields, the line multiline). Now that layer is moved so the card is centred in the bottom bar
-      (Horizon places the card itself each line). To test: "another UI mod's subtitle ... moved
-      into the bottom bar".
+      (Horizon places the card itself each line). Tested the same day: didn't appear in the bars.
+      Dropped (the user): bSubtitlesInBars is for the game's own subtitles; a UI mod's own are
+      placed in its settings (noted on the settings page, the INI, the README, COMPATIBILITY).
 - [x] (tested 2026-11-30: works well) The obstacle check beside the lens (a 25 cm cast over the last
       metre before the camera; the Masako and Veena conversation had views blocked by a wall or
       someone close, every shot having passed the thin check).
