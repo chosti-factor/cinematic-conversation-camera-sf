@@ -159,6 +159,7 @@ namespace CCC
 			const auto cap = [](float a_value) { return a_value <= 0.0f ? 0.0f : std::clamp(a_value, 1.0f, 15.0f); };
 			a_s.maxCameraDistance = cap(ReadFloat(a_path, L"Advanced", L"fMaxCameraDistance", a_s.maxCameraDistance));
 			a_s.maxCameraDistanceExterior = cap(ReadFloat(a_path, L"Advanced", L"fMaxCameraDistanceExterior", a_s.maxCameraDistanceExterior));
+			a_s.bodyUpdateFlags = std::clamp(ReadInt(a_path, L"Advanced", L"iBodyUpdateFlags", a_s.bodyUpdateFlags), 1, 63);
 			a_s.obstacleCheck = ReadInt(a_path, L"Debug", L"bObstacleCheck", a_s.obstacleCheck ? 1 : 0) != 0;
 			a_s.obstacleRadius = std::clamp(ReadFloat(a_path, L"Advanced", L"fObstacleRadius", a_s.obstacleRadius), 0.01f, 0.3f);
 			a_s.true180 = ReadInt(a_path, L"Director", L"bTrue180", a_s.true180 ? 1 : 0) != 0;
@@ -170,6 +171,7 @@ namespace CCC
 			a_s.closeUpLimit = a_s.closeUpLimit < 0.0f ? -1.0f : a_s.closeUpLimit == 0.0f ? 0.0f : std::clamp(a_s.closeUpLimit, 4.0f, 60.0f);
 			a_s.listeningCloseUps = std::clamp(ReadInt(a_path, L"Advanced", L"bListeningCloseUpsPlayer", a_s.listeningCloseUps), -1, 1);
 			a_s.reactionShots = std::clamp(ReadInt(a_path, L"Director", L"bReactionShotsPlayer", a_s.reactionShots), -1, 1);
+			a_s.stayOnNpcWhileChoosing = ReadInt(a_path, L"Director", L"bStayOnNpcWhileChoosing", a_s.stayOnNpcWhileChoosing ? 1 : 0) != 0;
 			a_s.reactionChance = std::clamp(ReadInt(a_path, L"Advanced", L"iReactionChancePlayer", a_s.reactionChance), 0, 100);
 			a_s.reactionAfterSeconds = ReadFloat(a_path, L"Advanced", L"fReactionAfterSecondsPlayer", a_s.reactionAfterSeconds);
 			a_s.reactionAfterSeconds = a_s.reactionAfterSeconds < 0.0f ? -1.0f : std::clamp(a_s.reactionAfterSeconds, 2.0f, 120.0f);
@@ -182,6 +184,7 @@ namespace CCC
 			a_s.beatTags = ReadString(a_path, L"Advanced", L"sBeatTags", a_s.beatTags);
 			a_s.faceDeadband = std::clamp(ReadFloat(a_path, L"Advanced", L"fFaceDeadband", a_s.faceDeadband), 0.0f, 0.2f);
 			a_s.npcsLookAtYou = ReadInt(a_path, L"Director", L"bNpcsLookAtYou", a_s.npcsLookAtYou ? 1 : 0) != 0;
+			a_s.listenFromYou = ReadInt(a_path, L"Director", L"bListenFromYou", a_s.listenFromYou ? 1 : 0) != 0;
 			a_s.seatedSwayCap = std::clamp(ReadFloat(a_path, L"Advanced", L"fSeatedSwayCap", a_s.seatedSwayCap), 0.0f, 0.5f);
 			a_s.cameraSway = std::clamp(ReadInt(a_path, L"Camera", L"iCameraSway", a_s.cameraSway), -1, 100);
 			a_s.emotionCloseUps = std::clamp(ReadInt(a_path, L"Director", L"bEmotionCloseUpsNpc", a_s.emotionCloseUps), -1, 1);

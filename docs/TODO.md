@@ -234,6 +234,29 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.1.3
 
+Written 2026-11-29 (build 1.1.3, to test):
+- [ ] Stay on them while you choose (`bStayOnNpcWhileChoosing`, Director page): on, the camera
+      stays on the NPC while the options are up; with Player Voice, a cut to you as you speak.
+      Off: as before. With Reaction shots of you off too: Mass Effect style.
+- [ ] Hearing from your head (`bListenFromYou`, hidden, on): the log "Listener: you hear from
+      your character's head..." at the start. A wide shot (Ikande's interrogation): your voice
+      (Player Voice) and theirs at the same level as in close shots; quest scenes left to the
+      game's camera as before. Hook: 82754 +0x178, the call to 82753 (places the Wwise listener
+      from the camera node's world rotation +0x80 and position +0xB0); a copy of the node with
+      your head's position goes in while this mod films.
+- [ ] The body: conversations from first person (busy places especially, Akila). The log adds
+      "the game took the request after N ms" when a rebuild is slow, "Body: your 3D: ..." when
+      one needed asking again, and in third person after a first-person conversation "Body: in
+      third person ... your 3D: root shown, head shown, N pieces of geometry, M hidden". Retries
+      now only once the game has taken the request (its pending flags, [[player+0x228]+8]+0x582,
+      cleared) and had a second with it; a conversation that needed one gets one clean rebuild
+      in your own view after it. A root or head node left hidden in third person is shown again
+      (the log warns). If the head goes missing again: that log section tells which part.
+- [ ] Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
+      your 3D, which fires the game's 3D-loaded event that mod probably answers. To test (with
+      DSA): `iBodyUpdateFlags=62` under [Advanced]: does the full body still build from first
+      person (head and all), and do the notes stop? If yes, make 62 the default.
+
 - [ ] Your character's head missing after a first-person conversation (the user's 1.1.2 test,
       2026-11-29, Akila: the three-way talk with Marshal Blake and Sam Coe). Seen in the shots,
       then in third-person play too; not back after switching view or the helmet; a reloaded

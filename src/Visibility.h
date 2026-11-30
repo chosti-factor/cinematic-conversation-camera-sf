@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 namespace CCC::Visibility
 {
 	// Starfield hides the player's body (and head) during dialogue because its dialogue
@@ -14,4 +16,13 @@ namespace CCC::Visibility
 	// Puts back what we changed. a_visible: leave the player shown (the conversation started
 	// in third person, where the game shows them) or hidden (first person).
 	void Restore(bool a_visible);
+
+	// 1.1.3: what of your character's 3D is shown and hidden, for the log (your head missing
+	// after a conversation, the 1.1.2 test in Akila; your body hidden but for the clothes).
+	std::string Describe();
+
+	// 1.1.3: in third person, after a conversation started from first person: your character's
+	// root or head node left hidden (the first-person view hides them) is shown again. True if
+	// anything was.
+	bool ShowStuckParts();
 }

@@ -5,6 +5,35 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
+## 1.1.3 - unreleased (in testing)
+
+### Added (players' requests on Nexus)
+- Stay on them while you choose (`bStayOnNpcWhileChoosing`, [Director], on the settings
+  page; off by default): the camera stays on the NPC while your options are up, as the game's
+  own camera does, and cuts to you only when you speak your line (with a player voice mod).
+  With Reaction shots of you off too, the camera is on whoever speaks.
+
+### Fixed (players' reports on Nexus)
+- Voices quieter on wide shots (with a player voice mod, your own lines most of all): the game
+  hears from its camera, which with this mod's shots can be across the room. In the
+  conversations this mod films, you now hear from your character's head, as in the game's own
+  conversations. Hidden setting `bListenFromYou` ([Director], default 1; read at the game's
+  start); the log says "Listener: ...".
+- Your character's head missing after a conversation started from first person (it stayed
+  missing until a reload), and your body hidden but for the clothes: back in third person after
+  such a conversation, a head or body left hidden is shown again. The rebuild of your full body
+  no longer asks the game again while it's still working on the last request (asking again
+  started another rebuild over the first; slow rebuilds were where the head went missing), and
+  a conversation whose rebuild did need asking again is followed by one clean rebuild once
+  you're back in the game's own view. The log describes your character's 3D at those moments
+  ("Body: ...") for the next report.
+
+### Changed
+- Darkstar Astrodynamics' notes given again at each conversation from first person: fewer
+  rebuilds now (above). A hidden test setting, `iBodyUpdateFlags` ([Advanced]), sets the
+  parts the rebuild asks for, to find out whether your full body can be built without
+  reloading your character's 3D, which is likely what that mod takes as a game load.
+
 ## 1.1.2 - 2026-11-29 (public beta)
 
 ### Fixed (players' reports on Nexus)

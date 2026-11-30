@@ -73,6 +73,8 @@ namespace CCC::Menu
 				N_("A close-up of the NPC's answer to every persuasion round, the verdict included, and to options with a skill check ([Intimidate], [Manipulate]...).") },
 			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bReactionShotsPlayer", N_("Reaction shots of you"), Kind::kTri, 0, 0, nullptr,
 				N_("Cutting to you listening during their longer stretches of talk, for one of their lines. The preset's own: off in CCC's presets, on in CCC SF's.") },
+			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bStayOnNpcWhileChoosing", N_("Stay on them while you choose"), Kind::kBool, 0, 1, nullptr,
+				N_("The camera stays on the NPC while your options are up, as the game's own camera does, and cuts to you only when you speak your line (with a player voice mod). With Reaction shots of you off too: the camera on whoever speaks.") },
 			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bChoiceCloseUpsPlayer", N_("Close-up on skill choices"), Kind::kTri, 0, 0, nullptr,
 				N_("A close-up of you when you pick a [Persuade], [Intimidate] or similar option, for the line you say. The preset's own: on in CCC SF's presets, off in CCC's.") },
 			{ N_("Director"), N_("Close-ups and reactions of you"), "Director", "bFacePlayer", N_("Your expressions"), Kind::kBool, 0, 1, nullptr,

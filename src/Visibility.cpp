@@ -48,6 +48,52 @@ namespace CCC::Visibility
 			SetCulled(a_obj, false);
 		}
 
+		// 1.1.3: the class an object is (from its run-time type information), "" if unreadable.
+		// Plain function: no C++ objects, so the guard can catch a bad read.
+		const char* ClassOf(const void* a_obj)
+		{
+			if (!a_obj) {
+				return "";
+			}
+			__try {
+				const auto* vtbl = *reinterpret_cast<const std::uintptr_t* const*>(a_obj);
+				const auto* col = reinterpret_cast<const std::uint32_t*>(vtbl[-1]);
+				if (col[0] != 1) {
+					return "";
+				}
+				const auto imageBase = reinterpret_cast<std::uintptr_t>(col) - col[5];
+				return reinterpret_cast<const char*>(imageBase + col[3] + 16);  // ".?AVNiNode@@"
+			} __except (EXCEPTION_EXECUTE_HANDLER) {
+				return "";
+			}
+		}
+
+		bool IsNode(const char* a_class)
+		{
+			return std::strstr(a_class, "Node@@") != nullptr;  // NiNode, BSFadeNode, BSLeafAnimNode, ...
+		}
+
+		bool IsGeometry(const char* a_class)
+		{
+			return std::strstr(a_class, "Geometry") != nullptr || std::strstr(a_class, "TriShape") != nullptr;
+		}
+
+		std::string NameOf(RE::NiAVObject* a_obj)
+		{
+			const char* name = a_obj->name.c_str();
+			return name && *name ? std::string{ name } : std::string{ "(no name)" };
+		}
+
+		RE::NiAVObject* HeadNode(RE::NiAVObject* a_root)
+		{
+			for (const auto* name : kHeadNodes) {
+				if (auto* node = a_root->GetObjectByName(RE::BSFixedString{ name })) {
+					return node;
+				}
+			}
+			return nullptr;
+		}
+
 		RE::NiAVObject* PlayerRoot()
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
@@ -77,6 +123,88 @@ namespace CCC::Visibility
 		if (!g_changed.empty()) {
 			g_loggedOnce = true;
 		}
+	}
+
+	std::string Describe()
+	{
+		std::scoped_lock lock{ g_mutex };
+		auto* root = PlayerRoot();
+		if (!root) {
+			return "no 3D";
+		}
+		struct Visit
+		{
+			RE::NiAVObject* obj;
+			bool            hiddenAbove;
+			int             depth;
+		};
+		std::vector<Visit>       stack{ { root, false, 0 } };
+		int                      geometry = 0, hiddenGeometry = 0, visited = 0;
+		std::vector<std::string> hiddenNames, hiddenNodes;
+		while (!stack.empty() && visited < 4000) {
+			const auto v = stack.back();
+			stack.pop_back();
+			++visited;
+			const bool  culled = IsCulled(v.obj);
+			const bool  hidden = v.hiddenAbove || culled;
+			const char* cls = ClassOf(v.obj);
+			if (IsGeometry(cls)) {
+				++geometry;
+				if (hidden) {
+					++hiddenGeometry;
+					if (culled && hiddenNames.size() < 8) {
+						hiddenNames.push_back(NameOf(v.obj));
+					}
+				}
+				continue;
+			}
+			if (culled && v.obj != root && hiddenNodes.size() < 8) {
+				hiddenNodes.push_back(NameOf(v.obj));
+			}
+			if (IsNode(cls) && v.depth < 64) {
+				for (auto& child : static_cast<RE::NiNode*>(v.obj)->children) {
+					if (auto* c = child.get()) {
+						stack.push_back({ c, hidden, v.depth + 1 });
+					}
+				}
+			}
+		}
+		auto* head = HeadNode(root);
+		std::string out = std::format("root {}, head {}, {} pieces of geometry, {} of them hidden", IsCulled(root) ? "HIDDEN" : "shown",
+			head ? (IsCulled(head) ? "HIDDEN" : "shown") : "missing", geometry, hiddenGeometry);
+		const auto list = [](const std::vector<std::string>& a_names) {
+			std::string text;
+			for (const auto& name : a_names) {
+				text += (text.empty() ? "" : ", ") + name;
+			}
+			return text;
+		};
+		if (!hiddenNames.empty()) {
+			out += " (hidden themselves: " + list(hiddenNames) + ")";
+		}
+		if (!hiddenNodes.empty()) {
+			out += "; hidden nodes: " + list(hiddenNodes);
+		}
+		return out;
+	}
+
+	bool ShowStuckParts()
+	{
+		std::scoped_lock lock{ g_mutex };
+		auto* root = PlayerRoot();
+		if (!root) {
+			return false;
+		}
+		bool shown = false;
+		if (IsCulled(root)) {
+			SetCulled(root, false);
+			shown = true;
+		}
+		if (auto* head = HeadNode(root); head && IsCulled(head)) {
+			SetCulled(head, false);
+			shown = true;
+		}
+		return shown;
 	}
 
 	void HidePlayer()

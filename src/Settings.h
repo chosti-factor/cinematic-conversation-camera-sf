@@ -124,6 +124,7 @@ namespace CCC
 		int         maxLines{ 0 };             // ...up to this many, random in between (0 = the preset's)
 		float       shortLineSeconds{ 1.2f };  // lines shorter than this don't count
 		float       shortestHold{ 0.0f };      // never change angle sooner than this (0 = the preset's)
+		int         bodyUpdateFlags{ 63 };     // the first-person body rebuild's parts (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton); hidden, for tests (1.1.3)
 		float       maxCameraDistance{ 0.0f }; // metres from the person framed, indoors (0 = the preset's own)
 		float       maxCameraDistanceExterior{ 0.0f };  // outdoors (0 = the preset's own)
 		bool        obstacleCheck{ true };       // skip or pull in shots the game's collision says are blocked
@@ -136,6 +137,7 @@ namespace CCC
 		float       choiceCloseUpSeconds{ 2.0f };  // ... shown as you pick, over the start of their answer, this long (0.9.23)
 		float       closeUpLimit{ -1.0f };    // one close-up of them at most this long, then a wider shot of them: -1 the preset's own, 0 none (0.9.23)
 		int         listeningCloseUps{ -1 };  // listening reactions on a close-up of you: -1 the preset's own (not in Frontier), 0 no, 1 yes (0.9.23)
+		bool        stayOnNpcWhileChoosing{ false };  // the camera stays on them while your options are up; to you only once you speak (1.1.3)
 		int         reactionShots{ -1 };      // one of the NPC's lines shown on you: -1 the preset's own (0.8.13: CCC's off, CCC SF's on), 0 off, 1 on
 		bool        avoidBystanders{ true };  // a still bystander covering a face or most of the frame blocks a shot
 		float       bystanderStill{ 1.5f };   // seconds without moving before a bystander counts
@@ -147,6 +149,7 @@ namespace CCC
 		bool        persuasionBeat{ true };   // the answer to a persuasion's outcome or a skill check: held close-up
 		std::string beatTags{ "Intimidate,Intimidation,Manipulate,Manipulation,Bribe,Deceive,Deception,Lie,Threaten,Diplomacy,Negotiate,Negotiation,Commerce" };
 		float       faceDeadband{ 0.04f };    // head movement ignored before the camera follows (m)
+		bool        listenFromYou{ true };    // in the conversations this mod films, you hear from your character's head, not the camera (1.1.3; read at the game's start)
 		bool        npcsLookAtYou{ true };    // NPCs look at your character, not into the camera (1.1.2; read at the game's start)
 		float       seatedSwayCap{ 0.08f };   // someone sitting: how far the framed head may sway from where it rests (m; 0 = no cap, 1.0)
 		int         cameraSway{ -1 };         // % of the heads' sway the camera's angle follows (0 = none, 100 = full); -1 = the preset's own (0.8.14)

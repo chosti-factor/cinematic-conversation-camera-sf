@@ -142,6 +142,9 @@ namespace CCC
 			int                                   directStable{ 0 };
 			std::chrono::steady_clock::time_point directAt{};
 			int                                   directRetries{ 0 };    // 3D update requests repeated while waiting
+			bool                                  directTaken{ false };  // the game took the last request (1.1.3)
+			std::chrono::steady_clock::time_point directTakenAt{};
+			bool                                  everRetried{ false };  // a rebuild this conversation needed asking again (1.1.3)
 			std::optional<RE::NiPoint3>           smoothNpcFeet{};       // where each stands, steadied (the eyeline's bearing)
 			std::optional<RE::NiPoint3>           smoothPlayerFeet{};
 			std::chrono::steady_clock::time_point directLastSample{};
@@ -226,7 +229,11 @@ namespace CCC
 		constexpr auto kRepairStartDelay = 250ms;  // never sooner than this after the conversation opens
 		// The direct rebuild asks for every part (1 model, 2 skin, 4 head, 8 face, 16 scale, 32
 		// skeleton): 63 was best in testing, 33 left the head missing (was iBodyUpdateFlagsPlayer).
-		constexpr std::uint32_t kBodyUpdateFlags = 63;
+		// 1.1.3: iBodyUpdateFlags ([Advanced], hidden) for tests: Darkstar Astrodynamics (Jimmbalaya on
+		// Nexus) gives its notes again at each conversation from first person; likely because the model
+		// part (1) of this rebuild reloads your character's 3D, as a game load does. Whether the full
+		// body is built without it is untested.
+		std::uint32_t BodyUpdateFlags() { return static_cast<std::uint32_t>(Settings::Get().bodyUpdateFlags); }
 		constexpr auto kRepairFallbackStart = 1200ms;  // start anyway if the NPC hasn't spoken by then
 		constexpr auto kRepairAcquire = 150ms;         // how long a requested camera mode may take to appear
 		constexpr auto kRepairBackoff = 900ms;         // wait between attempts
@@ -261,6 +268,7 @@ namespace CCC
 		// nor takes the conversation camera.
 		std::atomic<bool>                     g_beforeCharGen{ false };
 		void NpcsLookAtYou(bool a_on);  // 1.1.2: NPCs' eyes on you while this mod films (defined at the end)
+		void ListenFromYou(bool a_on);  // 1.1.3: you hear from your character's head while this mod films (defined at the end)
 		bool                                  g_restoreFirstPersonPending = false;
 		bool                                  g_filmThirdPerson = false;  // filming from first person: the game is in third person for it (0.8.8)
 		// Your own conversation started while filming had put the game in third person (0.9.38:
@@ -448,6 +456,16 @@ namespace CCC
 		int  g_exitSkipped = 0;      // the exit's first-person updates held back so far (0.9.8, iExitMode 5)
 		float g_lastBuiltHead = 0.0f;  // your head above your feet when your full body was last built (0.9.9)
 		std::chrono::steady_clock::time_point g_lastBuiltAt{};  // and when it was last known built
+		// 1.1.3 (the user's 1.1.2 test in Akila: your head missing after a conversation started from
+		// first person, until a reload; MemoryKill on Nexus: your body hidden but for the clothes).
+		// After a conversation this mod filmed from first person, for a while: back in third person,
+		// your character's root or head node left hidden is shown again, and the log says what of
+		// your 3D is shown. If that conversation's rebuild needed asking again, one clean rebuild in
+		// the game's own view once you're back in gameplay (as a reload does).
+		std::chrono::steady_clock::time_point g_afterFirstPersonUntil{};
+		bool                                  g_afterFirstPersonLogged = false;
+		bool                                  g_cleanRebuildPending = false;
+		std::chrono::steady_clock::time_point g_cleanRebuildAt{};
 		// The conversation lens (see LensFor): kept on by the main thread while a conversation is
 		// filmed; turned off at once by End() too (0.9.9).
 		std::atomic<bool>  g_lensActive{ false };
@@ -798,6 +816,15 @@ namespace CCC
 					g_needVisibilityRestore = true;
 				}
 				g_restoreVisible = !g_state.startedFirstPerson;
+				if (ourExit && g_state.startedFirstPerson) {
+					g_afterFirstPersonUntil = std::chrono::steady_clock::now() + 120s;
+					g_afterFirstPersonLogged = false;
+					if (g_state.everRetried) {
+						g_cleanRebuildPending = true;
+						g_cleanRebuildAt = std::chrono::steady_clock::now() + 1500ms;
+						REX::INFO("Body: this conversation's rebuild needed asking again; one clean rebuild once you're back in the game's own view");
+					}
+				}
 				if (g_state.restoreFirstPerson || g_filmLeftThirdPerson.exchange(false)) {
 					g_restoreFirstPersonPending = true;
 					g_restoreFirstPersonDeadline = std::chrono::steady_clock::now() + 1500ms;
@@ -918,6 +945,16 @@ namespace CCC
 			if (g_state.npcWasTalking) {
 				g_state.npcWasTalking = false;
 				g_state.npcQuietSince = a_now;
+			}
+			// 1.1.3 (InterGalacThicc and NeoKingArthur on Nexus): bStayOnNpcWhileChoosing keeps the
+			// camera on them while your options are up, as the game's own camera does; your turn is a
+			// shot of you only once you speak your line (a player voice mod). Close-ups and reactions
+			// of you are as before.
+			if (s.stayOnNpcWhileChoosing) {
+				auto* player = RE::PlayerCharacter::GetSingleton();
+				if (!player || !player->IsTalking()) {
+					return Subject::kNpc;
+				}
 			}
 			// 0.9.67: and not before the shot on them has been up the preset's shortest hold. Your
 			// turn (picking an option) can wait a moment; the 0.9.60 log had their close-up for
@@ -2573,6 +2610,7 @@ namespace CCC
 					g_state.directRequested = false;
 					g_state.directFailed = false;
 					g_state.directRetries = 0;
+					g_state.directTaken = false;
 				}
 			}
 
@@ -3700,6 +3738,23 @@ namespace CCC
 			};
 		};
 
+		// 1.1.3: the 3D update flags you're waiting on, not yet taken by the game. Your Set3DUpdateFlag
+		// (PlayerCharacter's, Address Library 100721) ORs them into a word of the middle-high process
+		// data ([[player+0x228]+8]+0x582), which the game clears when it takes them. Read from the
+		// executable; nullopt if anything on the way can't be read.
+		std::optional<std::uint16_t> PendingBodyUpdate()
+		{
+			auto*          player = RE::PlayerCharacter::GetSingleton();
+			std::uintptr_t process = 0, middle = 0;
+			std::uint16_t  flags = 0;
+			if (!player || !SafeCopy(&process, reinterpret_cast<const std::uint8_t*>(player) + 0x228, sizeof(process)) || process < 0x10000 ||
+				process > 0x7FFFFFFFFFFF || !SafeCopy(&middle, reinterpret_cast<const void*>(process + 8), sizeof(middle)) || middle < 0x10000 ||
+				middle > 0x7FFFFFFFFFFF || !SafeCopy(&flags, reinterpret_cast<const void*>(middle + 0x582), sizeof(flags))) {
+				return std::nullopt;
+			}
+			return flags;
+		}
+
 		float PlayerHeadAboveFeet()
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
@@ -3833,10 +3888,21 @@ namespace CCC
 						g_state.directLastHead.reset();
 						g_state.directStartHead = PlayerHeadAboveFeet();
 						g_state.directLastSample = a_now;
+						g_state.directTaken = false;
 						REX::INFO("Body rebuild (direct): 3D update requested with flags {} (head {:.2f} m above feet, {} ms into the conversation)",
-							kBodyUpdateFlags, PlayerHeadAboveFeet(), std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count());
-						player->Set3DUpdateFlag(kBodyUpdateFlags);
+							BodyUpdateFlags(), PlayerHeadAboveFeet(), std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count());
+						player->Set3DUpdateFlag(BodyUpdateFlags());
 						return;
+					}
+					if (!g_state.directTaken) {
+						if (const auto pending = PendingBodyUpdate(); !pending || (*pending & BodyUpdateFlags()) == 0) {
+							g_state.directTaken = true;
+							g_state.directTakenAt = a_now;
+							if (pending && (Settings::Get().debugLog || g_state.directRetries > 0)) {
+								REX::INFO("Body rebuild (direct): the game took the request after {} ms",
+									std::chrono::duration_cast<std::chrono::milliseconds>(a_now - g_state.directAt).count());
+							}
+						}
 					}
 					if (a_now - g_state.directLastSample >= 12ms) {
 						g_state.directLastSample = a_now;
@@ -3869,6 +3935,9 @@ namespace CCC
 					const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(a_now - g_state.directAt).count();
 					if (g_state.directStable >= 3) {
 						REX::INFO("Body rebuild (direct): full body ready after {} ms (head {:.2f} m above feet)", waited, PlayerHeadAboveFeet());
+						if (Settings::Get().debugLog || g_state.directRetries > 0) {
+							REX::INFO("Body: your 3D: {}", Visibility::Describe());
+						}
 						g_lastBuiltHead = PlayerHeadAboveFeet();
 						g_lastBuiltAt = std::chrono::steady_clock::now();
 						g_state.needsBodyRepair = false;
@@ -3893,12 +3962,19 @@ namespace CCC
 					// flickers). Ask again, keep the camera off the player meanwhile (their shots
 					// of the NPC from the player's eyes), and wait longer before the fallback.
 					const int dueRetries = waited < 1500 ? 1 : waited < 2500 ? 2 : 3;
-					if (g_state.directRetries < dueRetries && waited < 4000) {
+					// 1.1.3 (the Akila test: three more requests while a slow rebuild, 3.6 s, was under
+					// way, then your head missing): ask again only once the game has taken the last
+					// request and had a second with it. While it's still waiting, asking again changes
+					// nothing; once it's building, asking again starts another rebuild over it.
+					const bool takenAWhile = g_state.directTaken && a_now - g_state.directTakenAt >= 1000ms;
+					if (g_state.directRetries < dueRetries && waited < 4000 && takenAWhile) {
 						++g_state.directRetries;
+						g_state.everRetried = true;
+						g_state.directTaken = false;
 						g_state.povNpcShot = true;
 						REX::INFO("Body rebuild (direct): no full body yet after {} ms (head {:.2f} m above feet); asking again ({})", waited, PlayerHeadAboveFeet(),
 							g_state.directRetries);
-						player->Set3DUpdateFlag(kBodyUpdateFlags);
+						player->Set3DUpdateFlag(BodyUpdateFlags());
 						return;
 					}
 					if (waited < (g_state.backgroundScene ? 4000 : 2000)) {
@@ -6160,6 +6236,69 @@ namespace CCC
 			g_bystanders = std::move(still);
 		}
 
+		// 1.1.3: after a conversation this mod filmed from first person (g_afterFirstPersonUntil).
+		// Main thread only; takes g_lock briefly.
+		void AfterFirstPerson()
+		{
+			const auto now = std::chrono::steady_clock::now();
+			bool       window = false, clean = false, logged = false;
+			{
+				std::unique_lock lock{ g_lock, std::try_to_lock };
+				if (!lock.owns_lock() || g_state.active || g_filmThirdPerson) {
+					return;
+				}
+				window = now < g_afterFirstPersonUntil;
+				clean = g_cleanRebuildPending && now >= g_cleanRebuildAt;
+				logged = g_afterFirstPersonLogged;
+			}
+			if (!window && !clean) {
+				return;
+			}
+			auto* camera = RE::PlayerCamera::GetSingleton();
+			auto* player = RE::PlayerCharacter::GetSingleton();
+			if (!camera || !player || Menu::IsOpen() || g_pilotingShip.load(std::memory_order_acquire)) {
+				return;
+			}
+			const bool third = camera->QCameraEquals(RE::CameraState::kThirdPerson);
+			const bool first = camera->QCameraEquals(RE::CameraState::kFirstPerson);
+			if (clean && (first || third)) {
+				{
+					std::scoped_lock lock{ g_lock };
+					g_cleanRebuildPending = false;
+				}
+				REX::INFO("Body: one clean rebuild in your {} view, after a conversation whose rebuild needed asking again", third ? "third-person" : "first-person");
+				player->Set3DUpdateFlag(BodyUpdateFlags());
+				return;
+			}
+			// Third person for half a second first: the game shows your head and body again on its
+			// own as it switches.
+			static std::chrono::steady_clock::time_point thirdSince{};
+			static bool                                  wasThird = false;
+			if (!third || PlayerOnFurniture()) {
+				wasThird = false;
+				return;
+			}
+			if (!wasThird) {
+				wasThird = true;
+				thirdSince = now;
+			}
+			static std::chrono::steady_clock::time_point lastCheck{};
+			if (!window || now - thirdSince < 500ms || now - lastCheck < 250ms) {
+				return;
+			}
+			lastCheck = now;
+			if (!logged) {
+				{
+					std::scoped_lock lock{ g_lock };
+					g_afterFirstPersonLogged = true;
+				}
+				REX::INFO("Body: in third person after a conversation from first person; your 3D: {}", Visibility::Describe());
+			}
+			if (Visibility::ShowStuckParts()) {
+				REX::WARN("Body: in third person after a conversation from first person, your character's root or head was still hidden; shown again");
+			}
+		}
+
 		void Watchdog()
 		{
 			if (::GetCurrentThreadId() != g_mainThreadId) {
@@ -6332,6 +6471,7 @@ namespace CCC
 					const auto&  st = Settings::Get();
 					const bool   live = g_state.active && !g_state.handedBack && !g_state.smallSpeaker;
 					NpcsLookAtYou(live && st.enabled);  // 1.1.2: NPCs' eyes on you while this mod films
+					ListenFromYou(live && st.enabled);  // 1.1.3: and you hear from your head, not the camera
 					static float lastDistance = -1.0f;
 					if (live && st.focusOnSubject && ReadBlurRecords()) {
 						g_blurReady.store(true, std::memory_order_release);
@@ -6504,6 +6644,7 @@ namespace CCC
 			} else if (hide) {
 				Visibility::HidePlayer();
 			}
+			AfterFirstPerson();
 		}
 	}
 
@@ -6806,6 +6947,86 @@ namespace CCC
 			}
 		}
 	}
+
+	// 1.1.3 (mach1991 on Nexus: with a player voice mod, your character's lines got quieter when
+	// the camera was far away, Ikande's interrogation in particular). The game hears from its
+	// camera: each frame, the audio listener's update (Address Library 82754) hands the camera's
+	// node to the routine that places Wwise's listener (82753), which takes its world rotation
+	// (+0x80) and position (+0xB0). With the game's own dialogue camera, that's at your
+	// character's eyes; with this mod's shots, across the room, so your voice (and theirs, on
+	// shots of you) came from a distance. While this mod films a conversation, that routine gets
+	// a copy of the node with your head's position in it: you hear as your character does, as in
+	// the game's own conversations, the camera's direction kept. Read from the executable:
+	//   82754 +0x178  E8 <rel32>  call 82753 (rcx = the camera's node, rdx = the space listener)
+	// Our call goes there instead; everywhere else (quest scenes left to the game's camera,
+	// intercoms, the mod off) the game's listener is untouched. bListenFromYou ([Director], hidden).
+	std::atomic<bool> g_listenFromYou{ false };
+	std::atomic<float> g_listenX{ 0.0f }, g_listenY{ 0.0f }, g_listenZ{ 0.0f };
+	using PlaceListener_t = void (*)(const void*, const void*);
+	PlaceListener_t g_placeListener = nullptr;
+
+	void PlaceListenerAtYou(const void* a_node, const void* a_space)
+	{
+		if (a_node && g_listenFromYou.load(std::memory_order_acquire)) {
+			alignas(16) std::array<std::uint8_t, 0xC0> node{};
+			if (SafeCopy(node.data(), a_node, node.size()) == node.size()) {
+				const float head[3]{ g_listenX.load(std::memory_order_relaxed), g_listenY.load(std::memory_order_relaxed), g_listenZ.load(std::memory_order_relaxed) };
+				std::memcpy(node.data() + 0xB0, head, sizeof(head));
+				g_placeListener(node.data(), a_space);
+				return;
+			}
+		}
+		g_placeListener(a_node, a_space);
+	}
+
+	void PatchListenFromYou()
+	{
+		if (!Settings::Get().listenFromYou) {
+			REX::INFO("Listener: the game's, at the camera (bListenFromYou=0)");
+			return;
+		}
+		constexpr std::uint64_t  kListenerUpdate = 82754;
+		constexpr std::uint64_t  kPlaceListener = 82753;
+		constexpr std::uintptr_t kCall = 0x178;
+		const auto               at = REL::ID(kListenerUpdate).address() + kCall;
+		const auto               place = REL::ID(kPlaceListener).address();
+		std::array<std::uint8_t, 5> found{};
+		std::int32_t                rel = 0;
+		if (!SafeCopy(found.data(), reinterpret_cast<const void*>(at), found.size()) || found[0] != 0xE8) {
+			REX::WARN("Listener: the audio listener's update isn't as expected; you hear from the camera");
+			return;
+		}
+		std::memcpy(&rel, &found[1], sizeof(rel));
+		if (at + 5 + static_cast<std::intptr_t>(rel) != place) {
+			REX::WARN("Listener: the audio listener's update calls something else (another mod?); you hear from the camera");
+			return;
+		}
+		g_placeListener = reinterpret_cast<PlaceListener_t>(place);
+		REL::GetTrampoline().write_call<5>(at, reinterpret_cast<std::uintptr_t>(&PlaceListenerAtYou));
+		REX::INFO("Listener: you hear from your character's head while this mod films a conversation (the listener's update at +{:X})",
+			at - REX::FModule::GetExecutingModule().GetBaseAddress());
+	}
+
+	// On while this mod films the conversation you're in; your head's position, refreshed from the
+	// main thread each frame. No head (your body not built yet): the camera's, as the game has it.
+	void ListenFromYou(bool a_on)
+	{
+		if (!g_placeListener) {
+			return;
+		}
+		if (a_on) {
+			const auto head = Camera::HeadPosition(RE::PlayerCharacter::GetSingleton());
+			if (head) {
+				g_listenX.store(head->x, std::memory_order_relaxed);
+				g_listenY.store(head->y, std::memory_order_relaxed);
+				g_listenZ.store(head->z, std::memory_order_relaxed);
+			}
+			a_on = head.has_value();
+		}
+		if (g_listenFromYou.exchange(a_on, std::memory_order_acq_rel) != a_on && Settings::Get().debugLog) {
+			REX::INFO("Listener: {}", a_on ? "at your head (this mod films the conversation)" : "the game's, at the camera");
+		}
+	}
 	}
 }
 
@@ -6831,7 +7052,7 @@ namespace
 SFSE_PLUGIN_PRELOAD(const SFSE::PreLoadInterface* a_sfse)
 {
 	KeepPreviousLog();
-	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 384 });  // 1.1.2: +144 for the NPCs' eyes (3 patches)
+	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 448 });  // 1.1.2: +144 for the NPCs' eyes (3 patches); 1.1.3: +64 for where you hear from
 	return true;
 }
 
@@ -6885,6 +7106,7 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 	}
 
 	CCC::PatchNpcsLookAtYou();
+	CCC::PatchListenFromYou();
 
 	CCC::g_mainThreadId = ::GetCurrentThreadId();
 	if (const auto* tasks = SFSE::GetTaskInterface()) {

@@ -38,8 +38,10 @@ Last updated: 1.1.2 (2026-11-29).
 | `bEmotionCloseUpsNpc` | -1 | Director | Emotion close-ups of the speaker |
 | `bPersuasionBeatNpc` | 1 | Director | Hold on their answer: a close-up of the NPC's answer to each persuasion round and skill check |
 | `bReactionShotsPlayer` | -1 | Director | Reaction shots of you |
+| `bStayOnNpcWhileChoosing` | 0 | Director | Stay on them while you choose: the camera on the NPC while your options are up, on you only once you speak (1.1.3) |
 | `bChoiceCloseUpsPlayer` | -1 | Director | Close-up of you on skill choices |
 | `bFacePlayer` | 1 | Director | Your expressions |
+| `bListenFromYou` | 1 | Hidden (INI) | You hear from your character's head, not the camera, in the conversations this mod films: voices keep their level on wide shots (1.1.3; read at the game's start) |
 | `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera, in the conversations this mod films (1.1.2; read at the game's start) |
 
 ## [Camera]
@@ -110,6 +112,7 @@ Last updated: 1.1.2 (2026-11-29).
 | `fFilmEndSecondsSceneNpc` | 4 |  | ...or up to this long mid-scene |
 | `fFilmStopDistance` | 0.25 |  | Moving this far ends it |
 | `fFilmWalkOnDistance` | 3 |  | Listen-key start: walking on this far ends it |
+| `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it) | For tests: the parts the first-person body rebuild asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. The model part reloads your character's 3D, which some mods likely take as a game load (Darkstar Astrodynamics gives its notes again) (1.1.3) |
 
 ## Hidden: each preset's own numbers (20, until the preset editor)
 
