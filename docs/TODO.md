@@ -232,6 +232,19 @@ Wednesday the 25th, about two days earlier.
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
 - [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
+## To 1.1.4
+
+- [ ] Filming people talking from first person: shots that show the empty space where you stand
+      (the user, 2026-11-30). From first person the game's view goes to third person for the
+      filming with you hidden (no full body built), so a shot meant to have you in it, or past
+      you (over your shoulder, a two-shot, a room shot), shows nobody there. Filming is meant to
+      keep to shots without you: check which shots the filming director still picks with you in
+      frame or between the camera and them (OverPlayerShoulder, room shots, the opening), and
+      leave those out from first person (or build your body, as conversations do, if that's
+      cheap and doesn't flicker).
+- [ ] DarkStar Astrodynamics' notes at each conversation from first person (see 1.1.3 below):
+      iBodyUpdateFlags=60, then 32; or what DSA's scripts listen to.
+
 ## 1.1.3 (released 2026-11-30; the user pushes the `v1.1.3` tag)
 
 

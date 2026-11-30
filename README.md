@@ -228,6 +228,8 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
+- Filming people talking from first person: no shots that show the empty space where your
+  character should be (you're hidden while it films from first person).
 - **(Player feedback)** Darkstar Astrodynamics' notes taken out and given back at the start of
   each conversation started from first person (a stutter and item messages): set off by the
   rebuild of your full body for the conversation, which doesn't happen from third person.
