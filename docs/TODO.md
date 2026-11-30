@@ -252,6 +252,11 @@ Written 2026-11-29 (build 1.1.3, to test):
       cleared) and had a second with it; a conversation that needed one gets one clean rebuild
       in your own view after it. A root or head node left hidden in third person is shown again
       (the log warns). If the head goes missing again: that log section tells which part.
+      Second case (1.1.2, 2026-11-29 23:54, Neon: Sakura, the Ryujin robot merchant, from first
+      person): the request at head 1.62 m (full body still standing), 1.2 s later the head at
+      1.17 m (the game rebuilding), asked again then, "ready" at 1.33 s, and you headless after.
+      The same pattern as Akila: a second request landing on a rebuild under way. 1.1.3 would not
+      have asked again there.
 - [ ] Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
       your 3D, which fires the game's 3D-loaded event that mod probably answers. To test (with
       DSA): `iBodyUpdateFlags=62` under [Advanced]: does the full body still build from first
