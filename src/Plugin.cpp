@@ -1319,7 +1319,7 @@ namespace CCC
 
 		// One cast from a_from towards a_to. Returns false when it couldn't be done; a_fraction
 		// is how far along the line the first hit is (1 = clear).
-		bool Cast(const RE::NiPoint3& a_from, const RE::NiPoint3& a_to, float& a_fraction)
+		bool Cast(const RE::NiPoint3& a_from, const RE::NiPoint3& a_to, float& a_fraction, float a_radius = -1.0f)
 		{
 			void* query = CollisionQuery();
 			if (!query) {
@@ -1329,7 +1329,7 @@ namespace CCC
 			bool         hit = false;
 			void*        what = nullptr;
 			a_fraction = 1.0f;
-			if (!SphereCastUnsafe(query, &from, &to, Settings::Get().obstacleRadius, hit, a_fraction, what)) {
+			if (!SphereCastUnsafe(query, &from, &to, a_radius > 0.0f ? a_radius : Settings::Get().obstacleRadius, hit, a_fraction, what)) {
 				g_castBroken = true;
 				REX::WARN("Obstacle check: the game's sphere cast failed; obstacle checks are off for this session");
 				return false;
@@ -1503,6 +1503,34 @@ namespace CCC
 				result.pastNear = false;
 				result.bystander = true;
 			}
+			// 1.1.3 (the user's test, Masako Imada and Veena Kalra in Ryujin Tower: the view blocked
+			// by a wall or something several times, every shot having passed the check): the line
+			// above is thin (fObstacleRadius, 5 cm) and runs to the face in shot, so what stands just
+			// beside the lens (a wall's edge, a pillar, a screen, someone standing close) can fill
+			// much of the picture without touching it. A wider cast too, over the last metre before
+			// the lens: anything within 25 cm of the line there is in front of the lens. Over a
+			// shoulder, the near person's shoulder is meant to be there.
+			if (cast && length > 1.2f) {
+				constexpr float    kLensRadius = 0.25f;
+				const float        span = (std::min)(1.0f, 0.5f * length);
+				const RE::NiPoint3 start{ a_camera.x - dir.x * span, a_camera.y - dir.y * span, a_camera.z - dir.z * span };
+				float              lens = 1.0f;
+				if (Cast(start, a_camera, lens, kLensRadius) && lens < 0.999f) {
+					const float        at = length - span + lens * span;
+					const RE::NiPoint3 p{ start.x + dir.x * lens * span, start.y + dir.y * lens * span, start.z + dir.z * lens * span };
+					const float        fromNear = std::sqrt((p.x - a_nearHead.x) * (p.x - a_nearHead.x) + (p.y - a_nearHead.y) * (p.y - a_nearHead.y));
+					const bool nearPerson = a_overShoulder && fromNear < 0.6f && p.z < a_nearHead.z + 0.4f && p.z > a_nearHead.z - 1.8f;
+					// Nor the body of the person in shot (a low camera's line passes by their shoulder).
+					const float fromSubject = std::sqrt((p.x - a_subjectHead.x) * (p.x - a_subjectHead.x) + (p.y - a_subjectHead.y) * (p.y - a_subjectHead.y));
+					const bool  subjectBody = fromSubject < 0.5f && p.z < a_subjectHead.z + 0.3f && p.z > a_subjectHead.z - 1.8f;
+					if (!nearPerson && !subjectBody && at < blockedAt) {
+						blockedAt = at;
+						result.pastNear = false;
+						result.bystander = false;
+						result.besideLens = true;
+					}
+				}
+			}
 			if (blockedAt > length) {
 				return result;  // clear (past the near person, if it touched them)
 			}
@@ -1532,7 +1560,7 @@ namespace CCC
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): clear{}", a_shot, a_who, c.length, c.pastNear ? " (past the near person)" : "");
 			} else {
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): blocked {:.1f} m from them{}, {}", a_shot, a_who, c.length, c.blockedAt,
-					c.bystander ? " (someone standing there)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
+					c.bystander ? " (someone standing there)" : c.besideLens ? " (beside the lens)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
 			}
 		}
 

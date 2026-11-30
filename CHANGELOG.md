@@ -28,6 +28,12 @@ to the log for testing.
   you're back in the game's own view. The log says at those moments whether your character's
   body and head node are shown ("Body: ...").
 
+- The view blocked by a wall or someone standing close (in a three-way conversation in Ryujin
+  Tower): the obstacle check looked only along a thin line to the face in shot, so a wall's
+  edge or a person just beside the lens could fill much of the picture. It now also checks a
+  wider space over the last metre before the lens; a shot blocked there is pulled in or
+  skipped, as with any obstacle (the log: "beside the lens").
+
 ### Changed
 - Starborn is the default preset (was Nebula). A preset you chose yourself, on the settings
   page or in `CinematicConversationCameraSF_user.ini`, stays as it is.
