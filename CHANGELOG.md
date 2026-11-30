@@ -14,11 +14,16 @@ to the log for testing.
   With Reaction shots of you off too, the camera is on whoever speaks.
 
 ### Fixed (players' reports on Nexus)
+- Horizon UI (its dialogue module): the game's options showed over Horizon's own. Horizon hides
+  the game's option list by its transparency, and this mod's options fade put it back. A list
+  another UI mod has hidden that way (transparency 0 and its mouse input off) is now left to
+  it; the log says "is hidden by another UI mod".
 - Voices quieter on wide shots (with a player voice mod, your own lines most of all): the game
   hears from its camera, which with this mod's shots can be across the room. In the
   conversations this mod films, you now hear from your character's head, as in the game's own
-  conversations. Hidden setting `bListenFromYou` ([Director], default 1; read at the game's
-  start); the log says "Listener: ...".
+  conversations, facing the person talking (so on a surround system their voice comes from the
+  front, not from behind when the camera faces you). Hidden setting `bListenFromYou`
+  ([Director], default 1; read at the game's start); the log says "Listener: ...".
 - Your character's head missing after a conversation started from first person (it stayed
   missing until a reload), and your body hidden but for the clothes: back in third person after
   such a conversation, a head or body left hidden is shown again. The rebuild of your full body

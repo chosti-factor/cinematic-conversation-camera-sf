@@ -60,6 +60,7 @@ listed here).
 | Mod | Area | Why we expect it to work | Watch for |
 | --- | --- | --- | --- |
 | Better Dialogue Controls | Dialogue menu input | Changes keys and timing, not the layout | |
+| [Horizon UI](https://www.nexusmods.com/starfield/mods/18726) (its Comms Dialogue module) | The dialogue menu's options | Since 1.1.3: Horizon draws its own options and hides the game's list (transparency 0, its mouse input off); CCC SF sees that and leaves the list alone (before, its options fade showed the game's options over Horizon's). The log: "is hidden by another UI mod" | The letterbox bars and `bSubtitlesInBars` with Horizon's subtitles module (untested); `bHideOptionsWhileSpeaking` doesn't apply to Horizon's options |
 
 ## Incompatible (tested)
 

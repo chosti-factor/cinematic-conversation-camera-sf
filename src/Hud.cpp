@@ -183,6 +183,12 @@ namespace CCC::Hud
 			return SafeGet(&a_obj, a_name, &v) ? Number(v, a_default) : a_default;
 		}
 
+		bool BoolMember(const Value& a_obj, const char* a_name, bool a_default)
+		{
+			Value v;
+			return SafeGet(&a_obj, a_name, &v) && v.IsBoolean() ? v.GetBoolean() : a_default;
+		}
+
 		std::string StringMember(const Value& a_obj, const char* a_name)
 		{
 			Value v;
@@ -510,6 +516,20 @@ namespace CCC::Hud
 				}
 				Value      visible;
 				const bool now = SafeGet(&list, "visible", &visible) && visible.IsBoolean() && visible.GetBoolean();
+				// 1.1.3 (Solus543 and other players on Nexus: with Horizon UI, the game's options showed
+				// over Horizon's own): a dialogue UI mod that draws its own options hides the game's list
+				// by its transparency and takes its mouse input (Horizon UI's dialogue module: alpha 0,
+				// mouseEnabled and mouseChildren off), and this mod's options fade wrote the list's
+				// transparency back. A list hidden that way (its mouse off and its transparency 0,
+				// where this mod hadn't faded it out itself) belongs to that mod: its transparency is
+				// left alone (the option chosen is still read from it).
+				const bool otherUi = (!BoolMember(list, "mouseEnabled", true) || !BoolMember(list, "mouseChildren", true)) &&
+				                     Member(list, "alpha", 1.0) < 0.05 && g_options.alpha[i] > 0.5f;
+				static bool otherUiLogged[2]{ false, false };
+				if (otherUi && !otherUiLogged[i]) {
+					otherUiLogged[i] = true;
+					REX::INFO("HUD: {} is hidden by another UI mod (its mouse input off; Horizon UI's dialogue module?); its options are left to it, no fade", names[i]);
+				}
 				// Did what we wrote last frame stick? (If the game resets it, the fade can't show.)
 				if (now && g_options.setAlpha[i] >= 0.0f && !g_options.overrideLogged) {
 					const double found = Member(list, "alpha", -1.0);
@@ -612,6 +632,11 @@ namespace CCC::Hud
 				if (now != g_options.wasVisible[i] && g_options.logs < 40) {
 					++g_options.logs;
 					REX::INFO("HUD: {} {} ({}NPC speaking)", names[i], now ? "shown by the game" : "hidden by the game", a_npcTalking ? "" : "no ");
+				}
+				if (otherUi) {
+					g_options.wasVisible[i] = now;
+					g_options.setAlpha[i] = -1.0f;
+					continue;
 				}
 				if (now && !g_options.wasVisible[i]) {
 					g_options.alpha[i] = s.optionsFade > 0.0f ? 0.0f : 1.0f;

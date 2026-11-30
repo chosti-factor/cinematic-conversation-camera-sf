@@ -258,6 +258,15 @@ Written 2026-11-29 (build 1.1.3, to test):
       1.17 m (the game rebuilding), asked again then, "ready" at 1.33 s, and you headless after.
       The same pattern as Akila: a second request landing on a rebuild under way. 1.1.3 would not
       have asked again there.
+- [ ] Horizon UI (Solus543 and others): its Comms Dialogue module hides the game's DialogueList_mc and
+      PersuasionList_mc with alpha 0 and mouseEnabled/mouseChildren off (its source on GitHub,
+      moragar360/HorizonUI-Starfield, actionscript/imp/dimp/scripts/DialogueMenu.as, hzdVanillaHide),
+      and our options fade wrote alpha 1 when the game showed the list. Now a list with its mouse
+      off and alpha 0 (that we hadn't faded) is left alone. To test with Horizon: only Horizon's
+      options; the log "is hidden by another UI mod"; the choice still read ("HUD: chose ...").
+      Also check the bars and bSubtitlesInBars with its Comms subtitles.
+- [ ] Surround sound (the user's home theater: voices sometimes from behind): the listener now
+      faces the speaker from your head (rows: front +0x80, up +0x90, side +0xA0 of the copy).
 - [ ] Darkstar Astrodynamics (Jimmbalaya): likely the rebuild's model part (flag 1) reloading
       your 3D, which fires the game's 3D-loaded event that mod probably answers. To test (with
       DSA): `iBodyUpdateFlags=62` under [Advanced]: does the full body still build from first

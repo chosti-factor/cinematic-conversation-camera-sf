@@ -6990,6 +6990,13 @@ namespace CCC
 	// intercoms, the mod off) the game's listener is untouched. bListenFromYou ([Director], hidden).
 	std::atomic<bool> g_listenFromYou{ false };
 	std::atomic<float> g_listenX{ 0.0f }, g_listenY{ 0.0f }, g_listenZ{ 0.0f };
+	// 1.1.3 (the user's test, a home theater: voices sometimes from behind): your head's position
+	// with the camera's direction put the person talking behind you whenever the camera faced you.
+	// The listener faces the person talking instead, from your head, as the game's own
+	// conversation camera does (front +0x80, up +0x90, side +0xA0: the render camera's rows,
+	// x the view direction, y up, z right, which is all the listener reads).
+	std::atomic<bool>  g_listenFacing{ false };
+	std::array<std::atomic<float>, 9> g_listenRows{};  // front, up, side
 	using PlaceListener_t = void (*)(const void*, const void*);
 	PlaceListener_t g_placeListener = nullptr;
 
@@ -7000,6 +7007,13 @@ namespace CCC
 			if (SafeCopy(node.data(), a_node, node.size()) == node.size()) {
 				const float head[3]{ g_listenX.load(std::memory_order_relaxed), g_listenY.load(std::memory_order_relaxed), g_listenZ.load(std::memory_order_relaxed) };
 				std::memcpy(node.data() + 0xB0, head, sizeof(head));
+				if (g_listenFacing.load(std::memory_order_acquire)) {
+					for (std::size_t row = 0; row < 3; ++row) {
+						const float v[3]{ g_listenRows[row * 3].load(std::memory_order_relaxed), g_listenRows[row * 3 + 1].load(std::memory_order_relaxed),
+							g_listenRows[row * 3 + 2].load(std::memory_order_relaxed) };
+						std::memcpy(node.data() + 0x80 + row * 0x10, v, sizeof(v));
+					}
+				}
 				g_placeListener(node.data(), a_space);
 				return;
 			}
@@ -7050,6 +7064,29 @@ namespace CCC
 				g_listenZ.store(head->z, std::memory_order_relaxed);
 			}
 			a_on = head.has_value();
+			// Facing the person talking (the conversation's speaker), level.
+			bool facing = false;
+			if (auto* speaker = head ? Speaker() : nullptr) {
+				if (const auto them = Camera::HeadPosition(speaker)) {
+					float       fx = them->x - head->x, fy = them->y - head->y, fz = them->z - head->z;
+					const float len = std::sqrt(fx * fx + fy * fy + fz * fz);
+					if (len > 0.1f) {
+						fx /= len, fy /= len, fz /= len;
+						// up: the world's, less its part along the front
+						float       ux = -fz * fx, uy = -fz * fy, uz = 1.0f - fz * fz;
+						const float ulen = std::sqrt(ux * ux + uy * uy + uz * uz);
+						if (ulen > 1e-3f) {
+							ux /= ulen, uy /= ulen, uz /= ulen;
+							const float rows[9]{ fx, fy, fz, ux, uy, uz, fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux };
+							for (std::size_t i = 0; i < 9; ++i) {
+								g_listenRows[i].store(rows[i], std::memory_order_relaxed);
+							}
+							facing = true;
+						}
+					}
+				}
+			}
+			g_listenFacing.store(facing, std::memory_order_release);
 		}
 		if (g_listenFromYou.exchange(a_on, std::memory_order_acq_rel) != a_on && Settings::Get().debugLog) {
 			REX::INFO("Listener: {}", a_on ? "at your head (this mod films the conversation)" : "the game's, at the camera");
