@@ -25,8 +25,8 @@ to the log for testing.
   no longer asks the game again while it's still working on the last request (asking again
   started another rebuild over the first; slow rebuilds were where the head went missing), and
   a conversation whose rebuild did need asking again is followed by one clean rebuild once
-  you're back in the game's own view. The log describes your character's 3D at those moments
-  ("Body: ...") for the next report.
+  you're back in the game's own view. The log says at those moments whether your character's
+  body and head node are shown ("Body: ...").
 
 ### Changed
 - Starborn is the default preset (was Nebula). A preset you chose yourself, on the settings

@@ -17,8 +17,8 @@ namespace CCC::Visibility
 	// in third person, where the game shows them) or hidden (first person).
 	void Restore(bool a_visible);
 
-	// 1.1.3: what of your character's 3D is shown and hidden, for the log (your head missing
-	// after a conversation, the 1.1.2 test in Akila; your body hidden but for the clothes).
+	// 1.1.3: whether your character's root and head node are shown, for the log (your head
+	// missing after a conversation, the 1.1.2 test in Akila; your body hidden but for the clothes).
 	std::string Describe();
 
 	// 1.1.3: in third person, after a conversation started from first person: your character's

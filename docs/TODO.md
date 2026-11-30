@@ -247,7 +247,8 @@ Written 2026-11-29 (build 1.1.3, to test):
 - [ ] The body: conversations from first person (busy places especially, Akila). The log adds
       "the game took the request after N ms" when a rebuild is slow, "Body: your 3D: ..." when
       one needed asking again, and in third person after a first-person conversation "Body: in
-      third person ... your 3D: root shown, head shown, N pieces of geometry, M hidden". Retries
+      third person ... your 3D: root shown, head node shown". (A first version walked the 3D's
+      child nodes and crashed on a freshly rebuilt body, the 1.1.3 test 2026-11-30 00:48: no walk.) Retries
       now only once the game has taken the request (its pending flags, [[player+0x228]+8]+0x582,
       cleared) and had a second with it; a conversation that needed one gets one clean rebuild
       in your own view after it. A root or head node left hidden in third person is shown again
