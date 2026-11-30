@@ -235,10 +235,10 @@ Wednesday the 25th, about two days earlier.
 ## To 1.1.3
 
 Written 2026-11-29 (build 1.1.3, to test):
-- [ ] Stay on them while you choose (`bStayOnNpcWhileChoosing`, Director page): on, the camera
+- [x] (tested 2026-11-30: works; reactions of you are their own setting) Stay on them while you choose (`bStayOnNpcWhileChoosing`, Director page): on, the camera
       stays on the NPC while the options are up; with Player Voice, a cut to you as you speak.
       Off: as before. With Reaction shots of you off too: Mass Effect style.
-- [ ] Hearing from your head (`bListenFromYou`, hidden, on): the log "Listener: you hear from
+- [x] (tested 2026-11-30: voices level on wide shots) Hearing from your head (`bListenFromYou`, hidden, on): the log "Listener: you hear from
       your character's head..." at the start. A wide shot (Ikande's interrogation): your voice
       (Player Voice) and theirs at the same level as in close shots; quest scenes left to the
       game's camera as before. Hook: 82754 +0x178, the call to 82753 (places the Wwise listener
@@ -271,7 +271,10 @@ Written 2026-11-29 (build 1.1.3, to test):
       fields, the line multiline). Now that layer is moved so the card is centred in the bottom bar
       (Horizon places the card itself each line). To test: "another UI mod's subtitle ... moved
       into the bottom bar".
-- [ ] Surround sound (the user's home theater: voices sometimes from behind): the listener now
+- [x] (tested 2026-11-30: works well) The obstacle check beside the lens (a 25 cm cast over the last
+      metre before the camera; the Masako and Veena conversation had views blocked by a wall or
+      someone close, every shot having passed the thin check).
+- [x] (tested 2026-11-30: works) Surround sound (the user's home theater: voices sometimes from behind): the listener now
       faces the speaker from your head (rows: front +0x80, up +0x90, side +0xA0 of the copy).
 - [x] (2026-11-30, the user's test with DSA: iBodyUpdateFlags=62 built the full body, head and all,
       but the notes still came back; not the model part. Left at 63. Next: ask Jimmbalaya whether it
