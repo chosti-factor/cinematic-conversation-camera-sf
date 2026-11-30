@@ -31,7 +31,7 @@ Last updated: 1.1.2 (2026-11-29).
 
 | Setting | Default | Settings page | What it does |
 |---|---|---|---|
-| `sPreset` | Nebula | Director | The preset: Standard, Close, Room (CCC's); Frontier, Starborn, Constellation, Nebula (CCC SF's) |
+| `sPreset` | Starborn | Director | The preset: Standard, Close, Room (CCC's); Frontier, Starborn, Constellation, Nebula (CCC SF's) |
 | `fCuttingPace` | 0 | Director | How lively the cutting is (also per preset: fCuttingPace<Preset>) |
 | `bTrue180` | 0 | Director | 180-degree rule |
 | `bCameraMoves` | 1 | Director | Camera moves (push-ins, drifts...) |

@@ -29,6 +29,8 @@ to the log for testing.
   ("Body: ...") for the next report.
 
 ### Changed
+- Starborn is the default preset (was Nebula). A preset you chose yourself, on the settings
+  page or in `CinematicConversationCameraSF_user.ini`, stays as it is.
 - Darkstar Astrodynamics' notes given again at each conversation from first person: fewer
   rebuilds now (above). A hidden test setting, `iBodyUpdateFlags` ([Advanced]), sets the
   parts the rebuild asks for, to find out whether your full body can be built without

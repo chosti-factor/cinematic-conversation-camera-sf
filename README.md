@@ -188,7 +188,7 @@ What CCC also does, done differently here; where Starfield is the reason, the bu
 
 ### Presets
 
-Choose one with `sPreset` (or switch on the fly with U while testing); **Nebula** is the
+Choose one with `sPreset` (or switch on the fly with U while testing); **Starborn** is the
 default. CCC's three are as
 faithful to CCC 1.5.0 as Starfield allows: its angles, frequencies, moves, each angle's own
 lens and each preset's cutting, from CCC's own exported presets, without this mod's additions

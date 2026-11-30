@@ -99,7 +99,7 @@ namespace CCC
 
 		// [Director] CCC's shot library and cutting rules.
 		bool        director{ true };
-		std::string preset{ "Nebula" };  // the default since 0.9.26 (was Standard)
+		std::string preset{ "Starborn" };  // the default since 1.1.3 (Nebula from 0.9.26, Standard before)
 		// How lively the cutting is, relative to the preset's own rhythm (0.9.8; replaced the
 		// named cutting styles): -2 calmest .. 0 the preset's own .. +2 liveliest.
 		float       cuttingPace{ 0.0f };  // -2 to +2 in steps of 0.5 (0.9.26; whole steps before, iCuttingPace)
