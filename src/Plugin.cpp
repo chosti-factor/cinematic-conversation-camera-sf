@@ -6412,11 +6412,10 @@ namespace CCC
 
 		// 1.1.3: after a conversation this mod filmed from first person (g_afterFirstPersonUntil).
 		// Main thread only; takes g_lock briefly.
-		// 1.1.4 (the user: a player still seeing a headless body now and then with 1.1.3): also
-		//  - the settings page's "Fix my character's body": one rebuild once the menu is closed;
-		//  - your head node's size (its world bound) learned in third person, the largest seen this
-		//    session; after a first-person conversation, a head far smaller than that (its face
-		//    gone, as in the headless body) gets one rebuild. The log says which fix ran.
+		// 1.1.4 (the user: a player still seeing a headless body now and then with 1.1.3): also the
+		// settings page's "Fix my character's body", one rebuild once the menu is closed ("fix 1").
+		// (A "fix 2" read the head node's world bound to spot a missing face; the 1.1.4 test showed
+		// it 0.00 m always, the face not hanging under the head bone, so it was taken out.)
 		void AfterFirstPerson()
 		{
 			const auto now = std::chrono::steady_clock::now();
@@ -6426,14 +6425,12 @@ namespace CCC
 				REX::INFO("Body: \"Fix my character's body\" clicked on the settings page; the rebuild runs once the menu is closed");
 			}
 			bool window = false, clean = false, logged = false;
-			std::chrono::steady_clock::time_point windowUntil{};
 			{
 				std::unique_lock lock{ g_lock, std::try_to_lock };
 				if (!lock.owns_lock() || g_state.active || g_filmThirdPerson) {
 					return;
 				}
 				window = now < g_afterFirstPersonUntil;
-				windowUntil = g_afterFirstPersonUntil;
 				clean = g_cleanRebuildPending && now >= g_cleanRebuildAt;
 				logged = g_afterFirstPersonLogged;
 			}
@@ -6462,20 +6459,6 @@ namespace CCC
 			if (checkAfterFixAt != std::chrono::steady_clock::time_point{} && now >= checkAfterFixAt) {
 				checkAfterFixAt = {};
 				REX::INFO("Body: after the rebuild ({}), your 3D: {}", lastFix ? lastFix : "?", Visibility::Describe());
-			}
-			// Your head's usual size: the largest seen in third person, outside conversations,
-			// once a second (a helmet or none; a broken head is only ever smaller).
-			static float                                 usualHead = 0.0f;
-			static std::chrono::steady_clock::time_point nextSample{};
-			if (third && now >= nextSample && !PlayerOnFurniture()) {
-				nextSample = now + 1s;
-				const float r = Visibility::HeadBound();
-				if (r > usualHead && r < 2.0f) {
-					if (usualHead <= 0.0f || r > usualHead * 1.25f) {
-						REX::INFO("Body: your head's usual size (its bound) now {:.2f} m", r);
-					}
-					usualHead = r;
-				}
 			}
 			if (!window && !clean) {
 				return;
@@ -6511,21 +6494,10 @@ namespace CCC
 					std::scoped_lock lock{ g_lock };
 					g_afterFirstPersonLogged = true;
 				}
-				REX::INFO("Body: in third person after a conversation from first person; your 3D: {}; your head's usual size {:.2f} m", Visibility::Describe(), usualHead);
+				REX::INFO("Body: in third person after a conversation from first person; your 3D: {}", Visibility::Describe());
 			}
 			if (Visibility::ShowStuckParts()) {
 				REX::WARN("Body: in third person after a conversation from first person, your character's root or head was still hidden; shown again");
-			}
-			// Fix 2: once per conversation, a head under half its usual size.
-			static std::chrono::steady_clock::time_point fixedFor{};
-			if (fixedFor != windowUntil && usualHead > 0.05f) {
-				const float r = Visibility::HeadBound();
-				if (r >= 0.0f && r < usualHead * 0.5f) {
-					fixedFor = windowUntil;
-					REX::WARN("Body: fix 2, your head looks missing after a conversation from first person (its bound {:.2f} m, usually {:.2f} m): one rebuild in third person", r,
-						usualHead);
-					rebuild("fix 2");
-				}
 			}
 		}
 

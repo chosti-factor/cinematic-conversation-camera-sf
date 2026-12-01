@@ -105,18 +105,6 @@ namespace CCC::Visibility
 			head ? std::format("{} (bound {:.2f} m)", IsCulled(head) ? "HIDDEN" : "shown", head->worldBound.radius) : std::string{ "MISSING" });
 	}
 
-	float HeadBound()
-	{
-		std::scoped_lock lock{ g_mutex };
-		auto* root = PlayerRoot();
-		if (!root) {
-			return -1.0f;
-		}
-		auto*       head = HeadNode(root);
-		const float r = head ? head->worldBound.radius : -1.0f;
-		return std::isfinite(r) ? r : -1.0f;
-	}
-
 	bool ShowStuckParts()
 	{
 		std::scoped_lock lock{ g_mutex };

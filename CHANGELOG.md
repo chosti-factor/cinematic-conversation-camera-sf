@@ -16,13 +16,10 @@ to the log for testing.
   shows on screen.
 
 - Fix my character's body (settings page, Debug): if your character shows without a head after
-  a conversation, one click rebuilds the body as the menu closes, as loading a save would.
+  a conversation (still seen now and then by a player with 1.1.3), one click rebuilds the body
+  as the menu closes, as loading a save would. The log says "fix 1".
 
 ### Fixed
-- The headless body now and then after a conversation from first person (still seen by a
-  player with 1.1.3): the mod learns how big your character's head is in third person, and
-  after a conversation from first person, a head far smaller than that (its face gone) gets one
-  rebuild. The log says "fix 2" (and "fix 1" for the settings page's button).
 - Filming people talking from first person: when someone in the scene turned to talk to you, a
   shot over your shoulder or of you both showed the empty space where you should be (you're
   hidden while it films from first person). Then it uses only shots of them alone (close,
