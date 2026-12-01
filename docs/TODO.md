@@ -293,8 +293,11 @@ Wednesday the 25th, about two days earlier.
       Asked which power (Precognition?); waiting for the answer. Likely something the
       conversation's start or exit does to the player (the body rebuild's 3D update, the camera
       switches) clearing the equipped power's quick slot.
-- [ ] DarkStar Astrodynamics' notes at each conversation from first person (see 1.1.3 below):
-      iBodyUpdateFlags=60, then 32; or what DSA's scripts listen to.
+- [x] (moved to 1.2.0 with the third-person switch) DarkStar Astrodynamics' notes at each
+      conversation from first person (see 1.1.3 below): iBodyUpdateFlags=60, then 32; or what
+      DSA's scripts listen to. Tested (the user, 2026-12-01): 60 kept adding the notes too (as 62
+      did), so any rebuild sets them off, whatever its parts. 32 not tried (likely the same).
+      The 1.2.0 switch to third person needs no rebuild: the likely fix.
 
 ## To 1.2.0
 
@@ -311,6 +314,8 @@ Wednesday the 25th, about two days earlier.
       headless body) and likely DSA's notes. To check: the exit styles from first person (the
       game ending in third, then the switch back), filming from first person (unchanged).
       Credit line: "as CCC does in Skyrim".
+      DSA (DarkStar Astrodynamics): its notes come back with every rebuild (flags 62 and 60
+      tested, 2026-11-30 and 12-01); this would end them. Tell Jimmbalaya when it's in.
 
 ## 1.1.3 (released 2026-11-30; the user pushes the `v1.1.3` tag)
 
