@@ -312,6 +312,8 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
+- [x] (the user, 2026-12-01) The settings page's Experimental switch and "Fix my character's body" taken
+      out: the switch works; bThirdPersonSwitch stays in the INI; the rebuild stays as the fallback.
 - [x] (tested 2026-12-01, the user: "all seems good"; the log: switched, body ready after 107-124
       ms, back to first person, every first-person conversation) The third-person switch.
 - [ ] People fading in (the user, 2026-12-01: Masako a couple of shots, the Arboron merchant most;

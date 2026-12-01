@@ -16,11 +16,9 @@ to the log for testing.
   given back, and (likely) the Starborn power's shortcut lost after a conversation.
   `bThirdPersonSwitch` ([Debug]; 0 = the rebuild, as before). Where the game has switched off
   changing view (some quest scenes), the conversation keeps first person and the rebuild.
-  On the settings page too (Debug, Experimental: "Third person for conversations from first
-  person"), from the next conversation, to compare the two. Your character is kept out of the
-  first shot until the game has built the body (as with the rebuild), and should a conversation
-  end some other way than through the game's usual end, you're put back in first person half a
-  second later (the log warns).
+  Your character is kept out of the first shot until the game has built the body (as with the
+  rebuild), and should a conversation end some other way than through the game's usual end,
+  you're put back in first person half a second later (the log warns).
 
 ### Fixed
 - People fading in on some shots (Masako Imada now and then, a merchant across his counter on
@@ -47,9 +45,6 @@ to the log for testing.
   controller button, recorded by clicking it and pressing the one you want (a button works
   held half a second, in conversations only). Next preset stays on U; the new preset's name now
   shows on screen.
-- Fix my character's body (settings page, Debug): if your character shows without a head after
-  a conversation (still seen now and then by a player with 1.1.3), one click rebuilds the body
-  as the menu closes, as loading a save would. The log says "fix 1".
 
 ### Fixed
 - The headless body after a conversation from first person, when the game is slow to build

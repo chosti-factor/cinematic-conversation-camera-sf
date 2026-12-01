@@ -6633,18 +6633,11 @@ namespace CCC
 
 		// 1.1.3: after a conversation this mod filmed from first person (g_afterFirstPersonUntil).
 		// Main thread only; takes g_lock briefly.
-		// 1.1.4 (the user: a player still seeing a headless body now and then with 1.1.3): also the
-		// settings page's "Fix my character's body", one rebuild once the menu is closed ("fix 1").
-		// (A "fix 2" read the head node's world bound to spot a missing face; the 1.1.4 test showed
-		// it 0.00 m always, the face not hanging under the head bone, so it was taken out.)
+		// (1.1.4's settings-page "Fix my character's body" was taken out in 1.2.0, the third-person
+		// switch needing no rebuild; MEMORY.md.)
 		void AfterFirstPerson()
 		{
 			const auto now = std::chrono::steady_clock::now();
-			static bool fixRequested = false;
-			if (Menu::TakeBodyFixRequest()) {
-				fixRequested = true;
-				REX::INFO("Body: \"Fix my character's body\" clicked on the settings page; the rebuild runs once the menu is closed");
-			}
 			bool window = false, clean = false, logged = false;
 			{
 				std::unique_lock lock{ g_lock, std::try_to_lock };
@@ -6670,13 +6663,6 @@ namespace CCC
 				lastFix = a_which;
 				checkAfterFixAt = now + 2s;
 			};
-			if (fixRequested && (first || third)) {
-				fixRequested = false;
-				REX::INFO("Body: fix 1, the settings page's \"Fix my character's body\": one rebuild in your {} view (your 3D before: {})", third ? "third-person" : "first-person",
-					Visibility::Describe());
-				rebuild("fix 1");
-				return;
-			}
 			if (checkAfterFixAt != std::chrono::steady_clock::time_point{} && now >= checkAfterFixAt) {
 				checkAfterFixAt = {};
 				REX::INFO("Body: after the rebuild ({}), your 3D: {}", lastFix ? lastFix : "?", Visibility::Describe());

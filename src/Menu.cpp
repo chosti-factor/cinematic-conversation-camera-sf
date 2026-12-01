@@ -115,9 +115,6 @@ namespace CCC::Menu
 			{ N_("Scene filming"), N_("How it starts"), "SceneFilming", "bAutoListenSprinting", N_("Start on its own while sprinting"), Kind::kBool, 0, 1, nullptr,
 				N_("Also start as you sprint past a conversation (off: only while you walk or jog). With it on, a sprint past is stopped in its tracks.") },
 			// ---- Debug (1.0, the user: the detailed log and the testing messages, both in [Debug]) ----
-			// 1.2.0 (the user): the body from first person, the new way or the 1.1 one, to compare.
-			{ N_("Debug"), N_("Experimental"), "Debug", "bThirdPersonSwitch", N_("Third person for conversations from first person"), Kind::kBool, 0, 1, nullptr,
-				N_("New in 1.2.0. On: a conversation started from first person runs in third person and you're back in first person as it ends; the game builds your full body itself. Off: the 1.1 way, your body rebuilt for each conversation (now and then headless on heavy setups). From the next conversation.") },
 			{ N_("Debug"), N_("Bug reports"), "Debug", "bDebugLog", N_("Detailed log"), Kind::kBool, 0, 1, nullptr,
 				N_("A detailed log of what the camera does, for bug reports: CinematicConversationCameraSF.log in Documents\\My Games\\Starfield\\SFSE\\Logs. Off normally (it costs a little).") },
 			{ N_("Debug"), N_("Testing"), "Debug", "bShowMessages", N_("Testing messages"), Kind::kBool, 0, 1, nullptr,
@@ -516,7 +513,6 @@ namespace CCC::Menu
 		}
 
 		std::string g_needsNote;  // while drawing a greyed-out setting: what it needs
-		std::atomic<bool> g_bodyFix{ false };  // 1.1.4: "Fix my character's body" clicked
 
 		void Help(const Entry& a_entry)
 		{
@@ -808,18 +804,6 @@ namespace CCC::Menu
 				}
 			}
 			ImGuiMCP::PopItemWidth();
-			// 1.1.4 (the user: players still seeing a headless body now and then): a rebuild of
-			// your character's body on demand, done as the menu closes.
-			if (std::string_view{ a_page } == "Debug") {
-				ImGuiMCP::Spacing();
-				ImGuiMCP::Spacing();
-				Heading(T("Your character"));
-				if (ImGuiMCP::SmallButton(T("Fix my character's body"))) {
-					g_bodyFix.store(true);
-					g_status = T("Your character's body will be rebuilt when you close this menu.");
-				}
-				ImGuiMCP::SetItemTooltip("%s", T("If your character shows without a head (or parts of the body) after a conversation: rebuilds your character's body once you close this menu, as loading a save would."));
-			}
 			// The page's notes, together at its end, one bullet each (1.0, the user: "changes apply
 			// from the next conversation" was at the top of every page, away from the rest; 0.9.27
 			// had moved it up from the bottom, where it ran on with the rest and was missed).
@@ -853,11 +837,6 @@ namespace CCC::Menu
 		void __stdcall DrawInterface() { DrawPage("Interface"); }
 		void __stdcall DrawFilming() { DrawPage("Scene filming"); }
 		void __stdcall DrawDebug() { DrawPage("Debug"); }
-	}
-
-	bool TakeBodyFixRequest()
-	{
-		return g_bodyFix.exchange(false);
 	}
 
 	bool IsOpen()

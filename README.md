@@ -230,11 +230,6 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
-- **(Player feedback)** Your full body from first person without rebuilding it (1.2.0): a
-  switch to third person for the conversation and back after it, as CCC does in Skyrim. It
-  would end the headless body some players still see now and then (until then: the settings
-  page's "Fix my character's body") and Darkstar Astrodynamics' notes taken out and given back
-  at the start of each conversation started from first person, both set off by the rebuild.
 - **(Player feedback)** Camera Noise and Head Bob Edition: reported incompatible; find out why, and make the two work
   together if they can.
 - Cleaner cuts in conversations with three or more people (1.0 test: good overall,

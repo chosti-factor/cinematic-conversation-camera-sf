@@ -13,7 +13,4 @@ namespace CCC::Menu
 	// the end of a conversation.
 	[[nodiscard]] bool IsOpen();
 
-	// 1.1.4: "Fix my character's body" was clicked on the settings page (any thread). True
-	// once per click; the plugin rebuilds the body once the menu is closed.
-	[[nodiscard]] bool TakeBodyFixRequest();
 }
