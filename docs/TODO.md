@@ -232,7 +232,7 @@ Wednesday the 25th, about two days earlier.
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
 - [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
-## To 1.1.4
+## 1.1.4 (released 2026-12-01; the user pushes the `v1.1.4` tag; tested: next shot, a tight spot, U's name on screen, filming from first person, the settings page, fix 1, Masako's desk)
 
 - [x] (tested 2026-11-30: works, a conversation at the space station) Filming people talking from first person: shots that show the empty space where you stand
       (the user, 2026-11-30). From first person the game's view goes to third person for the

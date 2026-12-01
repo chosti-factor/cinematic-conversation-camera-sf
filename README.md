@@ -16,11 +16,11 @@ who first showed it could be done in Starfield. CCC and Player Camera During Dia
 GPL-3.0-or-later, and so is this project. See [CREDITS.md](CREDITS.md) for everything
 this mod draws on.
 
-## Status: 1.1.3, public beta
+## Status: 1.1.4, public beta
 
 On Nexus Mods: [Cinematic Conversation Camera for Starfield](https://www.nexusmods.com/starfield/mods/18926) (since 2026-11-27).
 
-Last updated: 1.1.3 (2026-11-30).
+Last updated: 1.1.4 (2026-12-01).
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -230,11 +230,11 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
-- Filming people talking from first person: no shots that show the empty space where your
-  character should be (you're hidden while it films from first person).
-- **(Player feedback)** Darkstar Astrodynamics' notes taken out and given back at the start of
-  each conversation started from first person (a stutter and item messages): set off by the
-  rebuild of your full body for the conversation, which doesn't happen from third person.
+- **(Player feedback)** Your full body from first person without rebuilding it (1.2.0): a
+  switch to third person for the conversation and back after it, as CCC does in Skyrim. It
+  would end the headless body some players still see now and then (until then: the settings
+  page's "Fix my character's body") and Darkstar Astrodynamics' notes taken out and given back
+  at the start of each conversation started from first person, both set off by the rebuild.
 - **(Player feedback)** Camera Noise and Head Bob Edition: reported incompatible; find out why, and make the two work
   together if they can.
 - Cleaner cuts in conversations with three or more people (1.0 test: good overall,

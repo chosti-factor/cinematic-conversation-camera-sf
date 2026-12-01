@@ -5,7 +5,7 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
-## 1.1.4 - unreleased (in testing)
+## 1.1.4 - 2026-12-01 (public beta)
 
 ### Added (a player's request on Nexus)
 - Next shot: hold D-pad right on a controller for half a second while a conversation is filmed
@@ -14,7 +14,6 @@ to the log for testing.
   controller button, recorded by clicking it and pressing the one you want (a button works
   held half a second, in conversations only). Next preset stays on U; the new preset's name now
   shows on screen.
-
 - Fix my character's body (settings page, Debug): if your character shows without a head after
   a conversation (still seen now and then by a player with 1.1.3), one click rebuilds the body
   as the menu closes, as loading a save would. The log says "fix 1".

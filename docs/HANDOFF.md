@@ -5,7 +5,7 @@ Updated at milestones (each minor version) and whenever a test changes what we k
 the repository is public.
 Read README.md (plan), CHANGELOG.md (what each version did) and CREDITS.md first.
 
-Last updated: 1.1.3 (2026-11-30).
+Last updated: 1.1.4 (2026-12-01).
 
 ## Working rules
 
@@ -73,7 +73,23 @@ Last updated: 1.1.3 (2026-11-30).
 - The session's stop hook flags the owner-authored commits as "Unverified" and asks for them to
   be re-authored as Claude: they stay the owner's (the rule above); say so briefly and go on.
 
-## Where things stand (2026-11-30, 1.1.3)
+## Where things stand (2026-12-01, 1.1.4)
+
+- 1.1.4 (released 2026-12-01, tested by the user): Next shot (`iShotKey`, default 65544 = D-pad
+  right held 0.5 s; Director::NextShot) and Next preset (`iPresetKey`, U), each one binding,
+  a key or 65536 + an XInput mask, recorded on the settings page (Director, On the fly;
+  Menu.cpp Kind::kBinding); filming from first person leaves out OverPlayerShoulder and TwoShot
+  when you're the hidden listener; the obstacle check also casts back from the lens to the face
+  ("seen from the lens", "the lens inside something": the Freestar guard's wall) and along the
+  way the lens looks, to 0.4 m short of the subject ("where the lens looks": PlayerLow into
+  Masako's desk); a cast reporting a hit with a clear fraction uses its safe point; the
+  settings page's "Fix my character's body" (Debug; one rebuild once the menu closes, "fix 1").
+  Learned: the head node's world bound (+0x100) is 0.00 m always (the face isn't under the head
+  bone), so it can't tell a missing face; DSA's notes come with any rebuild (flags 62 and 60
+  tested). Next, 1.2.0: the body from first person by a real switch to third person around the
+  conversation camera (our own code, CCC as the model; not PDO's source), which ends both.
+
+## Where things stood (2026-11-30, 1.1.3)
 
 - 1.1.3 (released 2026-11-30, tested by the user): stay on them while you choose
   (`bStayOnNpcWhileChoosing`); your background's expression as its own switch
