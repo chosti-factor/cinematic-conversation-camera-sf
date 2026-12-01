@@ -259,6 +259,7 @@ namespace CCC
 		// first person until you've made your character (MQ101's opening in the mine). Sampled in
 		// gameplay only (the dialogue menu switches it off too), held 1 s before it counts.
 		std::atomic<bool>                     g_viewLocked{ false };
+		std::atomic<bool>                     g_switchedForConversation{ false };  // 1.2.0: this conversation switched you to third person
 		// 1.0.3 (the user's third new-game test): the game's opening, before you've made your
 		// character. Your character has no body the game will build yet, so the shots showed empty
 		// space where you should be (the mine, the lift, the stretcher). Set by a line from one of
@@ -7236,7 +7237,6 @@ namespace CCC
 	using DialogueCameraEnd_t = void (*)(RE::PlayerCamera*, bool);
 	DialogueCameraStart_t g_dialogueCameraStart = nullptr;
 	DialogueCameraEnd_t   g_dialogueCameraEnd = nullptr;
-	std::atomic<bool>     g_switchedForConversation{ false };
 	bool                  g_switchInstalled = false;  // both calls ours
 
 	void DialogueCameraStart(RE::PlayerCamera* a_camera, void* a_arg)
