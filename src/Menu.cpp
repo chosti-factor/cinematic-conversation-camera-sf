@@ -277,6 +277,8 @@ namespace CCC::Menu
 			return std::abs(AsFloat(a_a, 0.0f) - AsFloat(a_b, 0.0f)) < 1.0e-3f;
 		}
 
+		std::string BindingName(int a_binding);  // (below, with the recorder)
+
 		// A value as the page shows it, for the default button.
 		std::string Shown(const Entry& a_entry, const std::string& a_text)
 		{
