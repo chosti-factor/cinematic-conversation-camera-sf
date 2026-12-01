@@ -7,7 +7,7 @@ and exits), [PRESETS.md](PRESETS.md), [REACTIONS.md](REACTIONS.md) and
 [EMOTIONS.md](EMOTIONS.md); the full story of each version is in
 [CHANGELOG.md](../CHANGELOG.md).
 
-Last updated: 1.0.0 (2026-11-25).
+Last updated: 1.2.0 in testing (2026-12-01).
 
 **The code as it was before the pass:** commit `04abb04` (0.9.29). Any removed piece can be
 read back with `git show 04abb04:src/Plugin.cpp` (or `Settings.h`, `Settings.cpp`,
@@ -209,6 +209,24 @@ automatic fallback when the body hasn't appeared after a moment. Removed:
   crashed inside the game while switching camera modes on a second cycle (Linden, Ryujin
   HQ), so a failed rebuild kept the camera on the other person for that conversation. The
   constants had no reader left; the attempts are limited by `kRepairMaxAttempts` (4) now.
+
+### 1.2.0: the third-person switch, and what the rebuild taught
+
+The rebuild (Set3DUpdateFlag on the player, flags 63, Address Library 100721; retries, the
+camera-cycle fallback) is kept as the fallback for 1.2.0's switch (bThirdPersonSwitch=0, the game
+having view changes switched off, or the switch's two calls not found). What it taught:
+- the game takes the request within about 25 ms; the body comes apart (your head about 1.17 m
+  above your feet) and is ready 0.1 s later normally, 0.9-1.2 s with Player Dialogue Overhaul's
+  loose voice files, up to 3.6 s once;
+- a second request, or the camera cycle, landing on a rebuild under way leaves you headless
+  (Akila in 1.1.2, Neon's robot merchant, Aggies in 1.1.4); 1.1.4 waits while the head is sunk;
+- any rebuild makes Darkstar Astrodynamics take your notes and give them back (flags 62, 60
+  tried), and it loses the Starborn power's shortcut (Z);
+- the head node's world bound (+0x100) is 0.00 m always: the face isn't under the head bone,
+  so it can't tell a missing face; the root's bound (0.96-1.06 m) can't either.
+The switch (1.2.0): PlayerCamera's dialogue camera start (113405, called from 102807 +0xCB4) and
+end (113406, from 102808 +0xA5); ForceThirdPerson before the start, ForceFirstPerson after the
+end; the game's own build of your body takes 107-124 ms (pending 3D update 0 by then).
 
 ## Shots
 

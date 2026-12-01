@@ -312,6 +312,20 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
+- [x] (tested 2026-12-01, the user: "all seems good"; the log: switched, body ready after 107-124
+      ms, back to first person, every first-person conversation) The third-person switch.
+- [ ] People fading in (the user, 2026-12-01: Masako a couple of shots, the Arboron merchant most;
+      the clip, Frank Renick: dithered for most of a second after cuts). The game's actor fade
+      near its camera (73306: the camera within fActorFadeOutLimit:Camera 0.429 + the actor's
+      bound radius, capped at fActorFadeOutBoundMax:Camera 1.429; back over
+      fActorAlphaFadeSeconds 1.0). Written (1.2.0 build): both at 0 while this mod films
+      (KeepActorsOpaque). To test: the merchant, Masako; no dither after cuts.
+- [ ] Your character looking at whoever spoke last in 3+ person conversations (the user,
+      2026-12-01, Masako, Veena and another; also turning to them). Written (1.2.0 build): the
+      game's head tracking (102223, found from the Papyrus native SetLookAt 116764; the game's
+      own dialogue priority 3, cleared at the end by 102808 through 102225) set to the speaker
+      while this mod films (LookAtSpeaker). To test: that conversation; the log "You look at X
+      (speaking)" with the detailed log.
 - [ ] Your full body from first person without a rebuild (the user, 2026-12-01, 11:10: 1.1.4 held
       back, 1.2 today). Written (1.2.0 build): the two write_calls (102807 +0xCB4 start, 102808
       +0xA5 end; HANDOFF), bThirdPersonSwitch ([Debug], on, read at load). To test, from first

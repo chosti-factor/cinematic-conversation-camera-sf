@@ -186,6 +186,8 @@ namespace CCC
 			a_s.persuasionBeat = ReadInt(a_path, L"Director", L"bPersuasionBeatNpc", a_s.persuasionBeat ? 1 : 0) != 0;
 			a_s.beatTags = ReadString(a_path, L"Advanced", L"sBeatTags", a_s.beatTags);
 			a_s.faceDeadband = std::clamp(ReadFloat(a_path, L"Advanced", L"fFaceDeadband", a_s.faceDeadband), 0.0f, 0.2f);
+			a_s.noActorFade = ReadInt(a_path, L"Advanced", L"bNoActorFade", a_s.noActorFade ? 1 : 0) != 0;
+			a_s.youLookAtSpeaker = ReadInt(a_path, L"Director", L"bYouLookAtSpeaker", a_s.youLookAtSpeaker ? 1 : 0) != 0;
 			a_s.npcsLookAtYou = ReadInt(a_path, L"Director", L"bNpcsLookAtYou", a_s.npcsLookAtYou ? 1 : 0) != 0;
 			a_s.listenFromYou = ReadInt(a_path, L"Director", L"bListenFromYou", a_s.listenFromYou ? 1 : 0) != 0;
 			a_s.seatedSwayCap = std::clamp(ReadFloat(a_path, L"Advanced", L"fSeatedSwayCap", a_s.seatedSwayCap), 0.0f, 0.5f);

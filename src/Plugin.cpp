@@ -675,6 +675,92 @@ namespace CCC
 			}
 		}
 
+		// 1.2.0 (the user: people fading in on many shots, Masako a couple of times, a merchant
+		// across his counter on most): the game fades out an actor its camera comes near, and fades
+		// them back in over fActorAlphaFadeSeconds (1 s), in a dither. Read from the executable
+		// (Address Library 73306 +0x339 and +0x754): an actor counts as near when the camera is
+		// within fActorFadeOutLimit:Camera (0.429) plus its bound's radius (capped at
+		// fActorFadeOutBoundMax:Camera, 1.429) of it. The camera the game measures from is its own
+		// conversation camera, which this mod doesn't draw from: often close to the person talking
+		// (the merchant), so they faded on shots from elsewhere. While this mod films, both are 0
+		// (no one is near), then put back. Not when the INI's [GameSettings] lists them.
+		// bNoActorFade ([Advanced], hidden).
+		void KeepActorsOpaque(bool a_on)
+		{
+			static bool                                       on = false;
+			static std::vector<std::pair<RE::Setting*, double>> saved;
+			a_on = a_on && Settings::Get().noActorFade;
+			if (a_on == on) {
+				return;
+			}
+			if (a_on) {
+				static std::array<RE::Setting*, 2> found{};
+				static bool                        looked = false;
+				constexpr std::array<const char*, 2> kKeys{ "fActorFadeOutLimit:Camera", "fActorFadeOutBoundMax:Camera" };
+				if (!looked) {
+					looked = true;
+					for (std::size_t i = 0; i < kKeys.size(); ++i) {
+						found[i] = FindAnySetting(kKeys[i]);
+					}
+					REX::INFO("Actor fade near the game's camera: {} (off while this mod films)", found[0] && found[1] ? "found" : "settings not found; left as the game has it");
+				}
+				const auto& listed = Settings::Get().gameSettings;
+				for (std::size_t i = 0; i < kKeys.size(); ++i) {
+					if (!found[i] || std::ranges::any_of(listed, [&](const auto& a_w) { return a_w.first == kKeys[i]; })) {
+						continue;
+					}
+					if (const auto value = ReadSettingValue(found[i])) {
+						saved.emplace_back(found[i], *value);
+						WriteSettingValue(found[i], 0.0);
+					}
+				}
+			} else {
+				for (const auto& [setting, value] : saved) {
+					WriteSettingValue(setting, value);
+				}
+				saved.clear();
+			}
+			on = a_on;
+			if (Settings::Get().debugLog) {
+				REX::INFO("Actor fade near the game's camera: {}", on ? "off (this mod films the conversation)" : "as the game has it");
+			}
+		}
+
+		// 1.2.0 (the user: in the quest conversation with Masako, Veena and another, your character
+		// kept looking, and turning, at whoever spoke last while the next one talked, until your
+		// options came up): your head's target in a conversation is the game's to set (its look
+		// priority 3, which it clears as the conversation ends: 102808 calls 102225 with 3). While
+		// this mod films, it's set to whoever is speaking, a few times a second. The game's own head
+		// tracking, found from the Papyrus natives SetLookAt (116764, which calls 102223 with
+		// process, actor, target, priority 4) and ClearLookAt (116677, 102225). bYouLookAtSpeaker
+		// ([Director], hidden).
+		void LookAtSpeaker(bool a_on)
+		{
+			static RE::TESObjectREFR*                    last = nullptr;
+			static std::chrono::steady_clock::time_point lastAt{};
+			if (!a_on || !Settings::Get().youLookAtSpeaker) {
+				last = nullptr;
+				return;
+			}
+			auto* player = RE::PlayerCharacter::GetSingleton();
+			auto* speaker = Speaker();
+			if (!player || !speaker || speaker == player || !speaker->IsActor() || !player->currentProcess) {
+				return;
+			}
+			const auto now = std::chrono::steady_clock::now();
+			if (speaker == last && now - lastAt < 250ms) {
+				return;
+			}
+			using SetHeadtrack_t = void (*)(void*, RE::Actor*, RE::TESObjectREFR*, std::int32_t);
+			static REL::Relocation<SetHeadtrack_t> setHeadtrack{ REL::ID(102223) };
+			setHeadtrack(player->currentProcess, player, speaker, 3);
+			if (speaker != last && Settings::Get().debugLog) {
+				REX::INFO("You look at {} (speaking)", speaker->GetDisplayFullName() ? speaker->GetDisplayFullName() : "the speaker");
+			}
+			last = speaker;
+			lastAt = now;
+		}
+
 		// Main thread only. Which of the game's menus are open during a conversation (for
 		// the letterbox bars and subtitle placement to come).
 		void LogOpenMenus()
@@ -6809,6 +6895,8 @@ namespace CCC
 					const bool   live = g_state.active && !g_state.handedBack && !g_state.smallSpeaker;
 					NpcsLookAtYou(live && st.enabled);  // 1.1.2: NPCs' eyes on you while this mod films
 					ListenFromYou(live && st.enabled);  // 1.1.3: and you hear from your head, not the camera
+					KeepActorsOpaque(live && st.enabled);  // 1.2.0: no one fades for being near the game's own camera
+					LookAtSpeaker(live && st.enabled);     // 1.2.0: your character looks at whoever is speaking
 					static float lastDistance = -1.0f;
 					if (live && st.focusOnSubject && ReadBlurRecords()) {
 						g_blurReady.store(true, std::memory_order_release);

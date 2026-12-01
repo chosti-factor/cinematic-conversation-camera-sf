@@ -156,6 +156,8 @@ namespace CCC
 		std::string beatTags{ "Intimidate,Intimidation,Manipulate,Manipulation,Bribe,Deceive,Deception,Lie,Threaten,Diplomacy,Negotiate,Negotiation,Commerce" };
 		float       faceDeadband{ 0.04f };    // head movement ignored before the camera follows (m)
 		bool        listenFromYou{ true };    // in the conversations this mod films, you hear from your character's head, not the camera (1.1.3; read at the game's start)
+		bool        noActorFade{ true };      // no fading of people near the game's own conversation camera while this mod films (1.2.0)
+		bool        youLookAtSpeaker{ true };  // your character looks at whoever is speaking while this mod films (1.2.0)
 		bool        npcsLookAtYou{ true };    // NPCs look at your character, not into the camera (1.1.2; read at the game's start)
 		float       seatedSwayCap{ 0.08f };   // someone sitting: how far the framed head may sway from where it rests (m; 0 = no cap, 1.0)
 		int         cameraSway{ -1 };         // % of the heads' sway the camera's angle follows (0 = none, 100 = full); -1 = the preset's own (0.8.14)

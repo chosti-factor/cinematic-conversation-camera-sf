@@ -115,6 +115,8 @@ Last updated: 1.1.3 (2026-11-30).
 | `fFilmEndSecondsSceneNpc` | 4 |  | ...or up to this long mid-scene |
 | `fFilmStopDistance` | 0.25 |  | Moving this far ends it |
 | `fFilmWalkOnDistance` | 3 |  | Listen-key start: walking on this far ends it |
+| `bNoActorFade` | 1 | Hidden (not in the INI; add it under [Advanced]) | While this mod films, no one fades for being near the game's own conversation camera (fActorFadeOutLimit:Camera and fActorFadeOutBoundMax:Camera at 0, put back after) (1.2.0) |
+| `bYouLookAtSpeaker` | 1 | Hidden (not in the INI; add it under [Director]) | Your character looks at whoever is speaking while this mod films (the game's look priority 3) (1.2.0) |
 | `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it) | For tests: the parts the first-person body rebuild asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. Tested with 62 (no model part): the full body still builds, but Darkstar Astrodynamics still gives its notes again (1.1.3) |
 
 ## Hidden: each preset's own numbers (20, until the preset editor)
