@@ -17,6 +17,13 @@ to the log for testing.
   shot over your shoulder or of you both showed the empty space where you should be (you're
   hidden while it films from first person). Then it uses only shots of them alone (close,
   three-quarter, medium); the log says "speaks to you; you're hidden".
+- The obstacle check let the camera stand behind a wall or inside a vent (a Freestar guard's
+  conversation): every check ran from the face in shot towards the lens, and the game's cast
+  doesn't always see a surface from behind or from inside. Now it also casts back from the lens
+  to the face; what that meets first counts as in front of the lens (the camera pulled in short
+  of it, or another shot when the lens is inside something). The log says "seen from the lens"
+  or "the lens inside something". A cast that reports a hit with a fraction reading clear now
+  uses where it stopped.
 
 ## 1.1.3 - 2026-11-30 (public beta)
 

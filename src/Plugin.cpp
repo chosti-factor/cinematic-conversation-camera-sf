@@ -1336,6 +1336,21 @@ namespace CCC
 			if (!hit || !std::isfinite(a_fraction)) {
 				a_fraction = 1.0f;
 			}
+			// 1.1.4: a hit whose fraction reads clear (the fraction at +0x2B4 isn't always the
+			// cast's: straight up it reads 0 while the safe point is right). The safe point the
+			// cast writes back into `to` says where it stopped.
+			if (hit && a_fraction >= 0.999f) {
+				const float whole = std::sqrt((a_to.x - a_from.x) * (a_to.x - a_from.x) + (a_to.y - a_from.y) * (a_to.y - a_from.y) + (a_to.z - a_from.z) * (a_to.z - a_from.z));
+				const float got = std::sqrt((to.x - a_from.x) * (to.x - a_from.x) + (to.y - a_from.y) * (to.y - a_from.y) + (to.z - a_from.z) * (to.z - a_from.z));
+				if (whole > 0.01f && std::isfinite(got) && got < whole - 0.01f) {
+					a_fraction = got / whole;
+					static int told = 0;
+					if (told < 5) {
+						++told;
+						REX::INFO("Obstacle check: the cast hit with its fraction reading clear; {:.2f} of the way from the safe point", a_fraction);
+					}
+				}
+			}
 			a_fraction = std::clamp(a_fraction, 0.0f, 1.0f);
 			return true;
 		}
@@ -1530,6 +1545,34 @@ namespace CCC
 					}
 				}
 			}
+			// 1.1.4 (the user's test, a Freestar guard: the camera went into a wall and a vent, every
+			// shot having passed the check): the casts above all start at the face in shot, and
+			// a cast doesn't always see a surface from behind or from inside, so a lens standing
+			// behind a wall, or inside a vent or a pillar, can come out clear. Once more the
+			// other way, from the lens to the face: what it meets first, short of the people, is
+			// in front of the lens.
+			if (cast && length > 0.6f) {
+				float      back = 1.0f;
+				const bool backCast = Cast(a_camera, a_subjectHead, back);
+				if (backCast && back < 0.999f) {
+					const float        fromLens = back * length;
+					const RE::NiPoint3 p{ a_camera.x - dir.x * fromLens, a_camera.y - dir.y * fromLens, a_camera.z - dir.z * fromLens };
+					const float        fromNear = std::sqrt((p.x - a_nearHead.x) * (p.x - a_nearHead.x) + (p.y - a_nearHead.y) * (p.y - a_nearHead.y));
+					const bool         nearPerson = fromNear < 0.6f && p.z < a_nearHead.z + 0.4f && p.z > a_nearHead.z - 1.8f;
+					const float        fromSubject = std::sqrt((p.x - a_subjectHead.x) * (p.x - a_subjectHead.x) + (p.y - a_subjectHead.y) * (p.y - a_subjectHead.y));
+					const bool         subjectBody = fromSubject < 0.5f && p.z < a_subjectHead.z + 0.3f && p.z > a_subjectHead.z - 1.8f;
+					// The face in shot's side of what it met: a wall's thickness short of it.
+					const float at = (std::max)(0.0f, length - fromLens - 0.3f);
+					if (!nearPerson && !subjectBody && at < blockedAt) {
+						blockedAt = at;
+						result.pastNear = false;
+						result.bystander = false;
+						result.besideLens = false;
+						result.fromLens = true;
+						result.insideSomething = fromLens < 0.05f;
+					}
+				}
+			}
 			if (blockedAt > length) {
 				return result;  // clear (past the near person, if it touched them)
 			}
@@ -1545,6 +1588,10 @@ namespace CCC
 			// has the most room, pulled in (0.5.3 test: Barrett beside the ladder got a shot
 			// from his eyes through the ladder while the side-on Profile had 3.8 m clear).
 			result.fallbackOk = safe >= (std::max)(1.5f, 0.4f * length) && (!a_overShoulder || safe >= Distance(a_subjectHead, a_nearHead) + 0.6f);
+			if (result.insideSomething) {
+				result.usable = false;  // how thick it is can't be told from inside: another shot
+				result.fallbackOk = false;
+			}
 			return result;
 		}
 
@@ -1559,7 +1606,7 @@ namespace CCC
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): clear{}", a_shot, a_who, c.length, c.pastNear ? " (past the near person)" : "");
 			} else {
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): blocked {:.1f} m from them{}, {}", a_shot, a_who, c.length, c.blockedAt,
-					c.bystander ? " (someone standing there)" : c.besideLens ? " (beside the lens)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
+					c.bystander ? " (someone standing there)" : c.insideSomething ? " (the lens inside something)" : c.fromLens ? " (seen from the lens)" : c.besideLens ? " (beside the lens)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
 			}
 		}
 

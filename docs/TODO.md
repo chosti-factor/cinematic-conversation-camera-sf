@@ -234,7 +234,7 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.1.4
 
-- [ ] Filming people talking from first person: shots that show the empty space where you stand
+- [x] (tested 2026-11-30: works, a conversation at the space station) Filming people talking from first person: shots that show the empty space where you stand
       (the user, 2026-11-30). From first person the game's view goes to third person for the
       filming with you hidden (no full body built), so a shot meant to have you in it, or past
       you (over your shoulder, a two-shot, a room shot), shows nobody there. Filming is meant to
@@ -249,6 +249,16 @@ Wednesday the 25th, about two days earlier.
       listener, those two are left out. To test: a scene where someone turns to you while it
       films from first person; the log "speaks to you; you're hidden (filming from first
       person), so only shots of them alone".
+- [ ] The camera inside a wall and a vent (the user's 1.1.4 test, 2026-11-30, a Freestar guard
+      in scene RI06_1200_Guard_IntroScene): every shot logged "Obstacle check ... clear" (CloseUp
+      1.9 m, TwoShot pulled in to 4.0 m, ExtremeClosePlayer 1.0 m, Profile 3.5 m with the TwoShot
+      at about the same spot blocked 3.3 m beside the lens). So the cast from the face missed it:
+      a surface seen from behind or the lens inside something, or no collision at all. Written
+      (1.1.4 build): a cast back from the lens to the face; the first thing it meets short of
+      the people counts (pulled in 0.3 m short of it; another shot if the lens is inside); and a
+      hit whose fraction reads clear uses the safe point. To test: the same guard; which shot
+      and line it was; the log's "seen from the lens" / "the lens inside something". If it still
+      goes in with nothing logged, the vent has no collision for the dialogue camera's query.
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the

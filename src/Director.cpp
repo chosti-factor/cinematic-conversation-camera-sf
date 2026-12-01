@@ -561,6 +561,8 @@ namespace CCC::Director
 					result.pastNear = result.pastNear || c.pastNear;
 					result.bystander = result.bystander || c.bystander;
 					result.besideLens = result.besideLens || c.besideLens;
+					result.fromLens = result.fromLens || c.fromLens;
+					result.insideSomething = result.insideSomething || c.insideSomething;
 					result.fallbackOk = result.fallbackOk && c.fallbackOk;
 				}
 				if (InputFor(a_frame, a_setup, 0.0f).move == Move::kLocked) {
@@ -569,7 +571,7 @@ namespace CCC::Director
 			}
 			if (!result.usable) {
 				g.skipped += std::format("{}{} (blocked {:.1f} m from them{})", g.skipped.empty() ? "" : ", ", Shots::Key(a_type), result.blockedAt,
-					result.bystander ? " by someone standing there" : result.besideLens ? ", beside the lens" : result.pastNear ? ", beyond the near person" : "");
+					result.bystander ? " by someone standing there" : result.insideSomething ? ", the lens inside something" : result.fromLens ? ", seen from the lens" : result.besideLens ? ", beside the lens" : result.pastNear ? ", beyond the near person" : "");
 			}
 			cached = result;
 			return result;
