@@ -115,6 +115,9 @@ namespace CCC::Menu
 			{ N_("Scene filming"), N_("How it starts"), "SceneFilming", "bAutoListenSprinting", N_("Start on its own while sprinting"), Kind::kBool, 0, 1, nullptr,
 				N_("Also start as you sprint past a conversation (off: only while you walk or jog). With it on, a sprint past is stopped in its tracks.") },
 			// ---- Debug (1.0, the user: the detailed log and the testing messages, both in [Debug]) ----
+			// 1.2.0 (the user): the body from first person, the new way or the 1.1 one, to compare.
+			{ N_("Debug"), N_("Experimental"), "Debug", "bThirdPersonSwitch", N_("Third person for conversations from first person"), Kind::kBool, 0, 1, nullptr,
+				N_("New in 1.2.0. On: a conversation started from first person runs in third person and you're back in first person as it ends; the game builds your full body itself. Off: the 1.1 way, your body rebuilt for each conversation (now and then headless on heavy setups). From the next conversation.") },
 			{ N_("Debug"), N_("Bug reports"), "Debug", "bDebugLog", N_("Detailed log"), Kind::kBool, 0, 1, nullptr,
 				N_("A detailed log of what the camera does, for bug reports: CinematicConversationCameraSF.log in Documents\\My Games\\Starfield\\SFSE\\Logs. Off normally (it costs a little).") },
 			{ N_("Debug"), N_("Testing"), "Debug", "bShowMessages", N_("Testing messages"), Kind::kBool, 0, 1, nullptr,

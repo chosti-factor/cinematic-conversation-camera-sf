@@ -322,6 +322,16 @@ Wednesday the 25th, about two days earlier.
       quest scenes where the view is locked (the rebuild then); filming people talking from
       first person (unchanged); the Starborn power (Z) after; DSA's notes (Jimmbalaya); heavy
       setup (PDO, loose voice files) for the headless body.
+      Then (code review, 2026-12-01): the body waited for after the switch (StepSwitchWait: no
+      pending 3D update, head still at standing height, 100 ms to 2 s; "Third-person switch: your
+      body ready after N ms"), so the opening single and the first cut work as with the rebuild;
+      the switch back owed across a restart of the dialogue camera (not cleared at the start);
+      SwitchBackIfMissed (0.5 s in gameplay with it still owed); the hooks always installed and
+      the setting read at each start, on the settings page (Debug, Experimental). To watch: an
+      intercom or a terminal from first person (the switch happens before the game knows it's an
+      object: its own camera then in third person); a menu mid-conversation (the bar's drink);
+      quest scenes that end the dialogue camera some other way (the "without the game's usual
+      end" warning).
 - [ ] (the plan, kept) Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
       switch to third person for the conversation and back after it, as CCC does in Skyrim
       (Skyrim keeps the third-person body loaded; Starfield builds it on the view switch). Our

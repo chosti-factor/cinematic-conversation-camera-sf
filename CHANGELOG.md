@@ -16,6 +16,19 @@ to the log for testing.
   given back, and (likely) the Starborn power's shortcut lost after a conversation.
   `bThirdPersonSwitch` ([Debug]; 0 = the rebuild, as before). Where the game has switched off
   changing view (some quest scenes), the conversation keeps first person and the rebuild.
+  On the settings page too (Debug, Experimental: "Third person for conversations from first
+  person"), from the next conversation, to compare the two. Your character is kept out of the
+  first shot until the game has built the body (as with the rebuild), and should a conversation
+  end some other way than through the game's usual end, you're put back in first person half a
+  second later (the log warns).
+
+### Fixed (a code review of everything since 1.1.0)
+- A conversation with a person right after one through an intercom or another object could be
+  left to the game's camera, when the first ended without a frame with no speaker.
+- The next-shot button in a conversation with the plain shots (seated people, merchants) did
+  nothing then, and cut at some later moment; now it does nothing and the log says why.
+- The obstacle checks stop early once a shot is already ruled out (up to five casts for each of
+  about thirty angles, twice, at every cut).
 
 ### Added (a player's request on Nexus)
 - Next shot: hold D-pad right on a controller for half a second while a conversation is filmed

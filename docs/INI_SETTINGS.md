@@ -90,7 +90,7 @@ Last updated: 1.1.3 (2026-11-30).
 | `bRevealPlayer` | 1 |  | Show your character |
 | `bDirector` | 1 |  | The shot library (all of [Director]); 0 = only the plain over-the-shoulder shot |
 | `bFixFirstPersonBodyPlayer` | 1 |  | Full body from first person (off shows the broken body) |
-| `bThirdPersonSwitch` | 1 |  | Conversations from first person run in third person, back to first person as they end; no body rebuild (1.2.0). 0 = the rebuild, as in 1.1. Read at game start |
+| `bThirdPersonSwitch` | 1 |  | Conversations from first person run in third person, back to first person as they end; no body rebuild (1.2.0). 0 = the rebuild, as in 1.1. Settings page: Debug, Experimental; from the next conversation |
 
 ## [Advanced]
 

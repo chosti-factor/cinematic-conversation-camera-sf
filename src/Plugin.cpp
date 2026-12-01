@@ -169,6 +169,9 @@ namespace CCC
 			std::optional<RE::NiPoint3>           smoothNpcHead{};
 			std::optional<RE::NiPoint3>           smoothPlayerHead{};
 			bool                                  startedFirstPerson{ false };
+			bool                                  switchWait{ false };   // 1.2.0: switched to third person; waiting for the game's own build of your body
+			std::chrono::steady_clock::time_point switchAt{};
+			std::uint32_t                         switchStable{ 0 };
 			bool                                  hidePlayer{ false };   // rebuild failed: keep the broken body out of frame
 			bool                                  povNpcShot{ false };   // shoot the NPC from the player's eyes until the first cut
 			std::chrono::steady_clock::time_point npcTalkStart{};
@@ -736,7 +739,13 @@ namespace CCC
 			// 1.2.0: switched to third person for the conversation, the game has built your body.
 			const bool switched = g_switchedForConversation.load(std::memory_order_acquire);
 			g_state.needsBodyRepair = Settings::Get().fixFirstPersonBody && g_lastGameplayFirstPerson && !switched;
-			g_state.bodyReady = !g_state.needsBodyRepair;
+			// The game builds your body as the view switches, but maybe not on the first frame:
+			// as with the rebuild, you're out of frame (the opening single) until it's done, and
+			// shown from the first cut after (StepSwitchWait).
+			g_state.switchWait = switched && g_lastGameplayFirstPerson;
+			g_state.switchAt = std::chrono::steady_clock::now();
+			g_state.switchStable = 0;
+			g_state.bodyReady = !g_state.needsBodyRepair && !g_state.switchWait;
 			g_repair = Repair{};
 			g_exitSkipped = 0;
 			++g_conversationNumber;
@@ -1529,7 +1538,13 @@ namespace CCC
 			// much of the picture without touching it. A wider cast too, over the last metre before
 			// the lens: anything within 25 cm of the line there is in front of the lens. Over a
 			// shoulder, the near person's shoulder is meant to be there.
-			if (cast && length > 1.2f) {
+			// 1.2.0 (code review): each check below can only bring the obstacle closer. Once the shot
+			// is already beyond use (not usable, and no fallback either), the rest are skipped: the
+			// Director tests every angle twice at each cut, five casts each otherwise.
+			const float keepNeeded = (std::max)((std::max)(1.0f, 0.7f * length), a_overShoulder ? Distance(a_subjectHead, a_nearHead) + 0.6f : 0.0f);
+			const float fallbackNeeded = (std::max)((std::max)(1.5f, 0.4f * length), a_overShoulder ? Distance(a_subjectHead, a_nearHead) + 0.6f : 0.0f);
+			const auto  beyondUse = [&] { return blockedAt <= length && blockedAt - kMargin < (std::min)(keepNeeded, fallbackNeeded); };
+			if (cast && length > 1.2f && !beyondUse()) {
 				constexpr float    kLensRadius = 0.25f;
 				const float        span = (std::min)(1.0f, 0.5f * length);
 				const RE::NiPoint3 start{ a_camera.x - dir.x * span, a_camera.y - dir.y * span, a_camera.z - dir.z * span };
@@ -1556,7 +1571,7 @@ namespace CCC
 			// behind a wall, or inside a vent or a pillar, can come out clear. Once more the
 			// other way, from the lens to the face: what it meets first, short of the people, is
 			// in front of the lens.
-			if (cast && length > 0.6f) {
+			if (cast && length > 0.6f && !beyondUse()) {
 				float      back = 1.0f;
 				const bool backCast = Cast(a_camera, a_subjectHead, back);
 				if (backCast && back < 0.999f) {
@@ -1583,7 +1598,7 @@ namespace CCC
 			// high camera doesn't look at the face, it looks past it (at the chest, tilting up to
 			// the face), and the casts above all run to the face, over what's in the way below.
 			// Once more along the way the lens looks, out to where the person in shot stands.
-			if (cast && a_lookAt && length > 1.2f) {
+			if (cast && a_lookAt && length > 1.2f && !beyondUse()) {
 				const float vx = a_lookAt->x - a_camera.x, vy = a_lookAt->y - a_camera.y, vz = a_lookAt->z - a_camera.z;
 				const float vl = std::sqrt(vx * vx + vy * vy + vz * vz);
 				// Only when it looks somewhere else than the face (more than 3 degrees off).
@@ -2078,6 +2093,16 @@ namespace CCC
 			// face, which an object doesn't have (the reads went into whatever lay past its record). So
 			// the game's own camera keeps the conversation, to its end.
 			static bool objectSpoke = false;
+			// 1.2.0 (code review): and forgotten after a pause in these updates (a conversation that
+			// ended without a frame with no speaker would otherwise leave the next one, with a
+			// person, to the game's camera).
+			static auto objectSeenAt = std::chrono::steady_clock::time_point{};
+			if (objectSpoke && std::chrono::steady_clock::now() - objectSeenAt > 1s) {
+				objectSpoke = false;
+			}
+			if (objectSpoke) {
+				objectSeenAt = std::chrono::steady_clock::now();
+			}
 			if (!speaker || !player || speaker == player) {
 				objectSpoke = false;
 				return Skip(std::format("no dialogue speaker (camera state {}, speaker {:p})", stateIndex, static_cast<void*>(speaker)));
@@ -2085,6 +2110,7 @@ namespace CCC
 			if (!speaker->IsActor() || objectSpoke) {
 				if (!objectSpoke) {
 					objectSpoke = true;
+					objectSeenAt = std::chrono::steady_clock::now();
 					std::uint32_t type = 0, id = 0;
 					const char*   editorId = nullptr;
 					const auto    base = speaker->GetBaseObject();
@@ -3969,6 +3995,51 @@ namespace CCC
 		}
 
 		// One step of the body repair. Caller holds g_lock; main thread only.
+		// 1.2.0: after the switch to third person, your body as the game builds it: ready once no
+		// 3D update is pending for you ([[player+0x228]+8]+0x582) and your head has held still at
+		// standing height (or, seated, wherever it rests) for a few samples, after 100 ms at least.
+		// 2 s at most: then shown anyway (the log says so), as the game's own third person would.
+		void StepSwitchWait(std::chrono::steady_clock::time_point a_now)
+		{
+			static std::chrono::steady_clock::time_point lastSample{};
+			static std::optional<RE::NiPoint3>           lastHead{};
+			auto*      player = RE::PlayerCharacter::GetSingleton();
+			const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(a_now - g_state.switchAt).count();
+			if (!player) {
+				return;
+			}
+			if (a_now - lastSample < 12ms) {
+				return;
+			}
+			lastSample = a_now;
+			const auto pending = PendingBodyUpdate();
+			const auto head = Camera::HeadPosition(player);
+			bool       still = false;
+			if (head && lastHead) {
+				const float dx = head->x - lastHead->x, dy = head->y - lastHead->y, dz = head->z - lastHead->z;
+				still = dx * dx + dy * dy + dz * dz < 0.0025f;
+			}
+			lastHead = head;
+			const float height = head ? head->z - player->GetPosition().z : 0.0f;
+			const bool  seated = g_state.seatedAtStart || PlayerOnFurniture();
+			const bool  placed = seated ? height > 0.5f : height >= kStandingHeadHeight - 0.05f && height < 2.2f;
+			const bool  quiet = !pending || *pending == 0;
+			g_state.switchStable = still && placed && quiet ? g_state.switchStable + 1 : 0;
+			if ((waited >= 100 && g_state.switchStable >= 3) || waited >= 2000) {
+				g_state.switchWait = false;
+				g_state.bodyReady = true;
+				g_state.bodyReadyAt = a_now;
+				g_lastBuiltHead = height;
+				g_lastBuiltAt = std::chrono::steady_clock::now();
+				lastHead.reset();
+				REX::INFO("Third-person switch: your body {} after {} ms (head {:.2f} m above feet; pending 3D update {:#x}){}", waited >= 2000 ? "taken as ready" : "ready",
+					waited, height, pending ? *pending : 0xFFFF, waited >= 2000 ? "; 2 s without it settling" : "");
+				if (Settings::Get().debugLog) {
+					REX::INFO("Body: your 3D: {}", Visibility::Describe());
+				}
+			}
+		}
+
 		void StepRepair(RE::PlayerCamera* a_camera, std::chrono::steady_clock::time_point a_now)
 		{
 			const bool first = a_camera->QCameraEquals(RE::CameraState::kFirstPerson) || a_camera->QCameraEquals(RE::CameraState::kIronSights);
@@ -5538,8 +5609,14 @@ namespace CCC
 			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle now.
 			static Binding shotState, presetState;
 			if (fired(shotState, s.shotKey, inConversation)) {
-				Director::NextShot();
-				REX::INFO("Next-shot key: another angle");
+				// 1.2.0 (code review): the plain shots (seated people, merchants) aren't the
+				// Director's; a press there would wait and cut at some later moment.
+				if (g_state.plainShots || !s.director) {
+					REX::INFO("Next-shot key: this conversation has the plain shots (seated or a merchant); no other angles");
+				} else {
+					Director::NextShot();
+					REX::INFO("Next-shot key: another angle");
+				}
 			}
 			// The preset: while a conversation or people talking are filmed (0.9.66).
 			const bool down = fired(presetState, s.presetKey, g_state.active || FilmingActive());
@@ -6437,6 +6514,37 @@ namespace CCC
 			g_bystanders = std::move(still);
 		}
 
+		// 1.2.0: the switch back to first person is owed by the game's end of its dialogue camera
+		// (DialogueCameraEnd). Should a conversation end by a path that doesn't pass there, you'd
+		// be left in third person, and the next conversation, started from third person, would
+		// end in first. Half a second back in gameplay with the switch still owed: done here.
+		void SwitchBackIfMissed()
+		{
+			static std::chrono::steady_clock::time_point since{};
+			auto* camera = RE::PlayerCamera::GetSingleton();
+			const bool owed = g_switchedForConversation.load(std::memory_order_acquire);
+			const bool gameplay = camera && (camera->QCameraEquals(RE::CameraState::kThirdPerson) || camera->QCameraEquals(RE::CameraState::kFirstPerson));
+			if (!owed || g_state.active || g_filmThirdPerson || !gameplay || Menu::IsOpen()) {
+				since = {};
+				return;
+			}
+			const auto now = std::chrono::steady_clock::now();
+			if (since == std::chrono::steady_clock::time_point{}) {
+				since = now;
+				return;
+			}
+			if (now - since < 500ms || !g_switchedForConversation.exchange(false, std::memory_order_acq_rel)) {
+				return;
+			}
+			since = {};
+			if (camera->IsInFirstPerson()) {
+				REX::WARN("Third-person switch: the conversation ended without the game's usual end; already back in first person");
+			} else {
+				camera->ForceFirstPerson();
+				REX::WARN("Third-person switch: the conversation ended without the game's usual end; switched back to first person now");
+			}
+		}
+
 		// 1.1.3: after a conversation this mod filmed from first person (g_afterFirstPersonUntil).
 		// Main thread only; takes g_lock briefly.
 		// 1.1.4 (the user: a player still seeing a headless body now and then with 1.1.3): also the
@@ -6845,6 +6953,9 @@ namespace CCC
 					REX::INFO("Dialogue camera stopped updating; restoring camera");
 					End();
 				}
+				if (camera && g_state.active && g_state.switchWait) {
+					StepSwitchWait(now);
+				}
 				if (camera && g_state.active && g_state.needsBodyRepair) {
 					StepRepair(camera, now);
 				}
@@ -6874,6 +6985,7 @@ namespace CCC
 				Visibility::HidePlayer();
 			}
 			AfterFirstPerson();
+			SwitchBackIfMissed();
 		}
 	}
 
@@ -7242,14 +7354,17 @@ namespace CCC
 	void DialogueCameraStart(RE::PlayerCamera* a_camera, void* a_arg)
 	{
 		const auto& s = Settings::Get();
-		g_switchedForConversation.store(false, std::memory_order_release);
+		// Not cleared here: a start while a switched conversation's camera is still on (picked up
+		// again after a menu) keeps it owed its switch back; only the end clears it.
 		if (g_switchInstalled && s.enabled && s.thirdPersonSwitch && a_camera && a_camera->IsInFirstPerson()) {
 			if (g_viewLocked.load(std::memory_order_relaxed)) {
 				REX::INFO("Third-person switch: the game has switched off changing view; this conversation keeps first person (the body rebuild instead)");
 			} else {
 				a_camera->ForceThirdPerson();
 				const bool switched = !a_camera->IsInFirstPerson();
-				g_switchedForConversation.store(switched, std::memory_order_release);
+				if (switched) {
+					g_switchedForConversation.store(true, std::memory_order_release);
+				}
 				REX::INFO("Third-person switch: conversation from first person; {}", switched ? "switched to third person for it" :
 				                                                                               "the game didn't switch (the body rebuild instead)");
 			}
@@ -7292,11 +7407,8 @@ namespace CCC
 
 	void PatchThirdPersonSwitch()
 	{
-		if (!Settings::Get().thirdPersonSwitch) {
-			REX::INFO("Third-person switch: off (bThirdPersonSwitch=0); from first person, your body is rebuilt for each conversation");
-			return;
-		}
-		// Both or neither: a switch to third person with no switch back would leave you there.
+		// Installed whatever the setting, so the settings page can turn it on and off between
+		// conversations (DialogueCameraStart reads it each time). Both or neither: a switch to third person with no switch back would leave you there.
 		const auto startAt = REL::ID(102807).address() + 0xCB4;
 		const auto endAt = REL::ID(102808).address() + 0xA5;
 		std::array<std::uint8_t, 5> a{}, b{};
@@ -7316,7 +7428,8 @@ namespace CCC
 		g_dialogueCameraStart = reinterpret_cast<DialogueCameraStart_t>(start);
 		g_dialogueCameraEnd = reinterpret_cast<DialogueCameraEnd_t>(end);
 		g_switchInstalled = true;
-		REX::INFO("Third-person switch: on; conversations from first person run in third person (the dialogue camera's start +{:X}, end +{:X})",
+		REX::INFO("Third-person switch: installed, {} (the dialogue camera's start +{:X}, end +{:X})",
+			Settings::Get().thirdPersonSwitch ? "on: conversations from first person run in third person" : "off for now (bThirdPersonSwitch=0): your body is rebuilt",
 			startAt - REX::FModule::GetExecutingModule().GetBaseAddress(), endAt - REX::FModule::GetExecutingModule().GetBaseAddress());
 	}
 
