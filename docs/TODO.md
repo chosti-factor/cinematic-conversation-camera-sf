@@ -310,6 +310,15 @@ Wednesday the 25th, about two days earlier.
       did), so any rebuild sets them off, whatever its parts. 32 not tried (likely the same).
       The 1.2.0 switch to third person needs no rebuild: the likely fix.
 
+## To 1.2.1 (high priority, the user, 2026-12-01)
+
+- [ ] The exit in 3+ person conversations: cut to your view from a shot of someone across the room
+      (15:53:21: ended on Camden, you 2.5 m from Masako). Options offered: as is; a short shot of
+      the one you stand with first (group scenes only); a quick dip to black.
+- [ ] Focus in long shots with several people (Veena soft behind Masako, LongNpc 5.0 m, the deep
+      sharp zone). Options: no background blur on long shots with 3+ people; the zone stretched
+      to the farthest face in frame.
+
 ## To 1.2.0
 
 - [x] (tested 2026-12-01, the user: gone since the first 1.2.0 build) The side effects of the rebuild
@@ -336,10 +345,10 @@ Wednesday the 25th, about two days earlier.
       office, 15:54:31; every check clear). Written: four casts from the lens towards the picture's
       edges (12 degrees up and down, 18 sideways, 1.2 m): a hit within 0.9 m (not the near person)
       makes the shot unusable ("beside the lens").
-- [ ] Veena soft in the long shots (LongNpc 5.0 m, the deep sharp zone; she's farther back). Not
+- [ ] (moved to 1.2.1) Veena soft in the long shots (LongNpc 5.0 m, the deep sharp zone; she's farther back). Not
       done: the sharp zone around the one in shot; ideas: no blur on the long shots with three or
       more people, or the zone stretched to the farthest face in the picture.
-- [ ] The exit "from far from Masako to right next to her" (the user): which one? The clip
+- [ ] (moved to 1.2.1) The exit "from far from Masako to right next to her" (the user): which one? The clip
       15-53-56 ends a filming of Veena and Masako (15:54:10: from a MediumNpc to your view, where
       you stood next to her). Asked.
 - [ ] Your character looking at whoever spoke last in 3+ person conversations (the user,

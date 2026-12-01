@@ -230,6 +230,12 @@ What's planned next, from testing and from what players report on Nexus. Updates
 first as test builds (the Test build release here), then released.
 
 High priority:
+- The exit in conversations with three or more people: the last shot is often of someone else
+  than the person you stand with, so the cut back to your view jumps across the room (Masako,
+  Veena and Camden). Options: a short shot of the one you stand with first, or a quick fade.
+- Focus in long shots with several people: the sharp zone is set around the one in shot, and
+  someone farther back can be soft (Veena behind Masako). Options: no background blur on long
+  shots with three or more people, or the sharp zone stretched to the farthest face in frame.
 - **(Player feedback)** Camera Noise and Head Bob Edition: reported incompatible; find out why, and make the two work
   together if they can.
 - Cleaner cuts in conversations with three or more people (1.0 test: good overall,
