@@ -170,6 +170,7 @@ namespace CCC
 			std::optional<RE::NiPoint3>           smoothPlayerHead{};
 			bool                                  startedFirstPerson{ false };
 			bool                                  switchWait{ false };   // 1.2.0: switched to third person; waiting for the game's own build of your body
+			bool                                  switched{ false };     // 1.2.0: this conversation runs in third person for you (the switch)
 			std::chrono::steady_clock::time_point switchAt{};
 			std::uint32_t                         switchStable{ 0 };
 			bool                                  hidePlayer{ false };   // rebuild failed: keep the broken body out of frame
@@ -839,6 +840,7 @@ namespace CCC
 			// as with the rebuild, you're out of frame (the opening single) until it's done, and
 			// shown from the first cut after (StepSwitchWait).
 			g_state.switchWait = switched && g_lastGameplayFirstPerson;
+			g_state.switched = g_state.switchWait;
 			g_state.switchAt = std::chrono::steady_clock::now();
 			g_state.switchStable = 0;
 			g_state.bodyReady = !g_state.needsBodyRepair && !g_state.switchWait;
@@ -3316,7 +3318,11 @@ namespace CCC
 				g_state.cutsAtReady = Director::Cuts();
 				g_state.readySeenAt = now;
 			}
-			const bool shownYet = !g_state.startedFirstPerson ||
+			// 1.2.0 (the user's test, Sam Coe and the Marshal in Akila: you missing from the opening
+			// shot): with the switch, the body is the game's own third-person one, ready a tenth of
+			// a second in and never half built, so you're shown as soon as it is, not from the
+			// first cut (which can be seconds later, with you at the edge of the opening shot).
+			const bool shownYet = !g_state.startedFirstPerson || (g_state.switched && g_state.readySeen) ||
 			                      (g_state.readySeen && (Director::Cuts() > g_state.cutsAtReady || g_state.lastCut > g_state.readySeenAt));
 			g_wantRevealPlayer = s.revealPlayer && g_state.bodyReady && shownYet;
 			// While the first-person body is being rebuilt, keep the player hidden: the new
@@ -4174,7 +4180,7 @@ namespace CCC
 			const bool  placed = seated ? height > 0.5f : height >= kStandingHeadHeight - 0.05f && height < 2.2f;
 			const bool  quiet = !pending || *pending == 0;
 			g_state.switchStable = still && placed && quiet ? g_state.switchStable + 1 : 0;
-			if ((waited >= 100 && g_state.switchStable >= 3) || waited >= 2000) {
+			if ((waited >= 40 && g_state.switchStable >= 3) || waited >= 2000) {
 				g_state.switchWait = false;
 				g_state.bodyReady = true;
 				g_state.bodyReadyAt = a_now;

@@ -321,6 +321,13 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
+- [ ] You missing from the opening shot with the switch (the user, 2026-12-01 16:21, Sam Coe and the
+      Marshal in Akila; the intercom fine, the game's camera starting and ending it in third
+      person). The opening ThreeQuarterNpc (2.4 m, 40 degrees) has you at its edge, and you were
+      shown only from the first cut after the body was ready (the rebuild's rule, against a half-
+      built body popping in); the first cut came seconds later. Written: with the switch, shown
+      as soon as it's ready (shownYet), the wait 40 ms at least (was 100). To test: Sam Coe; you
+      at the opening shot's edge from its first frames.
 - [x] (tested 2026-12-01, the user: gone since the first 1.2.0 build) The side effects of the rebuild
       with the switch on: the Starborn power's shortcut (Z) kept after a first-person conversation;
       Darkstar Astrodynamics' notes no longer taken and given back. Tell T90TankHero and Jimmbalaya.
