@@ -232,7 +232,7 @@ Wednesday the 25th, about two days earlier.
       media; courtesy notes sent to hashhbbrown and rrrafau (2026-11-26)
 - [x] Reddit: posted on r/starfieldmods and r/NoSodiumStarfieldMods (2026-11-29, images and the YouTube clip linked; uploaded video isn't allowed there)
 
-## 1.1.4 (released 2026-12-01; the user pushes the `v1.1.4` tag; tested: next shot, a tight spot, U's name on screen, filming from first person, the settings page, fix 1, Masako's desk)
+## 1.1.4 (not released; goes out in 1.2.0. Tested: next shot, a tight spot, U's name on screen, filming from first person, the settings page, fix 1, Masako's desk)
 
 - [x] (tested 2026-11-30: works, a conversation at the space station) Filming people talking from first person: shots that show the empty space where you stand
       (the user, 2026-11-30). From first person the game's view goes to third person for the
@@ -312,7 +312,17 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
-- [ ] Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
+- [ ] Your full body from first person without a rebuild (the user, 2026-12-01, 11:10: 1.1.4 held
+      back, 1.2 today). Written (1.2.0 build): the two write_calls (102807 +0xCB4 start, 102808
+      +0xA5 end; HANDOFF), bThirdPersonSwitch ([Debug], on, read at load). To test, from first
+      person: the log's "Third-person switch: ... switched to third person for it", the
+      conversation "(from first person; in third person for it, no body rebuild)", no "Body
+      rebuild" lines; your body and face right in the shots (eyes, animations); the exit back
+      to first person with no third-person frame ("back to first person"); seated; merchants;
+      quest scenes where the view is locked (the rebuild then); filming people talking from
+      first person (unchanged); the Starborn power (Z) after; DSA's notes (Jimmbalaya); heavy
+      setup (PDO, loose voice files) for the headless body.
+- [ ] (the plan, kept) Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
       switch to third person for the conversation and back after it, as CCC does in Skyrim
       (Skyrim keeps the third-person body loaded; Starfield builds it on the view switch). Our
       own code, CCC as the model: trace where the game enters its conversation camera (the

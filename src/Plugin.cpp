@@ -732,13 +732,16 @@ namespace CCC
 			// 0.9.1 opened on a shot from your eyes, which looked like the game's own camera. The
 			// shot from your eyes is left to the older body method, the camera cycle.
 			g_state.povNpcShot = false;  // set if the camera-cycle fallback runs (the direct refresh first)
-			g_state.needsBodyRepair = Settings::Get().fixFirstPersonBody && g_lastGameplayFirstPerson;
+			// 1.2.0: switched to third person for the conversation, the game has built your body.
+			const bool switched = g_switchedForConversation.load(std::memory_order_acquire);
+			g_state.needsBodyRepair = Settings::Get().fixFirstPersonBody && g_lastGameplayFirstPerson && !switched;
 			g_state.bodyReady = !g_state.needsBodyRepair;
 			g_repair = Repair{};
 			g_exitSkipped = 0;
 			++g_conversationNumber;
 			g_menusLogged = false;
-			REX::INFO("Conversation {} started (from {} person)", g_conversationNumber, g_lastGameplayFirstPerson ? "first" : "third");
+			REX::INFO("Conversation {} started (from {} person{})", g_conversationNumber, g_lastGameplayFirstPerson ? "first" : "third",
+				switched && g_lastGameplayFirstPerson ? "; in third person for it, no body rebuild" : "");
 			if (Settings::Get().director) {
 				Director::SetObstacleTest(&TestShot);
 				Hud::SetChoiceListener(&OnOptionChosen);
@@ -7218,6 +7221,105 @@ namespace CCC
 		g_placeListener(a_node, a_space);
 	}
 
+	// ---- 1.2.0: your full body from first person by a switch to third person --------------
+	// As CCC does in Skyrim: a conversation started from first person runs in third person, and
+	// you're back in first person as it ends. Starfield builds your full body itself when the view
+	// switches, so no rebuild is asked for (the rebuild could leave you headless when a second
+	// request landed on a slow one, set off Darkstar Astrodynamics' notes, and lost the Starborn
+	// power's shortcut). Both switches happen inside the game's own calls, before a frame is drawn:
+	//   102807 +0xCB4  E8 <rel32>  call 113405, PlayerCamera's start of the dialogue camera
+	//                              (it sets state 0x11, kDialogue, through SetCameraState 113375)
+	//   102808 +0xA5   E8 <rel32>  call 113406, PlayerCamera's end of it (102808 is what
+	//                              SetCameraState 113375 calls when leaving the dialogue state)
+	// Found with our own tools from SetCameraState's callers (1.2.0). bThirdPersonSwitch [Advanced].
+	using DialogueCameraStart_t = void (*)(RE::PlayerCamera*, void*);
+	using DialogueCameraEnd_t = void (*)(RE::PlayerCamera*, bool);
+	DialogueCameraStart_t g_dialogueCameraStart = nullptr;
+	DialogueCameraEnd_t   g_dialogueCameraEnd = nullptr;
+	std::atomic<bool>     g_switchedForConversation{ false };
+	bool                  g_switchInstalled = false;  // both calls ours
+
+	void DialogueCameraStart(RE::PlayerCamera* a_camera, void* a_arg)
+	{
+		const auto& s = Settings::Get();
+		g_switchedForConversation.store(false, std::memory_order_release);
+		if (g_switchInstalled && s.enabled && s.thirdPersonSwitch && a_camera && a_camera->IsInFirstPerson()) {
+			if (g_viewLocked.load(std::memory_order_relaxed)) {
+				REX::INFO("Third-person switch: the game has switched off changing view; this conversation keeps first person (the body rebuild instead)");
+			} else {
+				a_camera->ForceThirdPerson();
+				const bool switched = !a_camera->IsInFirstPerson();
+				g_switchedForConversation.store(switched, std::memory_order_release);
+				REX::INFO("Third-person switch: conversation from first person; {}", switched ? "switched to third person for it" :
+				                                                                               "the game didn't switch (the body rebuild instead)");
+			}
+		}
+		g_dialogueCameraStart(a_camera, a_arg);
+	}
+
+	void DialogueCameraEnd(RE::PlayerCamera* a_camera, bool a_flag)
+	{
+		g_dialogueCameraEnd(a_camera, a_flag);
+		if (g_switchedForConversation.exchange(false, std::memory_order_acq_rel) && a_camera) {
+			const bool wasFirst = a_camera->IsInFirstPerson();
+			if (!wasFirst) {
+				a_camera->ForceFirstPerson();
+			}
+			REX::INFO("Third-person switch: conversation over; {}", wasFirst ? "already back in first person" :
+			                                                       a_camera->IsInFirstPerson() ? "back to first person" : "the game didn't switch back to first person");
+		}
+	}
+
+	bool PatchCall(std::uint64_t a_function, std::uintptr_t a_offset, std::uint64_t a_target, const char* a_what, std::uintptr_t a_ours, std::uintptr_t& a_original)
+	{
+		const auto at = REL::ID(a_function).address() + a_offset;
+		const auto target = REL::ID(a_target).address();
+		std::array<std::uint8_t, 5> found{};
+		std::int32_t                rel = 0;
+		if (!SafeCopy(found.data(), reinterpret_cast<const void*>(at), found.size()) || found[0] != 0xE8) {
+			REX::WARN("Third-person switch: {} isn't as expected; switch off", a_what);
+			return false;
+		}
+		std::memcpy(&rel, &found[1], sizeof(rel));
+		if (at + 5 + static_cast<std::intptr_t>(rel) != target) {
+			REX::WARN("Third-person switch: {} calls something else (another mod?); switch off", a_what);
+			return false;
+		}
+		a_original = target;
+		REL::GetTrampoline().write_call<5>(at, a_ours);
+		return true;
+	}
+
+	void PatchThirdPersonSwitch()
+	{
+		if (!Settings::Get().thirdPersonSwitch) {
+			REX::INFO("Third-person switch: off (bThirdPersonSwitch=0); from first person, your body is rebuilt for each conversation");
+			return;
+		}
+		// Both or neither: a switch to third person with no switch back would leave you there.
+		const auto startAt = REL::ID(102807).address() + 0xCB4;
+		const auto endAt = REL::ID(102808).address() + 0xA5;
+		std::array<std::uint8_t, 5> a{}, b{};
+		if (!SafeCopy(a.data(), reinterpret_cast<const void*>(startAt), 5) || !SafeCopy(b.data(), reinterpret_cast<const void*>(endAt), 5) || a[0] != 0xE8 || b[0] != 0xE8) {
+			REX::WARN("Third-person switch: the dialogue camera's start or end isn't as expected; switch off");
+			return;
+		}
+		std::uintptr_t start = 0, end = 0;
+		if (!PatchCall(102807, 0xCB4, 113405, "the dialogue camera's start", reinterpret_cast<std::uintptr_t>(&DialogueCameraStart), start)) {
+			return;
+		}
+		if (!PatchCall(102808, 0xA5, 113406, "the dialogue camera's end", reinterpret_cast<std::uintptr_t>(&DialogueCameraEnd), end)) {
+			// The start is already ours: it passes through untouched (g_switchInstalled stays off).
+			g_dialogueCameraStart = reinterpret_cast<DialogueCameraStart_t>(start);
+			return;
+		}
+		g_dialogueCameraStart = reinterpret_cast<DialogueCameraStart_t>(start);
+		g_dialogueCameraEnd = reinterpret_cast<DialogueCameraEnd_t>(end);
+		g_switchInstalled = true;
+		REX::INFO("Third-person switch: on; conversations from first person run in third person (the dialogue camera's start +{:X}, end +{:X})",
+			startAt - REX::FModule::GetExecutingModule().GetBaseAddress(), endAt - REX::FModule::GetExecutingModule().GetBaseAddress());
+	}
+
 	void PatchListenFromYou()
 	{
 		if (!Settings::Get().listenFromYou) {
@@ -7314,7 +7416,7 @@ namespace
 SFSE_PLUGIN_PRELOAD(const SFSE::PreLoadInterface* a_sfse)
 {
 	KeepPreviousLog();
-	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 448 });  // 1.1.2: +144 for the NPCs' eyes (3 patches); 1.1.3: +64 for where you hear from
+	SFSE::Init(a_sfse, { .trampoline = true, .trampolineSize = 512 });  // 1.1.2: +144 for the NPCs' eyes (3 patches); 1.1.3: +64 for where you hear from; 1.2.0: +64 for the third-person switch
 	return true;
 }
 
@@ -7369,6 +7471,7 @@ SFSE_PLUGIN_LOAD(const SFSE::LoadInterface* a_sfse)
 
 	CCC::PatchNpcsLookAtYou();
 	CCC::PatchListenFromYou();
+	CCC::PatchThirdPersonSwitch();
 
 	CCC::g_mainThreadId = ::GetCurrentThreadId();
 	if (const auto* tasks = SFSE::GetTaskInterface()) {

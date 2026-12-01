@@ -5,7 +5,17 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
-## 1.1.4 - 2026-12-01 (public beta)
+## 1.2.0 - unreleased (in testing; includes what was 1.1.4, never released)
+
+### Changed
+- Conversations started from first person now run in third person, and you're back in first
+  person as they end (as CCC does in Skyrim): the switches happen inside the game's own start and
+  end of its conversation camera, before a frame is drawn. The game builds your full body itself,
+  so the body rebuild of 1.0-1.1 is gone from these conversations, and with it the headless body
+  some players saw now and then on heavy setups, Darkstar Astrodynamics' notes taken out and
+  given back, and (likely) the Starborn power's shortcut lost after a conversation.
+  `bThirdPersonSwitch` ([Debug]; 0 = the rebuild, as before). Where the game has switched off
+  changing view (some quest scenes), the conversation keeps first person and the rebuild.
 
 ### Added (a player's request on Nexus)
 - Next shot: hold D-pad right on a controller for half a second while a conversation is filmed

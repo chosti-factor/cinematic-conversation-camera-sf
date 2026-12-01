@@ -129,6 +129,7 @@ namespace CCC
 		int         maxLines{ 0 };             // ...up to this many, random in between (0 = the preset's)
 		float       shortLineSeconds{ 1.2f };  // lines shorter than this don't count
 		float       shortestHold{ 0.0f };      // never change angle sooner than this (0 = the preset's)
+		bool        thirdPersonSwitch{ true };  // 1.2.0: conversations from first person run in third person (no body rebuild); at load only
 		int         bodyUpdateFlags{ 63 };     // the first-person body rebuild's parts (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton); hidden, for tests (1.1.3)
 		float       maxCameraDistance{ 0.0f }; // metres from the person framed, indoors (0 = the preset's own)
 		float       maxCameraDistanceExterior{ 0.0f };  // outdoors (0 = the preset's own)

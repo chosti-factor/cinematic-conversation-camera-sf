@@ -16,11 +16,11 @@ who first showed it could be done in Starfield. CCC and Player Camera During Dia
 GPL-3.0-or-later, and so is this project. See [CREDITS.md](CREDITS.md) for everything
 this mod draws on.
 
-## Status: 1.1.4, public beta
+## Status: 1.1.3, public beta (1.2.0 in testing)
 
 On Nexus Mods: [Cinematic Conversation Camera for Starfield](https://www.nexusmods.com/starfield/mods/18926) (since 2026-11-27).
 
-Last updated: 1.1.4 (2026-12-01).
+Last updated: 1.2.0 in testing (2026-12-01).
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 

@@ -161,6 +161,7 @@ namespace CCC
 			const auto cap = [](float a_value) { return a_value <= 0.0f ? 0.0f : std::clamp(a_value, 1.0f, 15.0f); };
 			a_s.maxCameraDistance = cap(ReadFloat(a_path, L"Advanced", L"fMaxCameraDistance", a_s.maxCameraDistance));
 			a_s.maxCameraDistanceExterior = cap(ReadFloat(a_path, L"Advanced", L"fMaxCameraDistanceExterior", a_s.maxCameraDistanceExterior));
+			a_s.thirdPersonSwitch = ReadInt(a_path, L"Debug", L"bThirdPersonSwitch", a_s.thirdPersonSwitch ? 1 : 0) != 0;
 			a_s.bodyUpdateFlags = std::clamp(ReadInt(a_path, L"Advanced", L"iBodyUpdateFlags", a_s.bodyUpdateFlags), 1, 63);
 			a_s.obstacleCheck = ReadInt(a_path, L"Debug", L"bObstacleCheck", a_s.obstacleCheck ? 1 : 0) != 0;
 			a_s.obstacleRadius = std::clamp(ReadFloat(a_path, L"Advanced", L"fObstacleRadius", a_s.obstacleRadius), 0.01f, 0.3f);
