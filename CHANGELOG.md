@@ -14,7 +14,7 @@ to the log for testing.
   so the body rebuild of 1.0-1.1 is gone from these conversations, and with it the headless body
   some players saw now and then on heavy setups, Darkstar Astrodynamics' notes taken out and
   given back, and (likely) the Starborn power's shortcut lost after a conversation.
-  `bThirdPersonSwitch` ([Debug]; 0 = the rebuild, as before). Where the game has switched off
+  `bThirdPersonSwitch` ([Debug], hidden; 0 = the rebuild, as before). Where the game has switched off
   changing view (some quest scenes), the conversation keeps first person and the rebuild.
   Your character is kept out of the first shot until the game has built the body (as with the
   rebuild), and should a conversation end some other way than through the game's usual end,
