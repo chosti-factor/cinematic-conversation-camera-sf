@@ -374,7 +374,7 @@ namespace CCC
 		bool g_wantHidePlayer = false;
 		std::mt19937 g_reactionRng{ std::random_device{}() };
 
-		Director::Clearance TestShot(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder);
+		Director::Clearance TestShot(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const RE::NiPoint3* a_lookAt = nullptr);
 		void                OnOptionChosen(const std::string& a_text, bool a_persuasion);
 		void                FilmFrame();
 		void                FocusOnShot(float a_distance);
@@ -1475,7 +1475,7 @@ namespace CCC
 			return closest;
 		}
 
-		Director::Clearance TestShot(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder)
+		Director::Clearance TestShot(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const RE::NiPoint3* a_lookAt)
 		{
 			constexpr float kMargin = 0.25f;  // stop this far short of the obstacle
 			Director::Clearance result;
@@ -1573,6 +1573,40 @@ namespace CCC
 					}
 				}
 			}
+			// 1.1.4 (the user's test, Masako Imada at her desk: the low shot of you, PlayerLow,
+			// filled with a cabinet's side and then the desk, twice, every check clear): a low or
+			// high camera doesn't look at the face, it looks past it (at the chest, tilting up to
+			// the face), and the casts above all run to the face, over what's in the way below.
+			// Once more along the way the lens looks, out to where the person in shot stands.
+			if (cast && a_lookAt && length > 1.2f) {
+				const float vx = a_lookAt->x - a_camera.x, vy = a_lookAt->y - a_camera.y, vz = a_lookAt->z - a_camera.z;
+				const float vl = std::sqrt(vx * vx + vy * vy + vz * vz);
+				// Only when it looks somewhere else than the face (more than 3 degrees off).
+				const float offFace = vl > 0.1f ? 1.0f - (-dir.x * vx - dir.y * vy - dir.z * vz) / vl : 0.0f;
+				if (vl > 0.1f && offFace > 0.0014f) {
+					const float        reach = length - 0.4f;  // short of their body
+					const RE::NiPoint3 end{ a_camera.x + vx / vl * reach, a_camera.y + vy / vl * reach, a_camera.z + vz / vl * reach };
+					float              seen = 1.0f;
+					if (Cast(a_camera, end, seen) && seen < 0.999f) {
+						const float        d = seen * reach;
+						const RE::NiPoint3 p{ a_camera.x + vx / vl * d, a_camera.y + vy / vl * d, a_camera.z + vz / vl * d };
+						const float        fromNear = std::sqrt((p.x - a_nearHead.x) * (p.x - a_nearHead.x) + (p.y - a_nearHead.y) * (p.y - a_nearHead.y));
+						const bool         nearPerson = fromNear < 0.6f && p.z < a_nearHead.z + 0.4f && p.z > a_nearHead.z - 1.8f;
+						const float        fromSubject = std::sqrt((p.x - a_subjectHead.x) * (p.x - a_subjectHead.x) + (p.y - a_subjectHead.y) * (p.y - a_subjectHead.y));
+						const bool         subjectBody = fromSubject < 0.5f && p.z < a_subjectHead.z + 0.3f && p.z > a_subjectHead.z - 1.8f;
+						const float        at = length - d;
+						if (!nearPerson && !subjectBody && at < blockedAt) {
+							blockedAt = at;
+							result.pastNear = false;
+							result.bystander = false;
+							result.besideLens = false;
+							result.fromLens = false;
+							result.insideSomething = d < 0.05f;
+							result.alongView = true;
+						}
+					}
+				}
+			}
 			if (blockedAt > length) {
 				return result;  // clear (past the near person, if it touched them)
 			}
@@ -1596,17 +1630,17 @@ namespace CCC
 		}
 
 		// The shot on screen, once per shot, for the log: what the check says about it now.
-		void LogShotObstacles(const char* a_shot, const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const char* a_who)
+		void LogShotObstacles(const char* a_shot, const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const char* a_who, const RE::NiPoint3* a_lookAt = nullptr)
 		{
 			if (!Settings::Get().obstacleCheck || !CollisionQuery()) {
 				return;
 			}
-			const auto c = TestShot(a_subjectHead, a_camera, a_nearHead, a_overShoulder);
+			const auto c = TestShot(a_subjectHead, a_camera, a_nearHead, a_overShoulder, a_lookAt);
 			if (c.blockedAt < 0.0f) {
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): clear{}", a_shot, a_who, c.length, c.pastNear ? " (past the near person)" : "");
 			} else {
 				REX::INFO("Obstacle check ({}, {} in shot, {:.1f} m): blocked {:.1f} m from them{}, {}", a_shot, a_who, c.length, c.blockedAt,
-					c.bystander ? " (someone standing there)" : c.insideSomething ? " (the lens inside something)" : c.fromLens ? " (seen from the lens)" : c.besideLens ? " (beside the lens)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
+					c.bystander ? " (someone standing there)" : c.insideSomething ? " (the lens inside something)" : c.alongView ? " (where the lens looks)" : c.fromLens ? " (seen from the lens)" : c.besideLens ? " (beside the lens)" : c.pastNear ? " (beyond the near person)" : "", c.usable ? std::format("could pull in to {:.1f} m", c.limit) : std::string{ "blocked" });
 			}
 		}
 
@@ -3242,7 +3276,7 @@ namespace CCC
 					const auto& subjectHead = subject == Subject::kNpc ? *npcHead : *playerHead;
 					const auto  type = directed ? Shots::FromKey(shotName) : std::optional<Shots::ShotType>{};
 					const bool  overShoulder = type ? Shots::OverShoulder(*type) : !g_state.plainEyeLine && !nearSeated;
-					LogShotObstacles(shotName, subjectHead, pose->position, nearHeadRef, overShoulder, subject == Subject::kNpc ? "them" : "you");
+					LogShotObstacles(shotName, subjectHead, pose->position, nearHeadRef, overShoulder, subject == Subject::kNpc ? "them" : "you", &pose->lookAt);
 				}
 			}
 			g_state.lastPose = *pose;
@@ -5439,22 +5473,51 @@ namespace CCC
 				auto*                          ui = RE::UI::GetSingleton();
 				down = !(ui && ui->IsMenuOpen(console));
 			}
-			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): the controller's
-			// preset button (iPresetButton, D-pad right), held half a second, in a conversation this
-			// mod films only: in the dialogue menu the D-pad's left and right are free, while out in
-			// the world they open the favorites. Held, so a tap still does whatever the game does.
-			static std::chrono::steady_clock::time_point buttonSince{};
-			static bool                                  buttonFired = false;
-			const bool buttonHeld = s.presetButton > 0 && g_state.active && !g_state.handedBack && GameHasFocus() && ControllerButtonHeld(s.presetButton);
-			if (!buttonHeld) {
-				buttonSince = {};
-				buttonFired = false;
-			} else if (buttonSince == std::chrono::steady_clock::time_point{}) {
-				buttonSince = std::chrono::steady_clock::now();
-			} else if (!buttonFired && std::chrono::steady_clock::now() - buttonSince >= 500ms) {
-				buttonFired = true;
+			// 1.1.4: the controller's buttons (iPresetButton, D-pad left; iShotButton, D-pad
+			// right), held half a second, in a conversation this mod films only: in the dialogue
+			// menu the D-pad's left and right are free, while out in the world they open the
+			// favorites. Held, so a tap still does whatever the game does. One action per hold.
+			struct Hold
+			{
+				std::chrono::steady_clock::time_point since{};
+				bool                                  fired{ false };
+			};
+			const bool inConversation = g_state.active && !g_state.handedBack && GameHasFocus();
+			const auto held = [&](Hold& a_hold, int a_button) {
+				if (a_button <= 0 || !inConversation || !ControllerButtonHeld(a_button)) {
+					a_hold = {};
+					return false;
+				}
+				const auto now = std::chrono::steady_clock::now();
+				if (a_hold.since == std::chrono::steady_clock::time_point{}) {
+					a_hold.since = now;
+				} else if (!a_hold.fired && now - a_hold.since >= 500ms) {
+					a_hold.fired = true;
+					return true;
+				}
+				return false;
+			};
+			static Hold presetHold, shotHold;
+			if (held(presetHold, s.presetButton)) {
 				down = true;
-				wasDown = false;  // one switch per hold
+				wasDown = false;
+			}
+			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle
+			// now (iShotKey on the keyboard, none by default; iShotButton, D-pad right).
+			{
+				static bool shotWasDown = false;
+				bool        shotDown = false;
+				if (s.shotKey > 0 && g_state.active && !g_state.handedBack && GameHasFocus() && (::GetAsyncKeyState(s.shotKey) & 0x8000) != 0) {
+					static const RE::BSFixedString console{ "Console" };
+					auto*                          ui = RE::UI::GetSingleton();
+					shotDown = !(ui && ui->IsMenuOpen(console));
+				}
+				const bool pressed = (shotDown && !shotWasDown) || held(shotHold, s.shotButton);
+				shotWasDown = shotDown;
+				if (pressed) {
+					Director::NextShot();
+					REX::INFO("Next-shot key: another angle");
+				}
 			}
 			if (down && !wasDown) {
 				constexpr std::array<const char*, 7> kOrder{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };

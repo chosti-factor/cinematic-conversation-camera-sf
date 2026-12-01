@@ -547,7 +547,7 @@ namespace CCC::Director
 				if (!solved.ok) {
 					continue;
 				}
-				const auto c = g_obstacleTest(subject, solved.pose.position, nearHead, overShoulder);
+				const auto c = g_obstacleTest(subject, solved.pose.position, nearHead, overShoulder, &solved.pose.lookAt);
 				if (first) {
 					result = c;
 					first = false;
@@ -563,6 +563,7 @@ namespace CCC::Director
 					result.besideLens = result.besideLens || c.besideLens;
 					result.fromLens = result.fromLens || c.fromLens;
 					result.insideSomething = result.insideSomething || c.insideSomething;
+					result.alongView = result.alongView || c.alongView;
 					result.fallbackOk = result.fallbackOk && c.fallbackOk;
 				}
 				if (InputFor(a_frame, a_setup, 0.0f).move == Move::kLocked) {
@@ -571,7 +572,7 @@ namespace CCC::Director
 			}
 			if (!result.usable) {
 				g.skipped += std::format("{}{} (blocked {:.1f} m from them{})", g.skipped.empty() ? "" : ", ", Shots::Key(a_type), result.blockedAt,
-					result.bystander ? " by someone standing there" : result.insideSomething ? ", the lens inside something" : result.fromLens ? ", seen from the lens" : result.besideLens ? ", beside the lens" : result.pastNear ? ", beyond the near person" : "");
+					result.bystander ? " by someone standing there" : result.insideSomething ? ", the lens inside something" : result.alongView ? ", where the lens looks" : result.fromLens ? ", seen from the lens" : result.besideLens ? ", beside the lens" : result.pastNear ? ", beyond the near person" : "");
 			}
 			cached = result;
 			return result;
@@ -1029,6 +1030,7 @@ namespace CCC::Director
 		}
 
 		std::atomic<bool> g_presetSwitch{ false };
+		std::atomic<bool> g_shotSwitch{ false };  // 1.1.4: the next-shot key or button
 
 		// On the Director's own thread: the preset key was pressed during a conversation.
 		void SwitchPresetNow(const Frame& a_frame)
@@ -1058,12 +1060,18 @@ namespace CCC::Director
 		g_presetSwitch.store(true);
 	}
 
+	void NextShot()
+	{
+		g_shotSwitch.store(true);
+	}
+
 	void Reset()
 	{
 		const auto& s = Settings::Get();
 		float       presetIndoor = 7.0f, presetOutdoor = 10.5f;
 		const auto  preset = ApplyPreset(presetIndoor, presetOutdoor);
 		g_presetSwitch.store(false);
+		g_shotSwitch.store(false);
 		g.current.reset();
 		g.lastFrame.reset();
 		g.npc = Side{};
@@ -1402,6 +1410,15 @@ namespace CCC::Director
 					NoteEmotionCut(ShotType::kCloseUp);
 				}
 				g.intensePending = false;
+			} else if (g_shotSwitch.load() && g.current) {
+				// 1.1.4 (Chronicles5 on Nexus): another angle now, on the key or the controller's
+				// button; this person's angle until it's due a new one anyway.
+				g_shotSwitch.store(false);
+				if (const auto pick = Pick(a_frame)) {
+					Cut(*pick, a_frame, a_now, "your next-shot key", true);
+				} else {
+					REX::INFO("Director: next-shot key: no other angle fits here");
+				}
 			} else if (side.changeDue && lineCutNow && heldNow() >= g.shortestHold && reaimHeld()) {
 				if (const auto pick = Pick(a_frame); pick && pick != g.current) {
 					Cut(*pick, a_frame, a_now, "new angle", true);

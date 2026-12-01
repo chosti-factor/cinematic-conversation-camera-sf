@@ -8,9 +8,11 @@ to the log for testing.
 ## 1.1.4 - unreleased (in testing)
 
 ### Added (a player's request on Nexus)
-- The preset switch on a controller: hold D-pad right for half a second while a conversation is
-  filmed to go to the next preset, as U does on the keyboard (`iPresetButton` in [Debug]). The
-  new preset's name shows on screen, for U too.
+- The next-shot button: hold D-pad right for half a second while a conversation is filmed for
+  another camera angle on the fly (`iShotButton` in [Debug]); a keyboard key can be set with
+  `iShotKey` (none by default).
+- The preset switch on a controller: hold D-pad left for half a second to go to the next preset,
+  as U does on the keyboard (`iPresetButton`). The new preset's name shows on screen, for U too.
 
 ### Fixed
 - Filming people talking from first person: when someone in the scene turned to talk to you, a
@@ -24,6 +26,10 @@ to the log for testing.
   of it, or another shot when the lens is inside something). The log says "seen from the lens"
   or "the lens inside something". A cast that reports a hit with a fraction reading clear now
   uses where it stopped.
+- The low shot of you (and the other low and high angles) filled with a cabinet's side or a
+  desk (Masako Imada at her desk): those cameras look past the face, at the chest, and the check
+  only ran to the face. Now also along the way the lens looks; the log says "where the lens
+  looks".
 
 ## 1.1.3 - 2026-11-30 (public beta)
 

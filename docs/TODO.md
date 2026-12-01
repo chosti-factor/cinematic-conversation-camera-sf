@@ -261,6 +261,19 @@ Wednesday the 25th, about two days earlier.
       goes in with nothing logged, the vent has no collision for the dialogue camera's query.
       The user (2026-11-30): doesn't remember the line, but the camera seemed to start inside
       the wall at some point (the "lens inside something" case).
+- [ ] PlayerLow into a cabinet and the desk (the user's 1.1.4 test, 2026-11-30, Masako Imada in
+      her office, clip 23-19-55: at 0:22-0:26 a grey cabinet side, at 0:46-0:50 the desk's top,
+      both PlayerLow "2.0 m away at 33-34 degrees; Push in tilt up 22", check clear). The check
+      runs to the face; a low camera looks at the chest and tilts up, over the desk. Written
+      (1.1.4 build): a cast along the way the lens looks (pose lookAt, start and end of the
+      move) out to 0.4 m short of the person in shot; blocked there = "where the lens looks".
+      To test: Masako again; PlayerLow skipped or pulled in, the log's "where the lens looks".
+      The 1.1.4 lens-back cast worked: DirtyPlayer "the lens inside something" there, TwoShot
+      "seen from the lens" with Yuko.
+- [ ] Chronicles5's request was another shot on the fly, not presets (the user, 2026-11-30).
+      Written (1.1.4 build): iShotButton (D-pad right, held 0.5 s) and iShotKey (none) cut to
+      another angle of whoever's in shot (Director::NextShot; the log "your next-shot key");
+      the preset button moved to D-pad left. Not on the plain shots (seated, merchants).
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the
@@ -413,7 +426,7 @@ In order (the README Roadmap has the same):
       the default; if not, CCC SF could hook after it (it would log the slot as lost).
 - [ ] Camera Noise and Head Bob Edition: incompatible (Chronicles5). CameraNoiseSF is in the
       test setup (its log is there), so it can be tested directly.
-- [ ] A controller button for presets (and maybe the shot) on the fly (Chronicles5: the D-pad).
+- [x] (1.1.4: iShotButton D-pad right, iPresetButton D-pad left) A controller button for presets (and maybe the shot) on the fly (Chronicles5: the D-pad).
 - [ ] A key to switch to the vanilla camera and back mid-conversation (yazdaann; what was meant
       is to be confirmed: the reply on Nexus explained the listen settings).
 - [ ] NPCs in the background stuttering or skipping during dialogue (Chronicles5; DDC had it

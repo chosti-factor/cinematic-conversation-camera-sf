@@ -54,9 +54,10 @@ namespace CCC::Director
 		bool  besideLens{ false };                               // blocked just beside the lens, off the line to the face (1.1.3)
 		bool  fromLens{ false };                                 // found only by the cast back from the lens to the face (1.1.4)
 		bool  insideSomething{ false };                          // the lens itself is inside or against something (1.1.4)
+		bool  alongView{ false };                                // blocked on the way the lens looks, below or above the face (1.1.4)
 		bool  fallbackOk{ false };                               // blocked, but pulled in to limit it still makes a shot when nothing else fits
 	};
-	using ObstacleTest = Clearance (*)(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder);
+	using ObstacleTest = Clearance (*)(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const RE::NiPoint3* a_lookAt);
 
 	// The plugin's sphere cast; nullptr = no obstacle checks.
 	void SetObstacleTest(ObstacleTest a_test);
@@ -82,6 +83,10 @@ namespace CCC::Director
 	// The preset key was pressed (any thread): the Director takes the new preset
 	// (Settings::preset) on its next frame, mid-conversation (0.8.3).
 	void SwitchPreset();
+
+	// The next-shot key or button was pressed (any thread): another angle of whoever is in
+	// shot on the Director's next frame (1.1.4).
+	void NextShot();
 
 	// The conversation lens wanted, degrees: fConversationLens, or the preset's own (CCC's
 	// presets 45, CCC SF's 37.5); below 10 = the game's own.
