@@ -682,8 +682,8 @@ namespace CCC
 		// within fActorFadeOutLimit:Camera (0.429) plus its bound's radius (capped at
 		// fActorFadeOutBoundMax:Camera, 1.429) of it. The camera the game measures from is its own
 		// conversation camera, which this mod doesn't draw from: often close to the person talking
-		// (the merchant), so they faded on shots from elsewhere. While this mod films, both are 0
-		// (no one is near), then put back. Not when the INI's [GameSettings] lists them.
+		// (the merchant), so they faded on shots from elsewhere. While this mod films, the limit
+		// is minus the cap (see below), then put back. Not when the INI's [GameSettings] lists them.
 		// bNoActorFade ([Advanced], hidden).
 		void KeepActorsOpaque(bool a_on)
 		{
@@ -697,6 +697,11 @@ namespace CCC
 				static std::array<RE::Setting*, 2> found{};
 				static bool                        looked = false;
 				constexpr std::array<const char*, 2> kKeys{ "fActorFadeOutLimit:Camera", "fActorFadeOutBoundMax:Camera" };
+				// Only the limit is changed, to minus the bound cap: the near distance becomes the
+				// bound's radius less 1.429, so no one fades unless the camera is inside them. The
+				// first 1.2.0 test build set both to 0 and the bound cap is read elsewhere too
+				// (73303: which point of an actor the camera aims at); with it at 0, your character
+				// showed see-through in close shots of you (the merchant, Ken Bright).
 				if (!looked) {
 					looked = true;
 					for (std::size_t i = 0; i < kKeys.size(); ++i) {
@@ -709,9 +714,14 @@ namespace CCC
 					if (!found[i] || std::ranges::any_of(listed, [&](const auto& a_w) { return a_w.first == kKeys[i]; })) {
 						continue;
 					}
-					if (const auto value = ReadSettingValue(found[i])) {
-						saved.emplace_back(found[i], *value);
-						WriteSettingValue(found[i], 0.0);
+					if (i != 0) {
+						continue;  // the bound cap stays as the game has it
+					}
+					const auto value = ReadSettingValue(found[0]);
+					const auto cap = found[1] ? ReadSettingValue(found[1]) : std::nullopt;
+					if (value && cap) {
+						saved.emplace_back(found[0], *value);
+						WriteSettingValue(found[0], -*cap);
 					}
 				}
 			} else {
@@ -1713,6 +1723,59 @@ namespace CCC
 					}
 				}
 			}
+			// 1.2.0 (the user's test, Masako, Veena and Camden: an over-the-shoulder shot of you
+			// filled with the desk's top in front of the lens, every check clear): what fills the
+			// edges of the picture close to the lens is off the line to the face by more than the
+			// 25 cm cast above. Four short casts from the lens towards the picture's edges (12
+			// degrees up and down, 18 left and right of where it looks), 1.2 m: met within 0.9 m,
+			// it fills that edge of the picture, and counts as in front of the lens.
+			bool edgeBlocked = false;
+			if (cast && length > 1.5f && !beyondUse()) {
+				RE::NiPoint3 view{ -dir.x, -dir.y, -dir.z };  // towards the face
+				if (a_lookAt) {
+					const float vx = a_lookAt->x - a_camera.x, vy = a_lookAt->y - a_camera.y, vz = a_lookAt->z - a_camera.z;
+					const float vl = std::sqrt(vx * vx + vy * vy + vz * vz);
+					if (vl > 0.1f) {
+						view = { vx / vl, vy / vl, vz / vl };
+					}
+				}
+				const float hl = std::sqrt(view.x * view.x + view.y * view.y);
+				if (hl > 0.05f) {
+					const RE::NiPoint3 right{ view.y / hl, -view.x / hl, 0.0f };
+					const RE::NiPoint3 up{ right.y * view.z - right.z * view.y, right.z * view.x - right.x * view.z, right.x * view.y - right.y * view.x };
+					const float        tv = std::tan(12.0f * std::numbers::pi_v<float> / 180.0f), th = std::tan(18.0f * std::numbers::pi_v<float> / 180.0f);
+					const std::array<std::pair<float, float>, 4> edges{ { { 0.0f, tv }, { 0.0f, -tv }, { th, 0.0f }, { -th, 0.0f } } };
+					constexpr float kReach = 1.2f, kFills = 0.9f;
+					for (const auto& [h, v] : edges) {
+						RE::NiPoint3 d{ view.x + right.x * h + up.x * v, view.y + right.y * h + up.y * v, view.z + right.z * h + up.z * v };
+						const float  dl = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+						d = { d.x / dl * kReach, d.y / dl * kReach, d.z / dl * kReach };
+						float edge = 1.0f;
+						if (!Cast(a_camera, { a_camera.x + d.x, a_camera.y + d.y, a_camera.z + d.z }, edge, 0.05f) || edge >= 0.999f || edge * kReach > kFills) {
+							continue;
+						}
+						const RE::NiPoint3 p{ a_camera.x + d.x * edge, a_camera.y + d.y * edge, a_camera.z + d.z * edge };
+						const float        fromNear = std::sqrt((p.x - a_nearHead.x) * (p.x - a_nearHead.x) + (p.y - a_nearHead.y) * (p.y - a_nearHead.y));
+						if (fromNear < 0.6f && p.z < a_nearHead.z + 0.4f && p.z > a_nearHead.z - 1.8f) {
+							continue;  // the near person: over a shoulder, meant to be there
+						}
+						// Pulling in along the line to the face could take the lens into it: another shot.
+						edgeBlocked = true;
+						const float at = (std::max)(0.0f, length - edge * kReach);
+						if (at < blockedAt) {
+							blockedAt = at;
+							result.pastNear = false;
+							result.bystander = false;
+							result.besideLens = true;
+							result.fromLens = false;
+							result.alongView = false;
+						}
+						if (beyondUse()) {
+							break;
+						}
+					}
+				}
+			}
 			if (blockedAt > length) {
 				return result;  // clear (past the near person, if it touched them)
 			}
@@ -1728,8 +1791,8 @@ namespace CCC
 			// has the most room, pulled in (0.5.3 test: Barrett beside the ladder got a shot
 			// from his eyes through the ladder while the side-on Profile had 3.8 m clear).
 			result.fallbackOk = safe >= (std::max)(1.5f, 0.4f * length) && (!a_overShoulder || safe >= Distance(a_subjectHead, a_nearHead) + 0.6f);
-			if (result.insideSomething) {
-				result.usable = false;  // how thick it is can't be told from inside: another shot
+			if (result.insideSomething || edgeBlocked) {
+				result.usable = false;  // inside it, or it fills the picture's edge: another shot
 				result.fallbackOk = false;
 			}
 			return result;

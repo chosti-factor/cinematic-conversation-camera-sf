@@ -325,6 +325,23 @@ Wednesday the 25th, about two days earlier.
       bound radius, capped at fActorFadeOutBoundMax:Camera 1.429; back over
       fActorAlphaFadeSeconds 1.0). Written (1.2.0 build): both at 0 while this mod films
       (KeepActorsOpaque). To test: the merchant, Masako; no dither after cuts.
+      Tested (2026-12-01 15:50-15:58): Masako fine; the merchant (Ken Bright, Arboron) still: the
+      clip shows your own character see-through in the close shots of you (the wall through the
+      face, for seconds), not seen with the first 1.2.0 build (Frank Renick). Likely the bound cap
+      at 0: 73303 reads it too (+0x1DF: the actor's bound radius against it picks which point is
+      used). Now only the limit, at minus the cap (the near distance = radius - 1.429). To test:
+      the merchant again; you and them solid. If you're still see-through: KeepActorsOpaque off
+      (bNoActorFade=0) to tell.
+- [ ] A desk's top filling an over-the-shoulder shot of you (OverNpcShoulderWide, 3.8 m, Masako's
+      office, 15:54:31; every check clear). Written: four casts from the lens towards the picture's
+      edges (12 degrees up and down, 18 sideways, 1.2 m): a hit within 0.9 m (not the near person)
+      makes the shot unusable ("beside the lens").
+- [ ] Veena soft in the long shots (LongNpc 5.0 m, the deep sharp zone; she's farther back). Not
+      done: the sharp zone around the one in shot; ideas: no blur on the long shots with three or
+      more people, or the zone stretched to the farthest face in the picture.
+- [ ] The exit "from far from Masako to right next to her" (the user): which one? The clip
+      15-53-56 ends a filming of Veena and Masako (15:54:10: from a MediumNpc to your view, where
+      you stood next to her). Asked.
 - [ ] Your character looking at whoever spoke last in 3+ person conversations (the user,
       2026-12-01, Masako, Veena and another; also turning to them). Written (1.2.0 build): the
       game's head tracking (102223, found from the Papyrus native SetLookAt 116764; the game's

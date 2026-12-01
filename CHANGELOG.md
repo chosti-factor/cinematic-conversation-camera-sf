@@ -24,8 +24,12 @@ to the log for testing.
 - People fading in on some shots (Masako Imada now and then, a merchant across his counter on
   most): the game fades out anyone its own conversation camera comes near and brings them back
   over a second, and that camera, which this mod doesn't draw from, often stands close to the
-  person talking. While this mod films, no one counts as near (fActorFadeOutLimit:Camera and
-  fActorFadeOutBoundMax:Camera at 0, put back after; `bNoActorFade`, [Advanced]).
+  person talking. While this mod films, no one counts as near unless the camera is inside them
+  (fActorFadeOutLimit:Camera set to minus fActorFadeOutBoundMax:Camera, put back after;
+  `bNoActorFade`, [Advanced]).
+- A shot filled at its edge by something right in front of the lens (a desk's top under an
+  over-the-shoulder shot of you, Masako's office): four short checks from the lens towards the
+  picture's edges; something within 0.9 m there means another shot.
 - In conversations with three or more people, your character kept looking (and turning) at
   whoever spoke last while the next one talked, until your options came up. Now your character
   looks at whoever is speaking (`bYouLookAtSpeaker`, [Director]).
