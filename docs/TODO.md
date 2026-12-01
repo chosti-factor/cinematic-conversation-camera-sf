@@ -296,6 +296,22 @@ Wednesday the 25th, about two days earlier.
 - [ ] DarkStar Astrodynamics' notes at each conversation from first person (see 1.1.3 below):
       iBodyUpdateFlags=60, then 32; or what DSA's scripts listen to.
 
+## To 1.2.0
+
+- [ ] Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
+      switch to third person for the conversation and back after it, as CCC does in Skyrim
+      (Skyrim keeps the third-person body loaded; Starfield builds it on the view switch). Our
+      own code, CCC as the model: trace where the game enters its conversation camera (the
+      "Camera mode 0 -> 17" moment) with our own tools, ForceThirdPerson there (before the
+      first frame is drawn) and ForceFirstPerson as it leaves. First test whether the real
+      switch already sets the body's third-person animations and face (as the view key does)
+      before looking for anything more. Not from PDO's source (its addresses, IDs or structure;
+      the user, after the report). An opt-in setting first, the rebuild staying the default;
+      retire the rebuild only in a later version. Would remove the retries and the race (the
+      headless body) and likely DSA's notes. To check: the exit styles from first person (the
+      game ending in third, then the switch back), filming from first person (unchanged).
+      Credit line: "as CCC does in Skyrim".
+
 ## 1.1.3 (released 2026-11-30; the user pushes the `v1.1.3` tag)
 
 
