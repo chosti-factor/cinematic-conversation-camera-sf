@@ -5464,61 +5464,59 @@ namespace CCC
 		// the preset unseen.
 		void UpdatePresetKey()
 		{
-			const auto&  s = Settings::Get();
-			static bool  wasDown = false;
-			bool         down = false;
-			if (s.presetKey > 0 && (g_state.active || FilmingActive()) && GameHasFocus() && (::GetAsyncKeyState(s.presetKey) & 0x8000) != 0) {
-				// Not while typing in the console.
-				static const RE::BSFixedString console{ "Console" };
-				auto*                          ui = RE::UI::GetSingleton();
-				down = !(ui && ui->IsMenuOpen(console));
-			}
-			// 1.1.4: the controller's buttons (iPresetButton, D-pad left; iShotButton, D-pad
-			// right), held half a second, in a conversation this mod films only: in the dialogue
-			// menu the D-pad's left and right are free, while out in the world they open the
-			// favorites. Held, so a tap still does whatever the game does. One action per hold.
-			struct Hold
+			const auto& s = Settings::Get();
+			// 1.1.4 (the user): one binding each for the next shot and the next preset, a key or a
+			// controller button (Settings::kButtonBinding + the XInput mask; the settings page
+			// records either). A key acts as it goes down; a button held half a second, in a
+			// conversation this mod films only: in the dialogue menu the D-pad's left and right are
+			// free, while out in the world they open the favorites, and a tap still does what the
+			// game does. One action per press or hold.
+			struct Binding
 			{
+				bool                                  wasDown{ false };
 				std::chrono::steady_clock::time_point since{};
 				bool                                  fired{ false };
 			};
-			const bool inConversation = g_state.active && !g_state.handedBack && GameHasFocus();
-			const auto held = [&](Hold& a_hold, int a_button) {
-				if (a_button <= 0 || !inConversation || !ControllerButtonHeld(a_button)) {
-					a_hold = {};
+			const bool focus = GameHasFocus();
+			const bool inConversation = g_state.active && !g_state.handedBack && focus;
+			const auto fired = [&](Binding& a_state, int a_binding, bool a_keyAllowed) {
+				if (a_binding >= Settings::kButtonBinding) {
+					a_state.wasDown = false;
+					const int mask = a_binding & 0xFFFF;
+					if (!inConversation || !ControllerButtonHeld(mask)) {
+						a_state.since = {};
+						a_state.fired = false;
+						return false;
+					}
+					const auto now = std::chrono::steady_clock::now();
+					if (a_state.since == std::chrono::steady_clock::time_point{}) {
+						a_state.since = now;
+					} else if (!a_state.fired && now - a_state.since >= 500ms) {
+						a_state.fired = true;
+						return true;
+					}
 					return false;
 				}
-				const auto now = std::chrono::steady_clock::now();
-				if (a_hold.since == std::chrono::steady_clock::time_point{}) {
-					a_hold.since = now;
-				} else if (!a_hold.fired && now - a_hold.since >= 500ms) {
-					a_hold.fired = true;
-					return true;
-				}
-				return false;
-			};
-			static Hold presetHold, shotHold;
-			if (held(presetHold, s.presetButton)) {
-				down = true;
-				wasDown = false;
-			}
-			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle
-			// now (iShotKey on the keyboard, none by default; iShotButton, D-pad right).
-			{
-				static bool shotWasDown = false;
-				bool        shotDown = false;
-				if (s.shotKey > 0 && g_state.active && !g_state.handedBack && GameHasFocus() && (::GetAsyncKeyState(s.shotKey) & 0x8000) != 0) {
+				bool down = false;
+				if (a_binding > 0 && a_keyAllowed && focus && (::GetAsyncKeyState(a_binding) & 0x8000) != 0) {
+					// Not while typing in the console.
 					static const RE::BSFixedString console{ "Console" };
 					auto*                          ui = RE::UI::GetSingleton();
-					shotDown = !(ui && ui->IsMenuOpen(console));
+					down = !(ui && ui->IsMenuOpen(console));
 				}
-				const bool pressed = (shotDown && !shotWasDown) || held(shotHold, s.shotButton);
-				shotWasDown = shotDown;
-				if (pressed) {
-					Director::NextShot();
-					REX::INFO("Next-shot key: another angle");
-				}
+				const bool pressed = down && !a_state.wasDown;
+				a_state.wasDown = down;
+				return pressed;
+			};
+			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle now.
+			static Binding shotState, presetState;
+			if (fired(shotState, s.shotKey, inConversation)) {
+				Director::NextShot();
+				REX::INFO("Next-shot key: another angle");
 			}
+			// The preset: while a conversation or people talking are filmed (0.9.66).
+			const bool down = fired(presetState, s.presetKey, g_state.active || FilmingActive());
+			static bool wasDown = false;
 			if (down && !wasDown) {
 				constexpr std::array<const char*, 7> kOrder{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
 				std::string current{ s.preset };

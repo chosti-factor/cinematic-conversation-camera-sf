@@ -81,10 +81,8 @@ Last updated: 1.1.3 (2026-11-30).
 | `bDebugLog` | 0 | Debug | Detailed log, for bug reports |
 | `bShowMessages` | 0 | Debug | Testing messages |
 | `fMessageSeconds` | 6 |  | How long a testing message stays |
-| `iPresetKey` | 85 (U) |  | The preset key (U) |
-| `iPresetButton` | 4 |  | The preset key on a controller: held half a second in a conversation this mod films (4 = D-pad left; 0 = none) (1.1.4) |
-| `iShotKey` | 0 |  | The next-shot key: another camera angle now, in a conversation this mod films (a Windows virtual-key code; 0 = none) (1.1.4) |
-| `iShotButton` | 8 |  | The next-shot key on a controller, held half a second (8 = D-pad right; 0 = none) (1.1.4) |
+| `iPresetKey` | 85 (U) | Director: Next preset | The preset key: a Windows virtual-key code, or 65536 + a controller button's XInput code (held half a second in a conversation); 0 = none. Recorded by pressing it on the settings page (1.1.4) |
+| `iShotKey` | 65544 (D-pad right, held) | Director: Next shot | The next-shot key: another camera angle now, in a conversation this mod films. A key or a button, as `iPresetKey` (1.1.4) |
 | `bObstacleCheck` | 1 |  | Avoid walls and objects |
 | `bAvoidBystandersNpc` | 1 |  | Avoid people in the way |
 | `bFollowFace` | 1 |  | Close-ups follow the face |

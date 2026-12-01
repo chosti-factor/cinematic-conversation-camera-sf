@@ -8,11 +8,12 @@ to the log for testing.
 ## 1.1.4 - unreleased (in testing)
 
 ### Added (a player's request on Nexus)
-- The next-shot button: hold D-pad right for half a second while a conversation is filmed for
-  another camera angle on the fly (`iShotButton` in [Debug]); a keyboard key can be set with
-  `iShotKey` (none by default).
-- The preset switch on a controller: hold D-pad left for half a second to go to the next preset,
-  as U does on the keyboard (`iPresetButton`). The new preset's name shows on screen, for U too.
+- Next shot: hold D-pad right on a controller for half a second while a conversation is filmed
+  for another camera angle on the fly (`iShotKey`).
+- Next shot and Next preset on the settings page (Director, On the fly): each takes one key or
+  controller button, recorded by clicking it and pressing the one you want (a button works
+  held half a second, in conversations only). Next preset stays on U; the new preset's name now
+  shows on screen.
 
 ### Fixed
 - Filming people talking from first person: when someone in the scene turned to talk to you, a

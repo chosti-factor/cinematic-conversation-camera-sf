@@ -27,7 +27,8 @@ namespace CCC::Menu
 			kTri,     // -1 the preset's own, 0 off, 1 on
 			kFloat,   // a range
 			kOwnInt,  // -1 the preset's own, otherwise a range
-			kChoice   // one of a list of words
+			kChoice,  // one of a list of words
+			kBinding  // a key or a controller button, recorded by pressing it (1.1.4)
 		};
 
 		struct Entry
@@ -67,6 +68,11 @@ namespace CCC::Menu
 				N_("Push-ins, drifts, cranes and the like, as each preset has them.") },
 			{ N_("Director"), N_("Shots and cutting"), "Director", "bTrue180", N_("180-degree rule"), Kind::kBool, 0, 1, nullptr,
 				N_("Keep the camera on one side of the line between you. Off: each person is shot over their own side.") },
+			// 1.1.4 (the user): one key or controller button for each, recorded here.
+			{ N_("Director"), N_("On the fly"), "Debug", "iShotKey", N_("Next shot"), Kind::kBinding, 0, 0, nullptr,
+				N_("Cuts to another camera angle now, while a conversation is filmed. Click, then press a key or hold a controller button (a button works held half a second, in conversations only).") },
+			{ N_("Director"), N_("On the fly"), "Debug", "iPresetKey", N_("Next preset"), Kind::kBinding, 0, 0, nullptr,
+				N_("Switches to the next preset until the game is restarted (the Preset setting is the one it starts with). Click, then press a key or hold a controller button (a button works held half a second, in conversations only).") },
 			{ N_("Director"), N_("Close-ups of NPCs"), "Director", "bEmotionCloseUpsNpc", N_("Emotion close-ups"), Kind::kTri, 0, 0, nullptr,
 				N_("A close-up of the speaker on lines with an expression: always on strong ones, now and then on milder ones (how often is the preset's). The preset's own: none in Standard and Room, strong lines only in Close, every tier in CCC SF's presets.") },
 			{ N_("Director"), N_("Close-ups of NPCs"), "Director", "bPersuasionBeatNpc", N_("Hold on the NPC's answer"), Kind::kBool, 0, 1, nullptr,
@@ -298,6 +304,8 @@ namespace CCC::Menu
 				}
 			case Kind::kChoice:
 				return T(a_text.c_str());
+			case Kind::kBinding:
+				return BindingName(AsInt(a_text, 0));
 			}
 			return a_text;
 		}
@@ -364,6 +372,122 @@ namespace CCC::Menu
 		}
 
 		// ---- Drawing ------------------------------------------------------------------------
+
+		// ---- Key and button bindings (1.1.4) ----------------------------------------------
+
+		struct ButtonName
+		{
+			int         mask;
+			const char* name;
+		};
+		constexpr ButtonName kButtons[]{ { 0x0001, N_("D-pad up") }, { 0x0002, N_("D-pad down") }, { 0x0004, N_("D-pad left") }, { 0x0008, N_("D-pad right") },
+			{ 0x0010, N_("Menu button") }, { 0x0020, N_("View button") }, { 0x0040, N_("Left stick click") }, { 0x0080, N_("Right stick click") },
+			{ 0x0100, N_("Left bumper") }, { 0x0200, N_("Right bumper") }, { 0x1000, N_("A button") }, { 0x2000, N_("B button") }, { 0x4000, N_("X button") },
+			{ 0x8000, N_("Y button") } };
+
+		std::string BindingName(int a_binding)
+		{
+			if (a_binding <= 0) {
+				return T("None");
+			}
+			if (a_binding >= Settings::kButtonBinding) {
+				const int mask = a_binding & 0xFFFF;
+				for (const auto& b : kButtons) {
+					if (b.mask == mask) {
+						return Fmt("{} (held)", T(b.name));
+					}
+				}
+				return Fmt("Controller button {} (held)", mask);
+			}
+			const UINT scan = ::MapVirtualKeyA(static_cast<UINT>(a_binding), MAPVK_VK_TO_VSC);
+			char       buffer[64]{};
+			LONG       param = static_cast<LONG>(scan << 16);
+			// The arrows, Insert, Delete, Home, End, Page Up/Down are "extended" keys: without the
+			// flag they're named as the number pad's.
+			if ((a_binding >= VK_PRIOR && a_binding <= VK_DOWN) || a_binding == VK_INSERT || a_binding == VK_DELETE) {
+				param |= 1 << 24;
+			}
+			if (::GetKeyNameTextA(param, buffer, sizeof(buffer)) > 0) {
+				return buffer;
+			}
+			return Fmt("Key {}", a_binding);
+		}
+
+		// The controllers' buttons down now (all four XInput pads).
+		int PadButtons()
+		{
+			struct Pad
+			{
+				std::uint32_t packet;
+				std::uint16_t buttons;
+				std::uint8_t  leftTrigger, rightTrigger;
+				std::int16_t  lx, ly, rx, ry;
+			};
+			using GetState_t = DWORD(WINAPI*)(DWORD, Pad*);
+			static GetState_t getState = [] {
+				for (const auto* dll : { L"xinput1_4.dll", L"xinput1_3.dll", L"xinput9_1_0.dll" }) {
+					if (const HMODULE module = ::LoadLibraryW(dll)) {
+						if (const auto fn = reinterpret_cast<GetState_t>(::GetProcAddress(module, "XInputGetState"))) {
+							return fn;
+						}
+					}
+				}
+				return static_cast<GetState_t>(nullptr);
+			}();
+			int buttons = 0;
+			for (DWORD i = 0; getState && i < 4; ++i) {
+				Pad pad{};
+				if (getState(i, &pad) == ERROR_SUCCESS) {
+					buttons |= pad.buttons;
+				}
+			}
+			return buttons;
+		}
+
+		// Recording a binding: which entry, and whether everything was let go since the click (the
+		// click's own key or button isn't taken).
+		struct Capture
+		{
+			int                                   index{ -1 };
+			bool                                  armed{ false };
+			std::chrono::steady_clock::time_point started{};
+		};
+		Capture g_capture;
+
+		// nullopt: still waiting; -1: cancelled (Esc, or 10 s); otherwise the binding.
+		std::optional<int> PollCapture()
+		{
+			if (std::chrono::steady_clock::now() - g_capture.started > std::chrono::seconds(10)) {
+				return -1;
+			}
+			int key = 0;
+			for (int vk = 0x08; vk <= 0xFE && !key; ++vk) {
+				if (vk == VK_SHIFT || vk == VK_CONTROL || vk == VK_MENU) {
+					continue;  // the left and right ones are read instead
+				}
+				if ((::GetAsyncKeyState(vk) & 0x8000) != 0) {
+					key = vk;
+				}
+			}
+			const bool mouse = (::GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 || (::GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+			const int  buttons = PadButtons();
+			if (!g_capture.armed) {
+				g_capture.armed = !key && !mouse && buttons == 0;
+				return std::nullopt;
+			}
+			if (key == VK_ESCAPE) {
+				return -1;
+			}
+			if (key) {
+				return key;
+			}
+			for (const auto& b : kButtons) {
+				if ((buttons & b.mask) != 0) {
+					return Settings::kButtonBinding + b.mask;
+				}
+			}
+			return std::nullopt;
+		}
 
 		// A group's heading (1.0, the user: it was greyed, easy to miss): white and bold (drawn twice,
 		// a hair apart; the framework has no bold font), with a line after it to the page's edge.
@@ -546,6 +670,38 @@ namespace CCC::Menu
 						Write(a_index, e.choices[static_cast<std::size_t>(pick)]);
 					}
 					Help(e);
+					break;
+				}
+			case Kind::kBinding:
+				{
+					// The binding as a button; clicked, it waits for the next key or button.
+					const int  value = AsInt(v.text, 0);
+					const bool capturing = g_capture.index == static_cast<int>(a_index);
+					const auto shown = capturing ? Fmt("{}###binding", T("Press a key or a controller button (Esc: cancel)")) :
+					                               std::format("{}###binding", BindingName(value));
+					if (ImGuiMCP::SmallButton(shown.c_str()) && !capturing) {
+						g_capture = Capture{ static_cast<int>(a_index), false, std::chrono::steady_clock::now() };
+					}
+					Help(e);
+					if (value > 0 && !capturing) {
+						ImGuiMCP::SameLine();
+						if (ImGuiMCP::SmallButton(T("None"))) {
+							Write(a_index, "0");
+						}
+						ImGuiMCP::SetItemTooltip("%s", T("No key or button for this."));
+					}
+					ImGuiMCP::SameLine();
+					ImGuiMCP::AlignTextToFramePadding();
+					ImGuiMCP::TextUnformatted(T(e.label));
+					Help(e);
+					if (capturing) {
+						if (const auto got = PollCapture()) {
+							g_capture.index = -1;
+							if (*got > 0) {
+								Write(a_index, std::to_string(*got));
+							}
+						}
+					}
 					break;
 				}
 			}

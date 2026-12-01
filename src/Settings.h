@@ -15,10 +15,11 @@ namespace CCC
 		bool     debugLog{ false };  // off by default from 0.9.60 (the RC; on for bug reports)
 		bool     showMessages{ false };  // on-screen messages: each line's expression tag and each shot (testing aid; off from 0.9.60)
 		float    messageSeconds{ 6.0f };  // how long a message stays in the top bar
-		int      presetKey{ 0x55 };       // switches presets on the fly (U; 0 = none), 0.8.3
-		int      presetButton{ 0x0004 };  // the same on a controller, held in a conversation (D-pad left; 0 = none), 1.1.4
-		int      shotKey{ 0 };            // another angle now (0 = none), 1.1.4
-		int      shotButton{ 0x0008 };    // the same on a controller, held in a conversation (D-pad right; 0 = none), 1.1.4
+		static constexpr int kButtonBinding = 0x10000;
+		// Bindings (1.1.4): a Windows virtual-key code, or kButtonBinding + an XInput button mask
+		// (a controller button, held half a second in a conversation); 0 = none.
+		int      presetKey{ 0x55 };       // switches presets on the fly (U), 0.8.3
+		int      shotKey{ 0x10008 };      // another angle now (D-pad right), 1.1.4
 		float    conversationLens{ -1.0f };  // the conversation lens, degrees (-1 = the preset's own)
 		bool     filmConversations{ true }; // film people talking near you (the listen key)
 		int      listenKey{ 0x4E };          // virtual-key code, 0 = no prompt or key (N)

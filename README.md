@@ -81,10 +81,10 @@ New stuff compared to CCC (1.5.0)
   own camera; someone sitting low is never taken for one. Quest scenes you take part in (someone walks up and starts talking, several
   people taking turns) are filmed by this mod too; `bGameCameraInScenes=1` (the settings
   page's "Vanilla camera in quest scenes") leaves them to the game's vanilla camera instead.
-- **Preset key:** U switches to the next preset on the fly while a conversation (or people
-  talking near you) is filmed (`iPresetKey`); on a controller, hold D-pad left (`iPresetButton`).
-- **Next-shot button:** hold D-pad right on a controller for another camera angle on the fly
-  (`iShotButton`); a keyboard key can be set with `iShotKey` (none by default).
+- **On the fly:** hold D-pad right on a controller for another camera angle (Next shot), and
+  press U for the next preset (Next preset). Either can be any key or controller button: on
+  the settings page (Director, On the fly), click it and press the one you want (`iShotKey`,
+  `iPresetKey`).
 - **Testing messages** (off by default): each line's expression, your face's answer and the
   shot used, with why, in the top bar while a conversation is filmed, and the preset in use
   in the bottom bar (`bShowMessages`, `fMessageSeconds`).

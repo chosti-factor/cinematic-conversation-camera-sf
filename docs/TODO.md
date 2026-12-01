@@ -271,9 +271,13 @@ Wednesday the 25th, about two days earlier.
       The 1.1.4 lens-back cast worked: DirtyPlayer "the lens inside something" there, TwoShot
       "seen from the lens" with Yuko.
 - [ ] Chronicles5's request was another shot on the fly, not presets (the user, 2026-11-30).
-      Written (1.1.4 build): iShotButton (D-pad right, held 0.5 s) and iShotKey (none) cut to
-      another angle of whoever's in shot (Director::NextShot; the log "your next-shot key");
-      the preset button moved to D-pad left. Not on the plain shots (seated, merchants).
+      Written (1.1.4 build): iShotKey cuts to another angle of whoever's in shot
+      (Director::NextShot; the log "your next-shot key"). Not on the plain shots (seated,
+      merchants). Then (the user): one binding per action, a key or a button, set on the
+      settings page (Director, On the fly; click, then press): iShotKey (default 65544, D-pad
+      right held) and iPresetKey (U); 65536 + the XInput mask = a button. The preset button off
+      (iPresetButton and iShotButton gone). To test: the page's recorder (a key, a button, Esc,
+      None, the Default button), both in a conversation.
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the
