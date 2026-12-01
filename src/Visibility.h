@@ -25,4 +25,9 @@ namespace CCC::Visibility
 	// root or head node left hidden (the first-person view hides them) is shown again. True if
 	// anything was.
 	bool ShowStuckParts();
+
+	// 1.1.4: how big your character's head node's world bound is (its radius, m), or -1 when
+	// there's no 3D or no head node. Read from the node the game's own lookup finds (no walk of
+	// the tree). For telling a head with its face from one without (the headless body).
+	float HeadBound();
 }

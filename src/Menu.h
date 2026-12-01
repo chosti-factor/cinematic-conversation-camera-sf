@@ -12,4 +12,8 @@ namespace CCC::Menu
 	// The framework's menu is open (0.9.15): the game's camera stops while it is, which isn't
 	// the end of a conversation.
 	[[nodiscard]] bool IsOpen();
+
+	// 1.1.4: "Fix my character's body" was clicked on the settings page (any thread). True
+	// once per click; the plugin rebuilds the body once the menu is closed.
+	[[nodiscard]] bool TakeBodyFixRequest();
 }

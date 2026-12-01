@@ -278,6 +278,16 @@ Wednesday the 25th, about two days earlier.
       right held) and iPresetKey (U); 65536 + the XInput mask = a button. The preset button off
       (iPresetButton and iShotButton gone). To test: the page's recorder (a key, a button, Esc,
       None, the Default button), both in a conversation.
+- [ ] The headless body still now and then with 1.1.3 (a player's reports, 2026-11-30; asked for
+      his log). Written (1.1.4 build), not log-only (the user): fix 1, the settings page's "Fix
+      my character's body" (Debug page): one rebuild once the menu is closed; fix 2: the head
+      node's world bound (+0x100 radius) learned in third person (the largest this session, "your
+      head's usual size"), and after a first-person conversation, in third person, a head under
+      half of it gets one rebuild. The log: "Body: fix 1/fix 2 ...", "after the rebuild (fix N),
+      your 3D: ... head node shown (bound X m)". Unknown: whether the face hangs under the head
+      bone at all (skinned geometry often sits under the root); if the bound doesn't change when
+      headless, fix 2 never fires and only fix 1 helps. To test: get the headless body (a slow
+      rebuild, e.g. PDO loaded, a second request); the log's bounds before and after.
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the

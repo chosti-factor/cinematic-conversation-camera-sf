@@ -100,8 +100,21 @@ namespace CCC::Visibility
 			return "no 3D";
 		}
 		auto* head = HeadNode(root);
-		return std::format("root {}, head node {}", IsCulled(root) ? "HIDDEN" : "shown",
-			head ? (IsCulled(head) ? "HIDDEN" : "shown") : "MISSING");
+		// 1.1.4: and how big each is (their world bounds' radius), for the headless body.
+		return std::format("root {} (bound {:.2f} m), head node {}", IsCulled(root) ? "HIDDEN" : "shown", root->worldBound.radius,
+			head ? std::format("{} (bound {:.2f} m)", IsCulled(head) ? "HIDDEN" : "shown", head->worldBound.radius) : std::string{ "MISSING" });
+	}
+
+	float HeadBound()
+	{
+		std::scoped_lock lock{ g_mutex };
+		auto* root = PlayerRoot();
+		if (!root) {
+			return -1.0f;
+		}
+		auto*       head = HeadNode(root);
+		const float r = head ? head->worldBound.radius : -1.0f;
+		return std::isfinite(r) ? r : -1.0f;
 	}
 
 	bool ShowStuckParts()
