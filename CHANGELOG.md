@@ -19,6 +19,11 @@ to the log for testing.
   as the menu closes, as loading a save would. The log says "fix 1".
 
 ### Fixed
+- The headless body after a conversation from first person, when the game is slow to build
+  your full body (seen at Aggies in Akila, as in 1.1.2's cases): the mod asked again, and then
+  switched the camera to force it, while the game was still building it. Now, while the game is
+  visibly building it (your character's head sinks as the body is rebuilt), it waits up to 6 s
+  instead; the log says "the game is building your body".
 - Filming people talking from first person: when someone in the scene turned to talk to you, a
   shot over your shoulder or of you both showed the empty space where you should be (you're
   hidden while it films from first person). Then it uses only shots of them alone (close,

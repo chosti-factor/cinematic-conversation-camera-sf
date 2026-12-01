@@ -278,6 +278,18 @@ Wednesday the 25th, about two days earlier.
       right held) and iPresetKey (U); 65536 + the XInput mask = a button. The preset button off
       (iPresetButton and iShotButton gone). To test: the page's recorder (a key, a button, Esc,
       None, the Default button), both in a conversation.
+- [ ] The headless body, caught (the user, 2026-12-01 02:54, Akila, Ethan Nash at Aggies, from
+      first person, PDO with loose voice files and Horizon loaded): the request taken after 24 ms;
+      1.2 s in your head at 1.17 m (the body coming apart for the rebuild; that session's
+      rebuilds took 0.9-1.2 s), asked again; 2.0 s, the camera cycle; headless in the shots.
+      Fixed by "Fix my character's body" (it ran at the exit, in first person) and the clean
+      rebuild after a retried one (third person); root bound 0.96 m headless, 1.06 after (normal
+      0.99-1.06: no use as a test). The same pattern as 1.1.2's Neon case (1.17 m at 1.2 s, ready
+      at 1.33). Written (1.1.4 build): standing, a head more than 0.3 m below where it started,
+      once the game has taken the request, is the game building: no new request and no camera
+      cycle until 6 s ("the game is building your body ... waiting"). To test: the same setup
+      (PDO, loose voice files), first-person conversations; that line, then "full body ready"
+      with no "asking again", and no headless body.
 - [ ] The headless body still now and then with 1.1.3 (a player's reports, 2026-11-30; asked for
       his log). Written (1.1.4 build): fix 1, the settings page's "Fix my character's body" (Debug
       page): one rebuild once the menu is closed. Tested (the user, 2026-12-01): the rebuild ran

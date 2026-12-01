@@ -150,6 +150,7 @@ namespace CCC
 			std::chrono::steady_clock::time_point directLastSample{};
 			std::optional<RE::NiPoint3>           directLastHead{};
 			float                                 directStartHead{ 0.0f };  // head above feet when the rebuild was asked for (0.9.3)
+			bool                                  directBuildingLogged{ false };  // "the game is building your body" said (1.1.4)
 			bool                                  bodyReady{ true };         // safe to show the player
 			float                                 startFov{ 0.0f };          // the gameplay field of view at the start (0.8.18)
 			float                                 cutLens{ 0.0f };           // the lens last put on with the camera (0.9.51)
@@ -3995,6 +3996,7 @@ namespace CCC
 						g_state.directStable = 0;
 						g_state.directLastHead.reset();
 						g_state.directStartHead = PlayerHeadAboveFeet();
+						g_state.directBuildingLogged = false;
 						g_state.directLastSample = a_now;
 						g_state.directTaken = false;
 						REX::INFO("Body rebuild (direct): 3D update requested with flags {} (head {:.2f} m above feet, {} ms into the conversation)",
@@ -4063,6 +4065,27 @@ namespace CCC
 					// within about a second.
 					if (waited < 1200) {
 						return;
+					}
+					// 1.1.4 (the user's test, Akila, Ethan Nash at Aggies, from first person: headless, the
+					// third time with the same pattern): the game took the request at once, then 1.2 s in
+					// your head was at 1.17 m, the body coming apart for the rebuild, and asking again
+					// then, and the camera cycle at 2 s, landed on a rebuild under way (that session's
+					// rebuilds took up to 1.2 s; the 1.1.2 case was ready at 1.33 s, Akila's 1.1.2 one at
+					// 3.6 s). Standing, your head well below where it started is the game building
+					// your body: no new request and no camera cycle then, up to 6 s, only waiting.
+					{
+						const float nowHead = PlayerHeadAboveFeet();
+						const bool  startStanding = g_state.directStartHead >= kStandingHeadHeight - 0.1f;
+						const bool  building = g_state.directTaken && startStanding && nowHead > 0.3f && nowHead < g_state.directStartHead - 0.3f;
+						if (building && waited < 6000) {
+							if (!g_state.directBuildingLogged) {
+								g_state.directBuildingLogged = true;
+								g_state.povNpcShot = true;
+								REX::INFO("Body rebuild (direct): the game is building your body ({} ms in; head {:.2f} m above feet, {:.2f} at the start): waiting, not asking again",
+									waited, nowHead, g_state.directStartHead);
+							}
+							return;
+						}
 					}
 					// 0.6.2 logs: the game sometimes takes 1.5-3 s to act on the request (the new
 					// model arrived after we had given up, so a conversation with Violet showed no
