@@ -259,6 +259,8 @@ Wednesday the 25th, about two days earlier.
       hit whose fraction reads clear uses the safe point. To test: the same guard; which shot
       and line it was; the log's "seen from the lens" / "the lens inside something". If it still
       goes in with nothing logged, the vent has no collision for the dialogue camera's query.
+      The user (2026-11-30): doesn't remember the line, but the camera seemed to start inside
+      the wall at some point (the "lens inside something" case).
 - [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the
