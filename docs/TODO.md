@@ -312,6 +312,9 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
+- [x] (tested 2026-12-01, the user: gone since the first 1.2.0 build) The side effects of the rebuild
+      with the switch on: the Starborn power's shortcut (Z) kept after a first-person conversation;
+      Darkstar Astrodynamics' notes no longer taken and given back. Tell T90TankHero and Jimmbalaya.
 - [x] (the user, 2026-12-01) The settings page's Experimental switch and "Fix my character's body" taken
       out: the switch works; bThirdPersonSwitch stays in the INI; the rebuild stays as the fallback.
 - [x] (tested 2026-12-01, the user: "all seems good"; the log: switched, body ready after 107-124
