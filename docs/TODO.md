@@ -327,6 +327,10 @@ Wednesday the 25th, about two days earlier.
       from frame 1 (no hiding, no opening single); StepSwitchWait only logs. To test: several
       conversations from first person, frame by frame at the start (a broken or headless body
       in the first frames would mean the game's build isn't there yet; then back to a hold).
+      Then (the user: safer with the safe opening shots, as setups may take longer): the opening
+      single as with the rebuild, plus LeavesYouOut (your head, chest, waist, shoulders projected
+      through the angle's lens, the bars counted, at the start and end of its move); held until
+      StepSwitchWait says ready; shown from the first cut after.
 - [ ] Merchants still fading (the user, 2026-12-01 17:51-18:00: Ken Bright at Arboron, the ship
       services technician at Gagarin; Masako and others fine). All plain-shot conversations
       (merchant); the fade setting override was on ("Actor fade ... off"). The clip: Ken ghosted
