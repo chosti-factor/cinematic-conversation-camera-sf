@@ -319,7 +319,7 @@ Wednesday the 25th, about two days earlier.
       sharp zone). Options: no background blur on long shots with 3+ people; the zone stretched
       to the farthest face in frame.
 
-## To 1.2.0
+## 1.2.0 (released 2026-12-01; the user pushes the `v1.2.0` tag. Tested 19:14-19:37: everything fine, merchants not fading, the opening single leaving you out; one start during a filming of people talking used the rebuild, 86 ms)
 
 - [ ] You popping in at the start of most conversations (the user, 2026-12-01 18:09; the build that
       showed you once the body was ready, 53-131 ms in). Every switched start: pending 3D update

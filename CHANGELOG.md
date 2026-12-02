@@ -5,74 +5,60 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
-## 1.2.0 - unreleased (in testing; includes what was 1.1.4, never released)
+## 1.2.0 - 2026-12-01 (public beta)
 
 ### Changed
-- Conversations started from first person now run in third person, and you're back in first
-  person as they end (as CCC does in Skyrim): the switches happen inside the game's own start and
-  end of its conversation camera, before a frame is drawn. The game builds your full body itself,
-  so the body rebuild of 1.0-1.1 is gone from these conversations, and with it the headless body
-  some players saw now and then on heavy setups, Darkstar Astrodynamics' notes taken out and
-  given back, and (likely) the Starborn power's shortcut lost after a conversation.
-  `bThirdPersonSwitch` ([Debug], hidden; 0 = the rebuild, as before). Where the game has switched off
-  changing view (some quest scenes), the conversation keeps first person and the rebuild.
-  The opening shot leaves you out of the picture (now checked through its lens, your head,
-  shoulders and waist: a three-quarter could have you missing from its edge, Sam Coe in Akila),
-  and you're shown from the first cut once the game has built your body (about a tenth of a
-  second; on slower setups it can take longer, and nothing pops in). Should a conversation end some other way than through the
-  game's usual end, you're put back in first person half a second later (the log warns).
+- **Your full body from first person, without rebuilding it.** A conversation started from
+  first person now runs in third person, and you're back in first person as it ends (as CCC
+  does in Skyrim). Both switches happen inside the game's own start and end of its conversation
+  camera, before a frame is drawn, and the game builds your full body itself. The body rebuild
+  of 1.0-1.1 is gone from these conversations, and with it the headless body some players saw
+  now and then on heavy setups, Darkstar Astrodynamics' notes taken out and given back at each
+  conversation, and the Starborn power's shortcut lost after one. The opening shot is a single
+  of them that leaves you out of the picture (checked through its lens: your head, shoulders
+  and waist), and you're in from the first cut once your body is there (about a tenth of a
+  second; longer on slow setups, with nothing popping in). Where the game has switched off
+  changing view (some quest scenes), or a conversation starts while people talking near you
+  are filmed, the conversation keeps the 1.1 rebuild. Should a conversation end some other way
+  than through the game's usual end, you're put back in first person half a second later.
+  `bThirdPersonSwitch` ([Debug], hidden; 0 = the rebuild, as before).
+
+### Added (players' requests on Nexus)
+- **Next shot:** hold D-pad right on a controller for half a second while a conversation is
+  filmed for another camera angle on the fly (`iShotKey`).
+- **Next shot and Next preset on the settings page** (Director, On the fly): each takes one
+  key or controller button, recorded by clicking it and pressing the one you want (a button
+  works held half a second, in conversations only). Next preset stays on U; the new preset's
+  name now shows on screen.
 
 ### Fixed
-- People fading in on some shots (Masako Imada now and then, a merchant across his counter on
-  most): the game fades out anyone its own conversation camera comes near and brings them back
+- **People fading in** on some shots (Masako Imada now and then, merchants across their counter
+  on most): the game fades out anyone its own conversation camera comes near and brings them back
   over a second, and that camera, which this mod doesn't draw from, often stands close to the
   person talking. While this mod films, no one counts as near unless the camera is inside them
   (fActorFadeOutLimit:Camera set to minus fActorFadeOutBoundMax:Camera, put back after;
   `bNoActorFade`, [Advanced]).
-- A shot filled at its edge by something right in front of the lens (a desk's top under an
-  over-the-shoulder shot of you, Masako's office): four short checks from the lens towards the
-  picture's edges; something within 0.9 m there means another shot.
-- In conversations with three or more people, your character kept looking (and turning) at
-  whoever spoke last while the next one talked, until your options came up. Now your character
-  looks at whoever is speaking (`bYouLookAtSpeaker`, [Director]).
-
-### Fixed (a code review of everything since 1.1.0)
-- A conversation with a person right after one through an intercom or another object could be
-  left to the game's camera, when the first ended without a frame with no speaker.
-- The next-shot button in a conversation with the plain shots (seated people, merchants) did
-  nothing then, and cut at some later moment; now it does nothing and the log says why.
-- The obstacle checks stop early once a shot is already ruled out (up to five casts for each of
-  about thirty angles, twice, at every cut).
-
-### Added (a player's request on Nexus)
-- Next shot: hold D-pad right on a controller for half a second while a conversation is filmed
-  for another camera angle on the fly (`iShotKey`).
-- Next shot and Next preset on the settings page (Director, On the fly): each takes one key or
-  controller button, recorded by clicking it and pressing the one you want (a button works
-  held half a second, in conversations only). Next preset stays on U; the new preset's name now
-  shows on screen.
-
-### Fixed
-- The headless body after a conversation from first person, when the game is slow to build
-  your full body (seen at Aggies in Akila, as in 1.1.2's cases): the mod asked again, and then
-  switched the camera to force it, while the game was still building it. Now, while the game is
-  visibly building it (your character's head sinks as the body is rebuilt), it waits up to 6 s
-  instead; the log says "the game is building your body".
-- Filming people talking from first person: when someone in the scene turned to talk to you, a
-  shot over your shoulder or of you both showed the empty space where you should be (you're
-  hidden while it films from first person). Then it uses only shots of them alone (close,
-  three-quarter, medium); the log says "speaks to you; you're hidden".
-- The obstacle check let the camera stand behind a wall or inside a vent (a Freestar guard's
-  conversation): every check ran from the face in shot towards the lens, and the game's cast
-  doesn't always see a surface from behind or from inside. Now it also casts back from the lens
-  to the face; what that meets first counts as in front of the lens (the camera pulled in short
-  of it, or another shot when the lens is inside something). The log says "seen from the lens"
-  or "the lens inside something". A cast that reports a hit with a fraction reading clear now
-  uses where it stopped.
-- The low shot of you (and the other low and high angles) filled with a cabinet's side or a
-  desk (Masako Imada at her desk): those cameras look past the face, at the chest, and the check
-  only ran to the face. Now also along the way the lens looks; the log says "where the lens
-  looks".
+- **Your character looking at the wrong person** in conversations with three or more people:
+  they kept looking (and turning) at whoever spoke last while the next one talked, until your
+  options came up. Now your character looks at whoever is speaking (`bYouLookAtSpeaker`,
+  [Director]).
+- **The camera inside walls, furniture and vents** (a Freestar guard's conversation, Masako's
+  office): the obstacle check also casts back from the lens to the face ("seen from the lens",
+  "the lens inside something"), along the way the lens looks for low and high angles that look
+  past the face ("where the lens looks"), and from the lens towards the picture's edges for
+  something right in front of it (a desk's top under an over-the-shoulder shot). A cast that
+  reports a hit with a fraction reading clear now uses where it stopped.
+- **Filming people talking from first person:** when someone in the scene turned to talk to
+  you, a shot over your shoulder or of you both showed the empty space where you should be
+  (you're hidden while it films from first person). Then it uses only shots of them alone.
+- **The rebuild, where it's still used:** while the game is visibly building your body (your
+  character's head sinks as the body is rebuilt), it waits up to 6 s instead of asking again
+  or switching the camera, which could leave you headless (seen at Aggies in Akila).
+- **From a code review of everything since 1.1.0:** a conversation with a person right after
+  one through an intercom or another object could be left to the game's camera; the next-shot
+  button in a conversation with the plain shots (seated people, merchants) cut at some later
+  moment (now it does nothing there, and the log says why); the obstacle checks stop early once
+  a shot is already ruled out.
 
 ## 1.1.3 - 2026-11-30 (public beta)
 

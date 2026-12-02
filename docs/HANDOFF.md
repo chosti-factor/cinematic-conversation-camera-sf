@@ -5,7 +5,7 @@ Updated at milestones (each minor version) and whenever a test changes what we k
 the repository is public.
 Read README.md (plan), CHANGELOG.md (what each version did) and CREDITS.md first.
 
-Last updated: 1.2.0 in testing (2026-12-01).
+Last updated: 1.2.0 (2026-12-01).
 
 ## Working rules
 
@@ -73,16 +73,22 @@ Last updated: 1.2.0 in testing (2026-12-01).
 - The session's stop hook flags the owner-authored commits as "Unverified" and asks for them to
   be re-authored as Claude: they stay the owner's (the rule above); say so briefly and go on.
 
-## Where things stand (2026-12-01, 1.2.0 in testing)
+## Where things stand (2026-12-01, 1.2.0)
 
-- 1.2.0 (in testing): 1.1.4 was never released (the user, 2026-12-01: the headless body on
+- 1.2.0 (released 2026-12-01, tested by the user): 1.1.4 was never released (the user, 2026-12-01: the headless body on
   heavy setups too significant); its changes go out in 1.2.0 with the third-person switch:
   write_call at 102807 +0xCB4 (call 113405, PlayerCamera's dialogue camera start, which sets
   state 0x11 through SetCameraState 113375) does ForceThirdPerson first when you're in first
   person; write_call at 102808 +0xA5 (call 113406, its end; 102808 is what SetCameraState calls
   leaving the dialogue state) does ForceFirstPerson after. Found from SetCameraState's 30
   callers (the one with edx=0x11). Start() skips the rebuild when switched
-  (g_switchedForConversation). Not from PDO's source (the user's rule).
+  (g_switchedForConversation). Not from PDO's source (the user's rule). The opening single
+  checked to leave you out (Director's LeavesYouOut), you held until the game's body is there
+  (StepSwitchWait), shown from the first cut. The actor fade near the game's camera off while
+  filming (fActorFadeOutLimit:Camera = -fActorFadeOutBoundMax:Camera; zeroing the cap made you
+  see-through: 73303 reads it too). Your look at the speaker (102223, priority 3, found from the
+  Papyrus SetLookAt native 116764). Next, 1.2.1: the exit in group conversations, focus in long
+  group shots.
 - What 1.1.4 had (tested by the user): Next shot (`iShotKey`, default 65544 = D-pad
   right held 0.5 s; Director::NextShot) and Next preset (`iPresetKey`, U), each one binding,
   a key or 65536 + an XInput mask, recorded on the settings page (Director, On the fly;
