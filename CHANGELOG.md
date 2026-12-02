@@ -8,9 +8,12 @@ to the log for testing.
 ## 1.2.0 - 2026-12-01 (public beta)
 
 ### Changed
-- **Your full body from first person, without rebuilding it.** A conversation started from
-  first person now runs in third person, and you're back in first person as it ends (as CCC
-  does in Skyrim). Both switches happen inside the game's own start and end of its conversation
+- **A new hybrid way of filming you from first person: your full body without rebuilding it.**
+  A conversation started from first person now runs in third person, and you're back in first
+  person as it ends. The approach is adapted from the original Cinematic Conversation Camera
+  for Skyrim by hashhbbrown, which switches Skyrim to third person for its conversations,
+  reworked for Starfield's engine (where and when to switch is this project's own work). The 1.1
+  rebuild stays as the fallback for the conversations that can't switch (below). Both switches happen inside the game's own start and end of its conversation
   camera, before a frame is drawn, and the game builds your full body itself. The body rebuild
   of 1.0-1.1 is gone from these conversations, and with it the headless body some players saw
   now and then on heavy setups, Darkstar Astrodynamics' notes taken out and given back at each

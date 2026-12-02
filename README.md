@@ -149,12 +149,15 @@ What CCC also does, done differently here; where Starfield is the reason, the bu
   (`bFocusOnSubject`). Two focus styles (`sFocusStyle`): Cinematic (more background blur)
   and Wide (deeper sharp zone, softer background blur). Shots from more than 8 m away have
   no blur.
-- **Your character in shot from first person** (because of Starfield: its first-person view
-  has no full body to film, where CCC switches Skyrim to third person): your full body is
-  built at the start of the conversation (about a tenth of a second), including with seated
-  NPCs, and you're back in first person when it ends. Where the game doesn't build it (now and
-  then while you sit), you're kept out of frame for that conversation rather than the camera
-  switching views to force it (Known issues).
+- **Your character in shot from first person, a hybrid** (Starfield's first-person view has
+  no full body to film): since 1.2.0, a conversation started from first person switches to
+  third person as it starts and back to first person as it ends, an approach adapted from
+  the original CCC, which switches Skyrim to third person for its conversations, reworked for
+  Starfield's engine. The game builds your full body itself (about a tenth of a second); the
+  opening shot leaves you out of the picture until it's there. Where the view can't switch
+  (some quest scenes lock it, or a conversation starts while people talking near you are
+  filmed), the 1.0-1.1 rebuild of your body takes over. Where the game doesn't build it (now
+  and then while you sit), you're kept out of frame for that conversation (Known issues).
 - **Your character's face** (CCC's Responsive Expressions read the English wording of your
   lines; here the expression tags and option tags lead): the game keeps it neutral and your
   lines carry no expression tags, so the mod sets it: your face answers each NPC line's
