@@ -321,6 +321,19 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.0
 
+- [ ] You popping in at the start of most conversations (the user, 2026-12-01 18:09; the build that
+      showed you once the body was ready, 53-131 ms in). Every switched start: pending 3D update
+      0 and the head at standing height at the first sample. Written: with the switch, bodyReady
+      from frame 1 (no hiding, no opening single); StepSwitchWait only logs. To test: several
+      conversations from first person, frame by frame at the start (a broken or headless body
+      in the first frames would mean the game's build isn't there yet; then back to a hold).
+- [ ] Merchants still fading (the user, 2026-12-01 17:51-18:00: Ken Bright at Arboron, the ship
+      services technician at Gagarin; Masako and others fine). All plain-shot conversations
+      (merchant); the fade setting override was on ("Actor fade ... off"). The clip: Ken ghosted
+      (the wall through him) after a cut to his emotion close-up. A different fade from the one
+      near the camera: to find, with our own tools. Leads: BGSFadeManager (vtable 394090/394092);
+      fActorAlphaFadeSeconds (1.0, a GMST); what the merchant's dialogue camera does differently
+      (its vanilla shot close over the counter).
 - [ ] You missing from the opening shot with the switch (the user, 2026-12-01 16:21, Sam Coe and the
       Marshal in Akila; the intercom fine, the game's camera starting and ending it in third
       person). The opening ThreeQuarterNpc (2.4 m, 40 degrees) has you at its edge, and you were

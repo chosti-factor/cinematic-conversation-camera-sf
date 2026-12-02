@@ -843,7 +843,11 @@ namespace CCC
 			g_state.switched = g_state.switchWait;
 			g_state.switchAt = std::chrono::steady_clock::now();
 			g_state.switchStable = 0;
-			g_state.bodyReady = !g_state.needsBodyRepair && !g_state.switchWait;
+			// 1.2.0 (the user: you popping in at the start of most conversations): with the switch,
+			// the game's third-person body is there from the first frame (every test: no 3D update
+			// pending, head at standing height, at the first sample), so you're shown from frame 1;
+			// StepSwitchWait only logs when it settled.
+			g_state.bodyReady = !g_state.needsBodyRepair;
 			g_repair = Repair{};
 			g_exitSkipped = 0;
 			++g_conversationNumber;
@@ -4182,8 +4186,6 @@ namespace CCC
 			g_state.switchStable = still && placed && quiet ? g_state.switchStable + 1 : 0;
 			if ((waited >= 40 && g_state.switchStable >= 3) || waited >= 2000) {
 				g_state.switchWait = false;
-				g_state.bodyReady = true;
-				g_state.bodyReadyAt = a_now;
 				g_lastBuiltHead = height;
 				g_lastBuiltAt = std::chrono::steady_clock::now();
 				lastHead.reset();
