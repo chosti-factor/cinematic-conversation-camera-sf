@@ -843,11 +843,12 @@ namespace CCC
 			g_state.switched = g_state.switchWait;
 			g_state.switchAt = std::chrono::steady_clock::now();
 			g_state.switchStable = 0;
-			// 1.2.0 (the user: you popping in at the start of most conversations): with the switch,
-			// the game's third-person body is there from the first frame (every test: no 3D update
-			// pending, head at standing height, at the first sample), so you're shown from frame 1;
-			// StepSwitchWait only logs when it settled.
-			g_state.bodyReady = !g_state.needsBodyRepair;
+			// 1.2.0 (the user: you popping in, and "safer to use the safe opening shots; setups may
+			// take longer"): as with the rebuild, the opening shot is a single of them that leaves
+			// you out of the picture (LeavesYouOut), you're kept out until the game's body is there
+			// (StepSwitchWait: about a tenth of a second in every test so far, 2 s at most), and
+			// shown from the first cut after: never popping in, and never missing from a shot.
+			g_state.bodyReady = !g_state.needsBodyRepair && !g_state.switchWait;
 			g_repair = Repair{};
 			g_exitSkipped = 0;
 			++g_conversationNumber;
@@ -3322,11 +3323,9 @@ namespace CCC
 				g_state.cutsAtReady = Director::Cuts();
 				g_state.readySeenAt = now;
 			}
-			// 1.2.0 (the user's test, Sam Coe and the Marshal in Akila: you missing from the opening
-			// shot): with the switch, the body is the game's own third-person one, ready a tenth of
-			// a second in and never half built, so you're shown as soon as it is, not from the
-			// first cut (which can be seconds later, with you at the edge of the opening shot).
-			const bool shownYet = !g_state.startedFirstPerson || (g_state.switched && g_state.readySeen) ||
+			// (1.2.0: the opening single now leaves you out of the picture, Director's LeavesYouOut,
+			// so waiting for the first cut no longer leaves an empty spot at its edge.)
+			const bool shownYet = !g_state.startedFirstPerson ||
 			                      (g_state.readySeen && (Director::Cuts() > g_state.cutsAtReady || g_state.lastCut > g_state.readySeenAt));
 			g_wantRevealPlayer = s.revealPlayer && g_state.bodyReady && shownYet;
 			// While the first-person body is being rebuilt, keep the player hidden: the new
@@ -4186,6 +4185,8 @@ namespace CCC
 			g_state.switchStable = still && placed && quiet ? g_state.switchStable + 1 : 0;
 			if ((waited >= 40 && g_state.switchStable >= 3) || waited >= 2000) {
 				g_state.switchWait = false;
+				g_state.bodyReady = true;
+				g_state.bodyReadyAt = a_now;
 				g_lastBuiltHead = height;
 				g_lastBuiltAt = std::chrono::steady_clock::now();
 				lastHead.reset();

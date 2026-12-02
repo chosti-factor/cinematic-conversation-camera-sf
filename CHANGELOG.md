@@ -16,9 +16,10 @@ to the log for testing.
   given back, and (likely) the Starborn power's shortcut lost after a conversation.
   `bThirdPersonSwitch` ([Debug], hidden; 0 = the rebuild, as before). Where the game has switched off
   changing view (some quest scenes), the conversation keeps first person and the rebuild.
-  Your character is in the picture from the first frame: the game's third-person body is there
-  as the conversation starts (with the rebuild you were kept out until the first cut, and the
-  opening shot could have you missing from its edge, or popping in). Should a conversation end some other way than through the
+  The opening shot leaves you out of the picture (now checked through its lens, your head,
+  shoulders and waist: a three-quarter could have you missing from its edge, Sam Coe in Akila),
+  and you're shown from the first cut once the game has built your body (about a tenth of a
+  second; on slower setups it can take longer, and nothing pops in). Should a conversation end some other way than through the
   game's usual end, you're put back in first person half a second later (the log warns).
 
 ### Fixed

@@ -2,6 +2,7 @@
 
 #include "Settings.h"
 
+#include <numbers>
 #include <random>
 #include <span>
 
@@ -746,6 +747,59 @@ namespace CCC::Director
 			}
 		}
 
+		// 1.2.0 (the user: you missing from the edge of the opening shot, Sam Coe in Akila): the
+		// opening single's angles (a three-quarter at 40 degrees, a medium, a medium profile) can
+		// still have you at an edge. Whether this angle leaves you out: your head, chest, waist and
+		// shoulders projected through its lens, the letterbox's height (76% of the picture)
+		// counted, at the start and the end of its move.
+		bool LeavesYouOut(ShotType a_type, const Frame& a_frame)
+		{
+			const float hfov = LensFor(a_type) * std::numbers::pi_v<float> / 180.0f;
+			const float tx = std::tan(hfov * 0.5f) * 1.02f;           // a hair beyond the edge
+			const float ty = std::tan(hfov * 0.5f) / 1.7778f * 0.80f;  // the bars' height, and a hair
+			const auto& setup = g.setups[static_cast<std::size_t>(a_type)];
+			for (const float progress : { 0.0f, 1.0f }) {
+				const auto solved = Shots::Solve(a_type, InputFor(a_frame, setup, progress));
+				if (!solved.ok) {
+					return false;
+				}
+				const auto& cam = solved.pose.position;
+				RE::NiPoint3 f{ solved.pose.lookAt.x - cam.x, solved.pose.lookAt.y - cam.y, solved.pose.lookAt.z - cam.z };
+				const float  fl = std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z);
+				if (fl < 1e-3f) {
+					return false;
+				}
+				f = { f.x / fl, f.y / fl, f.z / fl };
+				RE::NiPoint3 r{ f.y, -f.x, 0.0f };  // forward x world up
+				const float  rl = std::sqrt(r.x * r.x + r.y * r.y);
+				if (rl < 1e-3f) {
+					return false;
+				}
+				r = { r.x / rl, r.y / rl, 0.0f };
+				const RE::NiPoint3 u{ r.y * f.z - r.z * f.y, r.z * f.x - r.x * f.z, r.x * f.y - r.y * f.x };
+				const auto&        h = a_frame.playerHead;
+				// Your shoulders across the line from the camera to you.
+				RE::NiPoint3 across{ -(h.y - cam.y), h.x - cam.x, 0.0f };
+				const float  al = std::sqrt(across.x * across.x + across.y * across.y);
+				across = al > 1e-3f ? RE::NiPoint3{ across.x / al * 0.25f, across.y / al * 0.25f, 0.0f } : RE::NiPoint3{};
+				const std::array<RE::NiPoint3, 5> points{ h, RE::NiPoint3{ h.x, h.y, h.z - 0.45f }, RE::NiPoint3{ h.x, h.y, h.z - 0.9f },
+					RE::NiPoint3{ h.x + across.x, h.y + across.y, h.z - 0.3f }, RE::NiPoint3{ h.x - across.x, h.y - across.y, h.z - 0.3f } };
+				for (const auto& p : points) {
+					const RE::NiPoint3 v{ p.x - cam.x, p.y - cam.y, p.z - cam.z };
+					const float        depth = v.x * f.x + v.y * f.y + v.z * f.z;
+					if (depth <= 0.05f) {
+						continue;  // behind the lens
+					}
+					const float x = (v.x * r.x + v.y * r.y + v.z * r.z) / depth;
+					const float y = (v.x * u.x + v.y * u.y + v.z * u.z) / depth;
+					if (std::abs(x) < tx && std::abs(y) < ty) {
+						return false;
+					}
+				}
+			}
+			return true;
+		}
+
 		// The opening single in Close and Starborn, which have no three-quarter or medium of
 		// their own: their close-up (their main shot rather than emphasis) or a three-quarter
 		// through the lens of their nearest angle, half the time each (0.9.2, for variety).
@@ -758,7 +812,7 @@ namespace CCC::Director
 			const auto first = closeFirst ? ShotType::kCloseUp : ShotType::kThreeQuarterNpc;
 			const auto second = closeFirst ? ShotType::kThreeQuarterNpc : ShotType::kCloseUp;
 			for (const auto type : { first, second, ShotType::kMediumNpc }) {
-				if (Placeable(type, a_frame)) {
+				if (Placeable(type, a_frame) && LeavesYouOut(type, a_frame)) {
 					return type;
 				}
 			}
@@ -783,7 +837,7 @@ namespace CCC::Director
 				if (g.current && type == *g.current) {
 					continue;  // a change of angle should change the angle
 				}
-				if (a_frame.openingSingle && !CleanSingle(type)) {
+				if (a_frame.openingSingle && (!CleanSingle(type) || !LeavesYouOut(type, a_frame))) {
 					continue;
 				}
 				if (noCloseUp && Shots::FollowsFace(type)) {
@@ -808,9 +862,15 @@ namespace CCC::Director
 				// The preset has no three-quarter or medium of them that fits (Close, Starborn): one
 				// anyway, through the lens of the preset's nearest angle; a close-up only if
 				// nothing else can be placed.
-				for (const auto type : { ShotType::kThreeQuarterNpc, ShotType::kMediumNpc, ShotType::kCloseUp }) {
-					if (Placeable(type, a_frame)) {
-						return type;
+				// 1.2.0: the first that leaves you out of the picture; then, failing that, any.
+				for (const bool needOut : { true, false }) {
+					for (const auto type : { ShotType::kThreeQuarterNpc, ShotType::kMediumNpc, ShotType::kCloseUp, ShotType::kExtremeClose }) {
+						if (Placeable(type, a_frame) && (!needOut || LeavesYouOut(type, a_frame))) {
+							if (needOut || Settings::Get().debugLog) {
+								REX::INFO("Director: opening single {}{}", Shots::Key(type), needOut ? ", you out of the picture" : ", though you may be at its edge");
+							}
+							return type;
+						}
 					}
 				}
 			}
