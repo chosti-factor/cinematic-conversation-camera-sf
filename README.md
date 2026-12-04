@@ -156,8 +156,10 @@ What CCC also does, done differently here; where Starfield is the reason, the bu
   Starfield's engine. The game builds your full body itself (about a tenth of a second); the
   opening shot leaves you out of the picture until it's there. Where the view can't switch
   (some quest scenes lock it, or a conversation starts while people talking near you are
-  filmed), the 1.0-1.1 rebuild of your body takes over. Where the game doesn't build it (now
-  and then while you sit), you're kept out of frame for that conversation (Known issues).
+  filmed), or another mod has already taken over the game's start of its conversation
+  camera, the 1.0-1.1 rebuild of your body takes over (`bFixFirstPersonBodyPlayer`). Where
+  the rebuild doesn't get your full body (now and then while you sit), you're kept out of
+  frame for that conversation (Known issues).
 - **Your character's face** (CCC's Responsive Expressions read the English wording of your
   lines; here the expression tags and option tags lead): the game keeps it neutral and your
   lines carry no expression tags, so the mod sets it: your face answers each NPC line's
@@ -194,7 +196,7 @@ What CCC also does, done differently here; where Starfield is the reason, the bu
 
 ### Presets
 
-Choose one with `sPreset` (or switch on the fly with U while testing); **Starborn** is the
+Choose one with `sPreset` (or switch on the fly with Next preset, U by default); **Starborn** is the
 default. CCC's three are as
 faithful to CCC 1.5.0 as Starfield allows: its angles, frequencies, moves, each angle's own
 lens and each preset's cutting, from CCC's own exported presets, without this mod's additions
@@ -251,22 +253,11 @@ High priority:
   limit, scenes where you wake on a stretcher or table (the Watchtower start, the Ryujin
   questline's operation; since 1.0.3 nothing is filmed before you've made your character).
   From players' reports and a few sessions of play aimed at it.
-- Your character looking at the wrong person in conversations with three or more people
-  (2026-11-23): the game turns your head to the person the conversation started
-  with, not to whoever is speaking. This mod doesn't set where you look yet; it needs the
-  game's head-tracking functions, not yet found for 1.16.244.
-- NPCs now and then fading in a moment after a conversation starts (seen once, the Ranger at
-  Neon, from first person): rare; to look into with footage. Probably the
-  game hiding people close to its camera, the cause of the same fade while filming people
-  talking (fixed there in 0.9.29 by keeping the camera further away); a fix that keeps the
-  people in shot fully visible would cover both.
 - Quest scenes that direct their own camera: this mod films every quest scene since 0.9.76
   (with `bGameCameraInScenes=1` none). Better: the game's camera only while a scene's own
   camera action runs, this mod's otherwise. Built on the scene logs gathered from 0.9.20 on.
 
 Medium priority:
-- **(Player feedback)** A controller button to switch presets (and maybe the shot) on the fly, as U does on the
-  keyboard (the D-pad was suggested).
 - **(Player feedback)** A key to switch between this mod's camera and the vanilla one in the
   middle of a conversation (what was meant still to be confirmed).
 - **(Player feedback)** NPCs walking in the background stuttering or skipping now and then during conversations
@@ -287,7 +278,8 @@ Medium priority:
   shots (the Viewport bar's plant), found by checking the bounding boxes of nearby objects
   along the line from the camera to the face, as is already done for people standing in the
   way; and walls it passes through (beside Commander Tuala at the MAST, every check said
-  clear).
+  clear; 1.2.0's casts back from the lens and along its view catch a camera inside a wall,
+  not yet checked at the MAST).
 - More of the text of your lines for your face (and close-ups of you on strong ones): beyond
   the skill, background and trait tags and a question mark, clear cues in the wording, such
   as thanks, apologies, refusals, threats, jokes, condolences and goodbyes. High-confidence
@@ -379,11 +371,11 @@ works with it out of the box from its update after 1.0.0; with its 1.0.0, add
   someone else takes the line, the game moves its own conversation camera to them; about half
   the time, one frame shows this mod's shot slightly or clearly out of place. On the Roadmap,
   high priority (docs/MEMORY.md has what's known).
-- **Your character looking at the wrong person** in conversations with three or more people,
-  and **an NPC now and then fading in** a moment after a conversation starts: on the Roadmap, high priority.
-- **Sitting yourself, from first person, you're sometimes not in the shots.** The game doesn't
-  always build your full body while you sit (a chair in the CF01 brig, a seat aboard your
-  ship), so the mod keeps you out of frame for that conversation. On the Roadmap, high priority.
+- **Sitting yourself, from first person, you're sometimes not in the shots.** The 1.0-1.1
+  rebuild doesn't always get your full body while you sit (a chair in the CF01 brig, a seat
+  aboard your ship), so the mod keeps you out of frame for that conversation. Since 1.2.0 these
+  conversations switch to third person instead, where the game builds your body itself; not
+  yet tested seated. On the Roadmap, high priority.
 - **AutoZoom** ([Nexus 10543](https://www.nexusmods.com/starfield/mods/10543)): freezes of your
   character's body and of the ship with it on (Compatibility).
 
@@ -409,7 +401,7 @@ conversations, within half a second), so changes apply without restarting the ga
 | `[Camera]` | Camera sway, the game's camera in quest scenes, the focus style |
 | `[Interface]` | Letterbox and its height, subtitles in the bars, dialogue options hidden while the NPC speaks |
 | `[SceneFilming]` | Filming people talking near you (the settings page's Scene filming page): on/off, starting on its own, the prompt, the listen key and button, how far |
-| `[Debug]` | The detailed log, testing messages, the preset key, and checks to turn off for troubleshooting (obstacles, bystanders, close-ups following the face, focus on the person in shot, showing your character, the shot library, the full body from first person) |
+| `[Debug]` | The detailed log, testing messages, the Next shot and Next preset keys (also on the settings page's Director page), and checks to turn off for troubleshooting (obstacles, bystanders, close-ups following the face, focus on the person in shot, showing your character, the shot library, the body rebuild from first person where the view can't switch) |
 | `[Advanced]` | Technical settings, rarely worth changing, in four groups: shots (never across the eyeline, who gets the camera, plain shots for seated people and merchants, small and large speakers), close-ups (the expressions' tiers, the persuasion tags), exits and screen (the exit style, the letterbox's slide, the options' fade), filming people talking (hand-back timings, stop distances) |
 
 Each preset's own numbers (lens, distances, close-up and reaction chances and timing, your

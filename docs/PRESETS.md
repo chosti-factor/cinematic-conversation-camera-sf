@@ -1,7 +1,8 @@
 # Presets
 
 The seven looks you can choose with `sPreset` in the `[Director]` section of the INI (or
-switch on the fly with the preset key, U, while testing).
+switch on the fly with Next preset: U by default, or any key or controller button set on the
+settings page, Director, On the fly).
 
 - **Standard, Close and Room** are CCC's own, as faithful to CCC 1.5.0 as Starfield allows:
   its angles, how often each comes up, how each moves, each angle's own lens and each
@@ -53,7 +54,12 @@ testing, NebulaTest, to judge the low angles' new move; taken out in 0.9.25.)
 ## Opening shots from first person
 
 A conversation started in first person opens on a shot of the NPC alone, so your body is
-built off screen (it takes about a tenth of a second) and never pops into the picture.
+built off screen (it takes about a tenth of a second) and never pops into the picture. Since
+1.2.0 the game builds it (the switch to third person), and the opening single is checked
+through its lens to leave you out of the picture (your head, chest, waist and shoulders, at
+the start and end of its move), since you're hidden until it's ready; if none of these openings
+does, a three-quarter, medium or close-up of them that does, and failing that the first that
+can be placed.
 Close-ups are kept for emphasis, except in Close and Starborn, where they're the main
 shot.
 

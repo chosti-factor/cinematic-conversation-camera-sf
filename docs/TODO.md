@@ -249,7 +249,7 @@ Wednesday the 25th, about two days earlier.
       listener, those two are left out. To test: a scene where someone turns to you while it
       films from first person; the log "speaks to you; you're hidden (filming from first
       person), so only shots of them alone".
-- [ ] The camera inside a wall and a vent (the user's 1.1.4 test, 2026-11-30, a Freestar guard
+- [x] (closed with the 1.2.0 release) The camera inside a wall and a vent (the user's 1.1.4 test, 2026-11-30, a Freestar guard
       in scene RI06_1200_Guard_IntroScene): every shot logged "Obstacle check ... clear" (CloseUp
       1.9 m, TwoShot pulled in to 4.0 m, ExtremeClosePlayer 1.0 m, Profile 3.5 m with the TwoShot
       at about the same spot blocked 3.3 m beside the lens). So the cast from the face missed it:
@@ -261,7 +261,7 @@ Wednesday the 25th, about two days earlier.
       goes in with nothing logged, the vent has no collision for the dialogue camera's query.
       The user (2026-11-30): doesn't remember the line, but the camera seemed to start inside
       the wall at some point (the "lens inside something" case).
-- [ ] PlayerLow into a cabinet and the desk (the user's 1.1.4 test, 2026-11-30, Masako Imada in
+- [x] (closed with the 1.2.0 release) PlayerLow into a cabinet and the desk (the user's 1.1.4 test, 2026-11-30, Masako Imada in
       her office, clip 23-19-55: at 0:22-0:26 a grey cabinet side, at 0:46-0:50 the desk's top,
       both PlayerLow "2.0 m away at 33-34 degrees; Push in tilt up 22", check clear). The check
       runs to the face; a low camera looks at the chest and tilts up, over the desk. Written
@@ -270,7 +270,7 @@ Wednesday the 25th, about two days earlier.
       To test: Masako again; PlayerLow skipped or pulled in, the log's "where the lens looks".
       The 1.1.4 lens-back cast worked: DirtyPlayer "the lens inside something" there, TwoShot
       "seen from the lens" with Yuko.
-- [ ] Chronicles5's request was another shot on the fly, not presets (the user, 2026-11-30).
+- [x] (closed with the 1.2.0 release) Chronicles5's request was another shot on the fly, not presets (the user, 2026-11-30).
       Written (1.1.4 build): iShotKey cuts to another angle of whoever's in shot
       (Director::NextShot; the log "your next-shot key"). Not on the plain shots (seated,
       merchants). Then (the user): one binding per action, a key or a button, set on the
@@ -278,7 +278,7 @@ Wednesday the 25th, about two days earlier.
       right held) and iPresetKey (U); 65536 + the XInput mask = a button. The preset button off
       (iPresetButton and iShotButton gone). To test: the page's recorder (a key, a button, Esc,
       None, the Default button), both in a conversation.
-- [ ] The headless body, caught (the user, 2026-12-01 02:54, Akila, Ethan Nash at Aggies, from
+- [x] (closed with the 1.2.0 release) The headless body, caught (the user, 2026-12-01 02:54, Akila, Ethan Nash at Aggies, from
       first person, PDO with loose voice files and Horizon loaded): the request taken after 24 ms;
       1.2 s in your head at 1.17 m (the body coming apart for the rebuild; that session's
       rebuilds took 0.9-1.2 s), asked again; 2.0 s, the camera cycle; headless in the shots.
@@ -290,7 +290,7 @@ Wednesday the 25th, about two days earlier.
       cycle until 6 s ("the game is building your body ... waiting"). To test: the same setup
       (PDO, loose voice files), first-person conversations; that line, then "full body ready"
       with no "asking again", and no headless body.
-- [ ] The headless body still now and then with 1.1.3 (a player's reports, 2026-11-30; asked for
+- [x] (closed with the 1.2.0 release) The headless body still now and then with 1.1.3 (a player's reports, 2026-11-30; asked for
       his log). Written (1.1.4 build): fix 1, the settings page's "Fix my character's body" (Debug
       page): one rebuild once the menu is closed. Tested (the user, 2026-12-01): the rebuild ran
       in third person, the body fine after ("fix 1" in the log). Fix 2 (the head node's world
@@ -299,7 +299,7 @@ Wednesday the 25th, about two days earlier.
       third person (no rebuild). Right after the fix-1 test, an elevator to the spaceport hung on
       an endless loading screen; the user sees those now and then with elevators and the NAT
       without it; the log quiet through the loading (only the 10 s overheard scan, "loading").
-- [ ] (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
+- [x] (closed with the 1.2.0 release) (Player feedback, T90TankHero on Nexus, 2026-11-30) After a conversation, the Starborn power's
       shortcut (Z) does nothing until the power is chosen again in the menu; not without this mod.
       Asked which power (Precognition?); waiting for the answer. Likely something the
       conversation's start or exit does to the player (the body rebuild's 3D update, the camera
@@ -312,16 +312,20 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.1 (high priority, the user, 2026-12-01)
 
-- [ ] The exit in 3+ person conversations: cut to your view from a shot of someone across the room
+- [ ] Presets by location (the user, 2026-12-04): a different preset for exteriors, interiors
+      and ships to start with; later per city, type of POI or type of planet. Adapted from the
+      latest original CCC's presets by location. First: how CCC does it, and how this mod can
+      tell where you are (interior cell, your ship or another ship, planet or space).
+- [x] (closed with the 1.2.0 release) The exit in 3+ person conversations: cut to your view from a shot of someone across the room
       (15:53:21: ended on Camden, you 2.5 m from Masako). Options offered: as is; a short shot of
       the one you stand with first (group scenes only); a quick dip to black.
-- [ ] Focus in long shots with several people (Veena soft behind Masako, LongNpc 5.0 m, the deep
+- [x] (closed with the 1.2.0 release) Focus in long shots with several people (Veena soft behind Masako, LongNpc 5.0 m, the deep
       sharp zone). Options: no background blur on long shots with 3+ people; the zone stretched
       to the farthest face in frame.
 
 ## 1.2.0 (released 2026-12-01; `v1.2.0` tag pushed by the user, GitHub's latest release, the zip with SFSE at the top. Tested 19:14-19:37: everything fine, merchants not fading, the opening single leaving you out; one start during a filming of people talking used the rebuild, 86 ms)
 
-- [ ] You popping in at the start of most conversations (the user, 2026-12-01 18:09; the build that
+- [x] (closed with the 1.2.0 release) You popping in at the start of most conversations (the user, 2026-12-01 18:09; the build that
       showed you once the body was ready, 53-131 ms in). Every switched start: pending 3D update
       0 and the head at standing height at the first sample. Written: with the switch, bodyReady
       from frame 1 (no hiding, no opening single); StepSwitchWait only logs. To test: several
@@ -331,14 +335,14 @@ Wednesday the 25th, about two days earlier.
       single as with the rebuild, plus LeavesYouOut (your head, chest, waist, shoulders projected
       through the angle's lens, the bars counted, at the start and end of its move); held until
       StepSwitchWait says ready; shown from the first cut after.
-- [ ] Merchants still fading (the user, 2026-12-01 17:51-18:00: Ken Bright at Arboron, the ship
+- [x] (closed with the 1.2.0 release) Merchants still fading (the user, 2026-12-01 17:51-18:00: Ken Bright at Arboron, the ship
       services technician at Gagarin; Masako and others fine). All plain-shot conversations
       (merchant); the fade setting override was on ("Actor fade ... off"). The clip: Ken ghosted
       (the wall through him) after a cut to his emotion close-up. A different fade from the one
       near the camera: to find, with our own tools. Leads: BGSFadeManager (vtable 394090/394092);
       fActorAlphaFadeSeconds (1.0, a GMST); what the merchant's dialogue camera does differently
       (its vanilla shot close over the counter).
-- [ ] You missing from the opening shot with the switch (the user, 2026-12-01 16:21, Sam Coe and the
+- [x] (closed with the 1.2.0 release) You missing from the opening shot with the switch (the user, 2026-12-01 16:21, Sam Coe and the
       Marshal in Akila; the intercom fine, the game's camera starting and ending it in third
       person). The opening ThreeQuarterNpc (2.4 m, 40 degrees) has you at its edge, and you were
       shown only from the first cut after the body was ready (the rebuild's rule, against a half-
@@ -349,10 +353,10 @@ Wednesday the 25th, about two days earlier.
       with the switch on: the Starborn power's shortcut (Z) kept after a first-person conversation;
       Darkstar Astrodynamics' notes no longer taken and given back. Tell T90TankHero and Jimmbalaya.
 - [x] (the user, 2026-12-01) The settings page's Experimental switch and "Fix my character's body" taken
-      out: the switch works; bThirdPersonSwitch stays in the INI; the rebuild stays as the fallback.
+      out: the switch works; bThirdPersonSwitch stays, hidden ([Debug], not in the INI); the rebuild stays as the fallback.
 - [x] (tested 2026-12-01, the user: "all seems good"; the log: switched, body ready after 107-124
       ms, back to first person, every first-person conversation) The third-person switch.
-- [ ] People fading in (the user, 2026-12-01: Masako a couple of shots, the Arboron merchant most;
+- [x] (closed with the 1.2.0 release) People fading in (the user, 2026-12-01: Masako a couple of shots, the Arboron merchant most;
       the clip, Frank Renick: dithered for most of a second after cuts). The game's actor fade
       near its camera (73306: the camera within fActorFadeOutLimit:Camera 0.429 + the actor's
       bound radius, capped at fActorFadeOutBoundMax:Camera 1.429; back over
@@ -365,7 +369,7 @@ Wednesday the 25th, about two days earlier.
       used). Now only the limit, at minus the cap (the near distance = radius - 1.429). To test:
       the merchant again; you and them solid. If you're still see-through: KeepActorsOpaque off
       (bNoActorFade=0) to tell.
-- [ ] A desk's top filling an over-the-shoulder shot of you (OverNpcShoulderWide, 3.8 m, Masako's
+- [ ] (to watch in 1.2.1: not seen again by the release) A desk's top filling an over-the-shoulder shot of you (OverNpcShoulderWide, 3.8 m, Masako's
       office, 15:54:31; every check clear). Written: four casts from the lens towards the picture's
       edges (12 degrees up and down, 18 sideways, 1.2 m): a hit within 0.9 m (not the near person)
       makes the shot unusable ("beside the lens").
@@ -375,13 +379,13 @@ Wednesday the 25th, about two days earlier.
 - [ ] (moved to 1.2.1) The exit "from far from Masako to right next to her" (the user): which one? The clip
       15-53-56 ends a filming of Veena and Masako (15:54:10: from a MediumNpc to your view, where
       you stood next to her). Asked.
-- [ ] Your character looking at whoever spoke last in 3+ person conversations (the user,
+- [x] (closed with the 1.2.0 release) Your character looking at whoever spoke last in 3+ person conversations (the user,
       2026-12-01, Masako, Veena and another; also turning to them). Written (1.2.0 build): the
       game's head tracking (102223, found from the Papyrus native SetLookAt 116764; the game's
       own dialogue priority 3, cleared at the end by 102808 through 102225) set to the speaker
       while this mod films (LookAtSpeaker). To test: that conversation; the log "You look at X
       (speaking)" with the detailed log.
-- [ ] Your full body from first person without a rebuild (the user, 2026-12-01, 11:10: 1.1.4 held
+- [x] (closed with the 1.2.0 release) Your full body from first person without a rebuild (the user, 2026-12-01, 11:10: 1.1.4 held
       back, 1.2 today). Written (1.2.0 build): the two write_calls (102807 +0xCB4 start, 102808
       +0xA5 end; HANDOFF), bThirdPersonSwitch ([Debug], on, read at load). To test, from first
       person: the log's "Third-person switch: ... switched to third person for it", the
@@ -396,12 +400,12 @@ Wednesday the 25th, about two days earlier.
       body ready after N ms"), so the opening single and the first cut work as with the rebuild;
       the switch back owed across a restart of the dialogue camera (not cleared at the start);
       SwitchBackIfMissed (0.5 s in gameplay with it still owed); the hooks always installed and
-      the setting read at each start, on the settings page (Debug, Experimental). To watch: an
+      the setting read at each start, on the settings page (Debug, Experimental; both taken out before the release). To watch: an
       intercom or a terminal from first person (the switch happens before the game knows it's an
       object: its own camera then in third person); a menu mid-conversation (the bar's drink);
       quest scenes that end the dialogue camera some other way (the "without the game's usual
       end" warning).
-- [ ] (the plan, kept) Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
+- [x] (closed with the 1.2.0 release) (the plan, kept) Your full body from first person without a rebuild (parked for 1.2, the user, 2026-12-01):
       switch to third person for the conversation and back after it, as CCC does in Skyrim
       (Skyrim keeps the third-person body loaded; Starfield builds it on the view switch). Our
       own code, CCC as the model: trace where the game enters its conversation camera (the

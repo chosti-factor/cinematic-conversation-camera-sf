@@ -7,7 +7,7 @@ and exits), [PRESETS.md](PRESETS.md), [REACTIONS.md](REACTIONS.md) and
 [EMOTIONS.md](EMOTIONS.md); the full story of each version is in
 [CHANGELOG.md](../CHANGELOG.md).
 
-Last updated: 1.2.0 in testing (2026-12-01).
+Last updated: 1.2.0 (2026-12-04).
 
 **The code as it was before the pass:** commit `04abb04` (0.9.29). Any removed piece can be
 read back with `git show 04abb04:src/Plugin.cpp` (or `Settings.h`, `Settings.cpp`,
@@ -226,7 +226,11 @@ having view changes switched off, or the switch's two calls not found). What it 
   so it can't tell a missing face; the root's bound (0.96-1.06 m) can't either.
 The switch (1.2.0): PlayerCamera's dialogue camera start (113405, called from 102807 +0xCB4) and
 end (113406, from 102808 +0xA5); ForceThirdPerson before the start, ForceFirstPerson after the
-end; the game's own build of your body takes 107-124 ms (pending 3D update 0 by then).
+end; the game's own build of your body takes 53-131 ms (pending 3D update 0 by then).
+Showing you from frame 1 with the switch popped you in (2026-12-01 18:09), so the opening
+single stays, checked to leave you out (Director's LeavesYouOut), you shown from the first cut
+once StepSwitchWait says ready. The settings page's Experimental switch and "Fix my character's
+body" button (one rebuild once the menu closed) were taken out once the switch worked.
 
 ## Shots
 

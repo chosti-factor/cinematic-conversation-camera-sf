@@ -4,7 +4,7 @@ Every setting the mod reads, where it goes, its default, and whether it's on the
 settings page or hidden. The INI explains each one in full; this is the reference. How the
 layout came about (the reviews, what moved where and why): [INI_HISTORY.md](INI_HISTORY.md).
 
-Last updated: 1.1.3 (2026-11-30).
+Last updated: 1.2.0 (2026-12-04).
 
 - **The INI:** `Data\SFSE\Plugins\CinematicConversationCameraSF.ini`. Your own changes go in
   `CinematicConversationCameraSF_user.ini` (same folder, same section names), which updates
@@ -42,8 +42,9 @@ Last updated: 1.1.3 (2026-11-30).
 | `bChoiceCloseUpsPlayer` | -1 | Director | Close-up of you on skill choices |
 | `bFacePlayer` | 1 | Director | Your expressions |
 | `bBackgroundFacePlayer` | 1 | Director | Your background's expression now and then (with bFacePlayer=1); 0 = only answers to their lines and your tagged choices (1.1.3) |
-| `bListenFromYou` | 1 | Hidden (INI) | You hear from your character's head, not the camera, in the conversations this mod films: voices keep their level on wide shots (1.1.3; read at the game's start) |
-| `bNpcsLookAtYou` | 1 | Hidden (INI) | NPCs look at your character, not into the camera, in the conversations this mod films (1.1.2; read at the game's start) |
+| `bListenFromYou` | 1 |  | You hear from your character's head, not the camera, in the conversations this mod films: voices keep their level on wide shots (1.1.3; read at the game's start) |
+| `bNpcsLookAtYou` | 1 |  | NPCs look at your character, not into the camera, in the conversations this mod films (1.1.2; read at the game's start) |
+| `bYouLookAtSpeaker` | 1 | Hidden (not in the INI; add it under [Director]) | Your character looks at whoever is speaking while this mod films (the game's look priority 3) (1.2.0) |
 
 ## [Camera]
 
@@ -81,15 +82,15 @@ Last updated: 1.1.3 (2026-11-30).
 | `bDebugLog` | 0 | Debug | Detailed log, for bug reports |
 | `bShowMessages` | 0 | Debug | Testing messages |
 | `fMessageSeconds` | 6 |  | How long a testing message stays |
-| `iPresetKey` | 85 (U) | Director: Next preset | The preset key: a Windows virtual-key code, or 65536 + a controller button's XInput code (held half a second in a conversation); 0 = none. Recorded by pressing it on the settings page (1.1.4) |
-| `iShotKey` | 65544 (D-pad right, held) | Director: Next shot | The next-shot key: another camera angle now, in a conversation this mod films. A key or a button, as `iPresetKey` (1.1.4) |
+| `iPresetKey` | 85 (U) | Director: Next preset | The preset key: a Windows virtual-key code, or 65536 + a controller button's XInput code (held half a second in a conversation); 0 = none. Recorded by pressing it on the settings page (1.2.0; the U key since 0.8.3) |
+| `iShotKey` | 65544 (D-pad right, held) | Director: Next shot | The next-shot key: another camera angle now, in a conversation this mod films. A key or a button, as `iPresetKey` (1.2.0) |
 | `bObstacleCheck` | 1 |  | Avoid walls and objects |
 | `bAvoidBystandersNpc` | 1 |  | Avoid people in the way |
 | `bFollowFace` | 1 |  | Close-ups follow the face |
 | `bFocusOnSubject` | 1 |  | Focus on the person in shot |
 | `bRevealPlayer` | 1 |  | Show your character |
 | `bDirector` | 1 |  | The shot library (all of [Director]); 0 = only the plain over-the-shoulder shot |
-| `bFixFirstPersonBodyPlayer` | 1 |  | Full body from first person (off shows the broken body) |
+| `bFixFirstPersonBodyPlayer` | 1 |  | The body rebuild from first person, where the view can't switch to third person (some quest scenes, or a start while people talking are filmed); off shows the broken body there. Since 1.2.0 the fallback |
 | `bThirdPersonSwitch` | 1 | Hidden (not in the INI; add it under [Debug]) | Conversations from first person run in third person, back to first person as they end; no body rebuild (1.2.0). 0 = the rebuild, as in 1.1; from the next conversation |
 
 ## [Advanced]
@@ -116,8 +117,7 @@ Last updated: 1.1.3 (2026-11-30).
 | `fFilmStopDistance` | 0.25 |  | Moving this far ends it |
 | `fFilmWalkOnDistance` | 3 |  | Listen-key start: walking on this far ends it |
 | `bNoActorFade` | 1 | Hidden (not in the INI; add it under [Advanced]) | While this mod films, no one fades for being near the game's own conversation camera (fActorFadeOutLimit:Camera set to minus fActorFadeOutBoundMax:Camera, so only the camera inside someone counts; put back after) (1.2.0) |
-| `bYouLookAtSpeaker` | 1 | Hidden (not in the INI; add it under [Director]) | Your character looks at whoever is speaking while this mod films (the game's look priority 3) (1.2.0) |
-| `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it) | For tests: the parts the first-person body rebuild asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. Tested with 62 (no model part): the full body still builds, but Darkstar Astrodynamics still gives its notes again (1.1.3) |
+| `iBodyUpdateFlags` | 63 | Hidden (not in the INI; add it under [Advanced]) | For tests: the parts the first-person body rebuild (the fallback since 1.2.0) asks for (1 model, 2 skin, 4 head, 8 face, 16 scale, 32 skeleton). 33 left the head missing. Tested with 62 (no model part): the full body still builds, but Darkstar Astrodynamics still gives its notes again (1.1.3) |
 
 ## Hidden: each preset's own numbers (20, until the preset editor)
 
@@ -199,6 +199,6 @@ Fine-tuning found by testing, rarely worth changing. Add under the section shown
 
 | Where | How many |
 |---|---|
-| Settings page | 24 |
-| In the INI | 54 ([General] 1, [Director] 9, [Camera] 3, [Interface] 4, [SceneFilming] 7, [Debug] 11, [Advanced] 19) |
-| Hidden settings | 52 (20 preset numbers, 32 technical), plus `[Shots]`, `[GameSettings]` and the per-preset cutting paces |
+| Settings page | 28 |
+| In the INI | 59 ([General] 1, [Director] 13, [Camera] 3, [Interface] 4, [SceneFilming] 7, [Debug] 12, [Advanced] 19) |
+| Hidden settings | 56 (20 preset numbers, 32 technical, and the 4 marked Hidden in the section tables above), plus `[Shots]`, `[GameSettings]` and the per-preset cutting paces |

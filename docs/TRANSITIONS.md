@@ -1,7 +1,7 @@
 # Starts and exits: how the camera is handled
 
 Technical reference for how a conversation's camera starts and ends, with the numbers
-measured in testing. Kept up to date with every build (last updated: 1.0.0, 2026-11-25).
+measured in testing. Kept up to date with every build (last updated: 1.2.0, 2026-12-04: the third-person switch).
 Version notes in brackets say when something was found or changed; the full story is in
 [CHANGELOG.md](../CHANGELOG.md).
 
@@ -94,7 +94,35 @@ were dropped: [MEMORY.md](MEMORY.md).
 - **Settings:** `iStartMode` (first person), `iStartModeThirdPerson`, both 1: the first shot,
   placed against the prediction. 0 = your view first; 2 = your view, placed the same way.
 
-### From first person: your body
+### From first person: the switch to third person (1.2.0)
+
+- **What:** a conversation started from first person runs in third person, and you're back
+  in first person as it ends, an approach adapted from the original CCC (which switches
+  Skyrim to third person for its conversations). The game builds your full body itself; no
+  rebuild, so none of its side effects (the headless body on heavy setups, DarkStar
+  Astrodynamics' notes, the Starborn power's shortcut).
+- **Where:** two calls rewritten (`write_call<5>`, each checked to be the game's own call
+  first, so another mod already there turns the switch off and the rebuild below is used):
+  - the start: 102807 +0xCB4, its call to 113405 (the player camera's dialogue camera start):
+    `ForceThirdPerson()` first, if you're in first person and the view isn't locked;
+  - the end: 102808 +0xA5, its call to 113406 (what leaving the dialogue state calls):
+    `ForceFirstPerson()` after it, if this conversation was switched.
+  - A conversation ended some other way (no end call) is switched back after 0.5 s in
+    gameplay with no conversation, filming or menu (`SwitchBackIfMissed`).
+- **When your body counts as ready** (`StepSwitchWait`): sampled every 12 ms; after 40 ms,
+  three samples in a row with the head still (under 5 cm), at standing height (or above
+  0.5 m seated) and no pending 3D update; or 2 s at most. Ready in **53-131 ms** in the
+  2026-12-01 tests. Until then you're hidden and the opening shot is a single of them that
+  leaves you out of the picture (`Director::LeavesYouOut`: your head, chest, waist and
+  shoulders checked through its lens at the start and end of its move); you're shown from
+  the first cut after.
+- **When the rebuild is used instead:** the game has switched off changing view (some quest
+  scenes; the log "keeps first person (the body rebuild instead)"); a conversation starts
+  while this mod films people talking (the game is in third person then); the game didn't
+  switch; or the hooks couldn't be installed. `bThirdPersonSwitch=0` ([Debug], hidden) uses
+  the rebuild always, as in 1.1.
+
+### From first person: your body rebuilt (1.0-1.1; the fallback since 1.2.0)
 
 - **Why:** the game shows only the first-person body (arms, no head), so the mod asks for a
   model refresh while the dialogue camera is up, and the game builds the full body.
@@ -260,6 +288,11 @@ were dropped: [MEMORY.md](MEMORY.md).
     builder.
 
 ### First person
+
+Since 1.2.0, a conversation switched to third person ends in third person, and the end hook
+switches you back to first person right after the game's own end of its conversation camera
+(above); the exits were clean in the 2026-12-01 tests. What follows is for the conversations
+still on the rebuild.
 
 What happens on the switch:
 1. **The first first-person update after a conversation sets the camera's pitch to −68.13

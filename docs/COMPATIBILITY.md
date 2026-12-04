@@ -4,7 +4,7 @@ A working list for the Nexus page: which mods work with Cinematic Conversation C
 which don't, and what still needs a test. Grouped by how sure we are. Game version
 1.16.244; CCC SF 0.9.27 to 1.1.1.
 
-Last updated: 1.1.3 (2026-11-30: Horizon UI, DarkStar Astrodynamics).
+Last updated: 1.2.0 (2026-12-04: DarkStar Astrodynamics fixed).
 
 ## What CCC SF touches (why some mods matter and most don't)
 
@@ -52,9 +52,10 @@ listed here).
 
 | Mod | Area | What happens |
 | --- | --- | --- |
-| [Player Voice - Male And Female - English And German](https://www.nexusmods.com/starfield/mods/18804) | Your character's voice | Works, and your face's expressions go well with it (players on Nexus). Reported: your voice gets quieter when the camera is far from you (with Ikande in Ops); on the Roadmap |
+| [Player Voice - Male And Female - English And German](https://www.nexusmods.com/starfield/mods/18804) | Your character's voice | Works, and your face's expressions go well with it (players on Nexus). Your voice getting quieter when the camera was far from you (with Ikande in Ops) is fixed since 1.1.3: you hear from your character's head (`bListenFromYou`) |
 | [AutoZoom](https://www.nexusmods.com/starfield/mods/10543) (Nexus mod 10543: the plugin `AutoZoom.esm` that switches you to first person when you load into an interior and back to third person outside; not the other zoom mods of similar names) | Camera, first and third person | Conversations and filming people talking work (0.9.29), but in the 1.0 test it caused unexpected freezes of your character's body and of the ship. Use it with that in mind, or leave it off |
-| [DarkStar Astrodynamics](https://www.nexusmods.com/starfield/mods/9458) | Its notes in your inventory | Works, but its notes are taken out and given back at the start of each conversation started from first person (a stutter and item messages; Jimmbalaya on Nexus, confirmed 1.1.3): set off by the rebuild of your full body, which conversations from third person don't need. Starting them from third person avoids it. On the Roadmap |
+| [Player Dialogue Overhaul](https://www.nexusmods.com/starfield/mods/18966) | Your character speaking replies aloud; its own dialogue camera | Its voice works with CCC SF's camera when its camera is left off (`bCameraWhileSpeaking=0`, `bCameraWhileChoosing=0`; PanConKes0 on Nexus). With its camera on, two mods drive the same camera: use one or the other |
+| [DarkStar Astrodynamics](https://www.nexusmods.com/starfield/mods/9458) | Its notes in your inventory | Works. Up to 1.1.3 its notes were taken out and given back at the start of each conversation started from first person (a stutter and item messages; Jimmbalaya on Nexus): set off by the rebuild of your full body. Fixed in 1.2.0, where those conversations switch to third person instead (tested 2026-12-01). Where the rebuild is still used (some quest scenes that lock the view) it can still happen |
 
 ## Likely compatible (untested)
 
@@ -70,11 +71,6 @@ listed here).
 | Camera Noise and Head Bob Edition | Camera | Reported incompatible by a player (1.1.0). On the Roadmap: why, and whether they can work together |
 | [Player Camera during dialogue](https://www.nexusmods.com/starfield/mods/17856) | Dialogue camera | Another dialogue camera mod (and one CCC SF builds on): use one or the other |
 
-## Likely incompatible: other dialogue camera mods
-
-| Mod | Area | Why |
-| --- | --- | --- |
-| [Player Dialogue Overhaul](https://www.nexusmods.com/starfield/mods/18966) | Your character speaking replies aloud; the dialogue camera | Untested. Its camera switches the game's own dialogue camera between you and the NPC, which CCC SF drives too: use one or the other for the camera (it has `bCameraWhileSpeaking=0` and `bCameraWhileChoosing=0` to leave the camera alone; whether its voice then works alongside CCC SF is to be tested). Its own code (GPL, 0.47.1), not CCC SF's |
 
 ## Likely incompatible (untested)
 

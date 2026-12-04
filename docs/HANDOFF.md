@@ -63,17 +63,18 @@ Last updated: 1.2.0 (2026-12-01).
   compiler. Watch the run with `gh run watch` and read errors with `gh run view --log-failed`
   (in the cloud session GitHub's GraphQL is refused: use the REST API, `gh api
   repos/{owner}/{repo}/actions/runs`, `.../releases`).
-- Versions (the user, 2026-11-26): test builds after 1.0 are 1.0.x (`xmake.lua` bumped with
-  each test round's first code change, the CHANGELOG entry marked "test build"); the next public
-  release is 1.1.0 (set the version to 1.1.0, write its CHANGELOG entry gathering the 1.0.x
-  ones, then the tag).
+- Versions (the user, 2026-11-26): test builds go under the next version (`xmake.lua` bumped
+  with each test round's first code change, the CHANGELOG entry marked "test build" or
+  "unreleased (in testing)"); a public release gets its CHANGELOG entry dated, then the tag.
+  After 1.2.0 the next is 1.2.1. A version tested but held back (1.1.4) goes out in the next
+  one, and the CHANGELOG says so.
 - Releases: a `v` tag (`v1.0.0`) builds the versioned release zip, checked against the
   version in `xmake.lua`; pushed only when the user says "tag it". From the cloud session a
   tag push was refused (HTTP 403, 2026-11-25; branch pushes work), so the user pushes the tag.
 - The session's stop hook flags the owner-authored commits as "Unverified" and asks for them to
   be re-authored as Claude: they stay the owner's (the rule above); say so briefly and go on.
 
-## Where things stand (2026-12-01, 1.2.0)
+## Where things stand (2026-12-04, 1.2.0)
 
 - 1.2.0 (released 2026-12-01, tested by the user): 1.1.4 was never released (the user, 2026-12-01: the headless body on
   heavy setups too significant); its changes go out in 1.2.0 with the third-person switch:
@@ -87,8 +88,12 @@ Last updated: 1.2.0 (2026-12-01).
   (StepSwitchWait), shown from the first cut. The actor fade near the game's camera off while
   filming (fActorFadeOutLimit:Camera = -fActorFadeOutBoundMax:Camera; zeroing the cap made you
   see-through: 73303 reads it too). Your look at the speaker (102223, priority 3, found from the
-  Papyrus SetLookAt native 116764). Next, 1.2.1: the exit in group conversations, focus in long
-  group shots.
+  Papyrus SetLookAt native 116764). The settings page's Experimental switch and "Fix my
+  character's body" button went (the switch made them unneeded; `bThirdPersonSwitch` is
+  hidden, [Debug]). Docs reviewed for 1.2.0 on 2026-12-04 (README, INI comments, INI_SETTINGS,
+  TRANSITIONS, COMPATIBILITY, CREDITS). Next, 1.2.1: the exit in group conversations, focus in
+  long group shots; then presets by location (exterior, interior, ship; the user, 2026-12-04,
+  from CCC's latest).
 - What 1.1.4 had (tested by the user): Next shot (`iShotKey`, default 65544 = D-pad
   right held 0.5 s; Director::NextShot) and Next preset (`iPresetKey`, U), each one binding,
   a key or 65536 + an XInput mask, recorded on the settings page (Director, On the fly;
@@ -97,7 +102,8 @@ Last updated: 1.2.0 (2026-12-01).
   ("seen from the lens", "the lens inside something": the Freestar guard's wall) and along the
   way the lens looks, to 0.4 m short of the subject ("where the lens looks": PlayerLow into
   Masako's desk); a cast reporting a hit with a clear fraction uses its safe point; the
-  settings page's "Fix my character's body" (Debug; one rebuild once the menu closes, "fix 1").
+  settings page's "Fix my character's body" (Debug; one rebuild once the menu closes, "fix 1";
+  removed in 1.2.0).
   Learned: the head node's world bound (+0x100) is 0.00 m always (the face isn't under the head
   bone), so it can't tell a missing face; DSA's notes come with any rebuild (flags 62 and 60
   tested). Next, 1.2.0: the body from first person by a real switch to third person around the
