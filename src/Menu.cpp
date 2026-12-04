@@ -28,7 +28,7 @@ namespace CCC::Menu
 			kFloat,   // a range
 			kOwnInt,  // -1 the preset's own, otherwise a range
 			kChoice,  // one of a list of words
-			kBinding  // a key or a controller button, recorded by pressing it (1.1.4)
+			kBinding  // a key or a controller button, recorded by pressing it (1.2.0)
 		};
 
 		struct Entry
@@ -47,6 +47,9 @@ namespace CCC::Menu
 		};
 
 		constexpr const char* kPresets[]{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
+		// Presets by place (1.2.1): the first choice writes nothing, so the Preset above applies.
+		constexpr const char* kSamePreset = N_("Same as Preset");
+		constexpr const char* kPlacePresets[]{ kSamePreset, "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
 		constexpr const char* kFocusStyles[]{ N_("Wide"), N_("Cinematic") };  // shown translated, written in English
 
 		// The player-facing settings (0.9.60-0.9.63, the INI review: the main choices; the rest is
@@ -68,11 +71,21 @@ namespace CCC::Menu
 				N_("Push-ins, drifts, cranes and the like, as each preset has them.") },
 			{ N_("Director"), N_("Shots and cutting"), "Director", "bTrue180", N_("180-degree rule"), Kind::kBool, 0, 1, nullptr,
 				N_("Keep the camera on one side of the line between you. Off: each person is shot over their own side.") },
-			// 1.1.4 (the user): one key or controller button for each, recorded here.
+			// 1.2.1 (the user; the idea from CCC 1.5.5's presets by situation).
+			{ N_("Director"), N_("Presets by place"), "Director", "sPresetInterior", N_("Indoors"), Kind::kChoice, 0, 0, nullptr,
+				N_("The preset for conversations indoors. Same as Preset: the Preset above."),
+				kPlacePresets },
+			{ N_("Director"), N_("Presets by place"), "Director", "sPresetExterior", N_("Outdoors"), Kind::kChoice, 0, 0, nullptr,
+				N_("The preset for conversations outdoors. Same as Preset: the Preset above."),
+				kPlacePresets },
+			{ N_("Director"), N_("Presets by place"), "Director", "sPresetShip", N_("Aboard a ship"), Kind::kChoice, 0, 0, nullptr,
+				N_("The preset for conversations aboard a ship, yours or another (before Indoors). Same as Preset: the Preset above."),
+				kPlacePresets },
+			// 1.2.0 (the user): one key or controller button for each, recorded here.
 			{ N_("Director"), N_("On the fly"), "Debug", "iShotKey", N_("Next shot"), Kind::kBinding, 0, 0, nullptr,
 				N_("Cuts to another camera angle now, while a conversation is filmed. Click, then press a key or hold a controller button (a button works held half a second, in conversations only).") },
 			{ N_("Director"), N_("On the fly"), "Debug", "iPresetKey", N_("Next preset"), Kind::kBinding, 0, 0, nullptr,
-				N_("Switches to the next preset until the game is restarted (the Preset setting is the one it starts with). Click, then press a key or hold a controller button (a button works held half a second, in conversations only).") },
+				N_("Switches to the next preset until the game is restarted (the Preset setting is the one it starts with); with presets by place set, for this conversation only. Click, then press a key or hold a controller button (a button works held half a second, in conversations only).") },
 			{ N_("Director"), N_("Close-ups of NPCs"), "Director", "bEmotionCloseUpsNpc", N_("Emotion close-ups"), Kind::kTri, 0, 0, nullptr,
 				N_("A close-up of the speaker on lines with an expression: always on strong ones, now and then on milder ones (how often is the preset's). The preset's own: none in Standard and Room, strong lines only in Close, every tier in CCC SF's presets.") },
 			{ N_("Director"), N_("Close-ups of NPCs"), "Director", "bPersuasionBeatNpc", N_("Hold on the NPC's answer"), Kind::kBool, 0, 1, nullptr,
@@ -305,6 +318,9 @@ namespace CCC::Menu
 					return buffer;
 				}
 			case Kind::kChoice:
+				if (a_text.empty() && !a_entry.choices.empty() && a_entry.choices[0] == kSamePreset) {
+					return T(kSamePreset);
+				}
 				return T(a_text.c_str());
 			case Kind::kBinding:
 				return BindingName(AsInt(a_text, 0));
@@ -375,7 +391,7 @@ namespace CCC::Menu
 
 		// ---- Drawing ------------------------------------------------------------------------
 
-		// ---- Key and button bindings (1.1.4) ----------------------------------------------
+		// ---- Key and button bindings (1.2.0) ----------------------------------------------
 
 		struct ButtonName
 		{
@@ -669,7 +685,8 @@ namespace CCC::Menu
 						shown.push_back(T(choice));
 					}
 					if (ImGuiMCP::Combo(T(e.label), &pick, shown.data(), static_cast<int>(shown.size()))) {
-						Write(a_index, e.choices[static_cast<std::size_t>(pick)]);
+						const char* choice = e.choices[static_cast<std::size_t>(pick)];
+						Write(a_index, choice == kSamePreset ? std::string{} : std::string{ choice });
 					}
 					Help(e);
 					break;

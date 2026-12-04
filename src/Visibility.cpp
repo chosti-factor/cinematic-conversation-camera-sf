@@ -100,7 +100,7 @@ namespace CCC::Visibility
 			return "no 3D";
 		}
 		auto* head = HeadNode(root);
-		// 1.1.4: and how big each is (their world bounds' radius), for the headless body.
+		// 1.2.0: and how big each is (their world bounds' radius), for the headless body.
 		return std::format("root {} (bound {:.2f} m), head node {}", IsCulled(root) ? "HIDDEN" : "shown", root->worldBound.radius,
 			head ? std::format("{} (bound {:.2f} m)", IsCulled(head) ? "HIDDEN" : "shown", head->worldBound.radius) : std::string{ "MISSING" });
 	}

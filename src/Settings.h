@@ -16,10 +16,10 @@ namespace CCC
 		bool     showMessages{ false };  // on-screen messages: each line's expression tag and each shot (testing aid; off from 0.9.60)
 		float    messageSeconds{ 6.0f };  // how long a message stays in the top bar
 		static constexpr int kButtonBinding = 0x10000;
-		// Bindings (1.1.4): a Windows virtual-key code, or kButtonBinding + an XInput button mask
+		// Bindings (1.2.0): a Windows virtual-key code, or kButtonBinding + an XInput button mask
 		// (a controller button, held half a second in a conversation); 0 = none.
 		int      presetKey{ 0x55 };       // switches presets on the fly (U), 0.8.3
-		int      shotKey{ 0x10008 };      // another angle now (D-pad right), 1.1.4
+		int      shotKey{ 0x10008 };      // another angle now (D-pad right), 1.2.0
 		float    conversationLens{ -1.0f };  // the conversation lens, degrees (-1 = the preset's own)
 		bool     filmConversations{ true }; // film people talking near you (the listen key)
 		int      listenKey{ 0x4E };          // virtual-key code, 0 = no prompt or key (N)
@@ -105,12 +105,43 @@ namespace CCC
 		// [Director] CCC's shot library and cutting rules.
 		bool        director{ true };
 		std::string preset{ "Starborn" };  // the default since 1.1.3 (Nebula from 0.9.26, Standard before)
+		// Presets by place (1.2.1, the user; the idea from CCC 1.5.5's presets by situation): the
+		// preset for a conversation indoors, outdoors or aboard a ship. Empty (or not a preset's
+		// name) = sPreset.
+		std::string presetInterior;
+		std::string presetExterior;
+		std::string presetShip;
 		// How lively the cutting is, relative to the preset's own rhythm (0.9.8; replaced the
 		// named cutting styles): -2 calmest .. 0 the preset's own .. +2 liveliest.
 		float       cuttingPace{ 0.0f };  // -2 to +2 in steps of 0.5 (0.9.26; whole steps before, iCuttingPace)
 		// Each preset's own pace (0.9.27): fCuttingPace<Preset> (fCuttingPaceNebula...); NaN = not
 		// set, fCuttingPace applies. In the order of kPresetNames.
 		static constexpr std::array<const char*, 7> kPresetNames{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
+		// A preset's place in kPresetNames (any case, spaces ignored), or -1.
+		[[nodiscard]] static int PresetIndex(std::string_view a_name)
+		{
+			std::string name;
+			for (const char c : a_name) {
+				if (c != ' ') {
+					name.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+				}
+			}
+			for (std::size_t i = 0; i < kPresetNames.size(); ++i) {
+				std::string known{ kPresetNames[i] };
+				for (auto& c : known) {
+					c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+				}
+				if (known == name) {
+					return static_cast<int>(i);
+				}
+			}
+			return -1;
+		}
+		// Any of the presets by place set (1.2.1).
+		[[nodiscard]] bool PresetsByPlace() const
+		{
+			return PresetIndex(presetInterior) >= 0 || PresetIndex(presetExterior) >= 0 || PresetIndex(presetShip) >= 0;
+		}
 		std::array<float, 7> cuttingPaces{ std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN(),
 			std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() };
 		// The pace in use for a preset (any case): its own, or fCuttingPace.

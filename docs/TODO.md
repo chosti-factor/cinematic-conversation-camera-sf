@@ -316,6 +316,23 @@ Wednesday the 25th, about two days earlier.
       and ships to start with; later per city, type of POI or type of planet. Adapted from the
       latest original CCC's presets by location. First: how CCC does it, and how this mod can
       tell where you are (interior cell, your ship or another ship, planet or space).
+      The user's choices (2026-12-04): three settings (not CCC's rule files yet); Next preset for
+      that conversation only when any is set; any ship you're aboard. CCC 1.5.5 does it with
+      preset files carrying "when"/"unless"/"priority" rules (PresetRules.h, Situational.cpp:
+      inside, location and its parents' names and keywords, time, weather, who, race, faction,
+      keyword, conversation, chance), put on for one conversation and taken off after.
+      Written (1.2.1 build): sPresetInterior/sPresetExterior/sPresetShip ([Director], settings
+      page Director, Presets by place, "Same as Preset" = empty); the place read on the main
+      thread every 250 ms outside conversations (Director::SetPlace): aboard a ship = the
+      game's IsInSpaceship condition's function, 119881 (TESObjectREFR::GetSpaceship, checked:
+      the condition 0x1338 calls it with dl=1 on its subject and returns 1 on non-null),
+      checked first; then the cell's interior flag. Director::ChoosePreset at Reset: the key's
+      choice for this conversation, else the place's, else sPreset; the log "Director: preset X
+      (indoors, sPresetInterior)". To test: each of the three, the Next preset key (this
+      conversation only, then back), the settings page's choices and Default button; the log's
+      "Place: ..." (detailed log) in the Lodge, Akila outdoors, your ship landed and in space,
+      the Vigilance, the Eye and the Key (stations: do they count as ships?), and an outpost.
+      Later: per city, kind of place (location keywords up the parent chain, as CCC) or planet.
 - [x] (closed with the 1.2.0 release) The exit in 3+ person conversations: cut to your view from a shot of someone across the room
       (15:53:21: ended on Camden, you 2.5 m from Masako). Options offered: as is; a short shot of
       the one you stand with first (group scenes only); a quick dip to black.

@@ -21,6 +21,43 @@ namespace CCC::Director
 		// Starfield's dialogue camera lens (horizontal degrees), measured in 0.3.28.
 		constexpr float kLens = 29.58f;  // the game's 30 degree setting, as drawn
 
+		// Presets by place (1.2.1). Indices into Settings::kPresetNames; -1 = none.
+		std::atomic<int> g_place{ 0 };               // Place, set on the main thread
+		std::atomic<int> g_presetIndex{ -1 };        // the preset in use; -1 = sPreset as written
+		std::atomic<int> g_conversationPreset{ -1 };  // the Next preset key's, for this conversation
+
+		// The preset in use, lower case.
+		std::string PresetLower()
+		{
+			const int   index = g_presetIndex.load(std::memory_order_acquire);
+			std::string preset{ index >= 0 ? Settings::kPresetNames[static_cast<std::size_t>(index)] : Settings::Get().preset };
+			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			return preset;
+		}
+
+		// Which preset this conversation uses, and why (for the log): the Next preset key's
+		// choice for it, the one for where you are, or sPreset.
+		std::string ChoosePreset(std::string& a_from)
+		{
+			const auto& s = Settings::Get();
+			int         index = g_conversationPreset.load(std::memory_order_acquire);
+			if (index >= 0) {
+				a_from = "the Next preset key, for this conversation";
+			} else {
+				const auto place = static_cast<Place>(g_place.load(std::memory_order_acquire));
+				const auto& byPlace = place == Place::kShip ? s.presetShip : place == Place::kInterior ? s.presetInterior : s.presetExterior;
+				index = Settings::PresetIndex(byPlace);
+				if (index >= 0) {
+					a_from = place == Place::kShip ? "aboard a ship, sPresetShip" : place == Place::kInterior ? "indoors, sPresetInterior" : "outdoors, sPresetExterior";
+				} else {
+					index = Settings::PresetIndex(s.preset);
+					a_from = s.PresetsByPlace() ? std::string{ place == Place::kShip ? "aboard a ship" : place == Place::kInterior ? "indoors" : "outdoors" } + ", sPreset" : "sPreset";
+				}
+			}
+			g_presetIndex.store(index, std::memory_order_release);
+			return PresetLower();
+		}
+
 		// The lens the shots are framed for: the game's, or fConversationLens (0.8). The 0.8.0
 		// log showed the game hands its set-FOV the 29.6 degrees drawn (not the setting's 30),
 		// so the lens set there is the lens drawn.
@@ -28,9 +65,7 @@ namespace CCC::Director
 
 		bool PresetIs(const char* a_name)
 		{
-			std::string preset{ Settings::Get().preset };
-			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			return preset == a_name;
+			return PresetLower() == a_name;
 		}
 
 		// One of CCC's own presets (Standard, Close, Room).
@@ -988,11 +1023,10 @@ namespace CCC::Director
 	{
 		// The preset's shots, distance caps and room shot limits (from Reset, and from the
 		// preset key mid-conversation, 0.8.3). Returns its name, lower case.
-		std::string ApplyPreset(float& presetIndoor, float& presetOutdoor)
+		std::string ApplyPreset(float& presetIndoor, float& presetOutdoor, std::string& a_from)
 		{
 			const auto& s = Settings::Get();
-			std::string preset{ s.preset };
-			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			std::string preset = ChoosePreset(a_from);
 			// Each preset's own camera distance caps (indoors, outdoors): as far as its widest
 			// shot wants at Starfield's lens, now that obstacle detection keeps the camera out of
 			// walls (Close: the over-the-shoulder, 4.8 m; Standard: the profile, 6.8 m, and
@@ -1090,7 +1124,7 @@ namespace CCC::Director
 		}
 
 		std::atomic<bool> g_presetSwitch{ false };
-		std::atomic<bool> g_shotSwitch{ false };  // 1.1.4: the next-shot key or button
+		std::atomic<bool> g_shotSwitch{ false };  // 1.2.0: the next-shot key or button
 
 		// On the Director's own thread: the preset key was pressed during a conversation.
 		void SwitchPresetNow(const Frame& a_frame)
@@ -1100,7 +1134,8 @@ namespace CCC::Director
 			}
 			const auto& s = Settings::Get();
 			float       indoor = 0.0f, outdoor = 0.0f;
-			const auto  preset = ApplyPreset(indoor, outdoor);
+			std::string from;
+			const auto  preset = ApplyPreset(indoor, outdoor, from);
 			auto*       player = RE::PlayerCharacter::GetSingleton();
 			const bool  interior = player && player->parentCell && player->parentCell->IsInterior();
 			const float playerCap = interior ? s.maxCameraDistance : s.maxCameraDistanceExterior;
@@ -1110,7 +1145,7 @@ namespace CCC::Director
 			g.player.shot.reset();
 			g.npc.changeDue = true;
 			g.player.changeDue = true;
-			REX::INFO("Director: preset switched to {} (camera at most {:.1f} m from the subject)", preset, g.maxDistance);
+			REX::INFO("Director: preset switched to {} ({}; camera at most {:.1f} m from the subject)", preset, from, g.maxDistance);
 			(void)a_frame;
 		}
 	}
@@ -1118,6 +1153,31 @@ namespace CCC::Director
 	void SwitchPreset()
 	{
 		g_presetSwitch.store(true);
+	}
+
+	void SetPlace(Place a_place)
+	{
+		g_place.store(static_cast<int>(a_place), std::memory_order_release);
+		// Between conversations, the preset the next one will take, so what's read before its
+		// Reset (the lens on its first frames) is already that preset's.
+		const auto& s = Settings::Get();
+		const auto& byPlace = a_place == Place::kShip ? s.presetShip : a_place == Place::kInterior ? s.presetInterior : s.presetExterior;
+		int         index = Settings::PresetIndex(byPlace);
+		if (index < 0) {
+			index = Settings::PresetIndex(s.preset);
+		}
+		g_presetIndex.store(index, std::memory_order_release);
+	}
+
+	std::string PresetInUse()
+	{
+		const int index = g_presetIndex.load(std::memory_order_acquire);
+		return index >= 0 ? Settings::kPresetNames[static_cast<std::size_t>(index)] : Settings::Get().preset;
+	}
+
+	void SetConversationPreset(int a_index)
+	{
+		g_conversationPreset.store(a_index, std::memory_order_release);
 	}
 
 	void NextShot()
@@ -1129,7 +1189,9 @@ namespace CCC::Director
 	{
 		const auto& s = Settings::Get();
 		float       presetIndoor = 7.0f, presetOutdoor = 10.5f;
-		const auto  preset = ApplyPreset(presetIndoor, presetOutdoor);
+		g_conversationPreset.store(-1, std::memory_order_release);  // a new conversation picks by place again (1.2.1)
+		std::string from;
+		const auto  preset = ApplyPreset(presetIndoor, presetOutdoor, from);
 		g_presetSwitch.store(false);
 		g_shotSwitch.store(false);
 		g.current.reset();
@@ -1168,8 +1230,8 @@ namespace CCC::Director
 		g.clearance = {};
 		g.skipped.clear();
 		gp = PlainIntense{};
-		REX::INFO("Director: preset {}, {}: camera at most {:.1f} m from the subject ({}); cutting pace {:+.1f} ({}% fresh angle per turn, new angle every {}-{} lines, hold at least {:.1f} s)",
-			preset, interior ? "interior" : "exterior", g.maxDistance, capFrom, g.pace, g.freshAngleChance, g.minLines, g.maxLines, g.shortestHold);
+		REX::INFO("Director: preset {} ({}), {}: camera at most {:.1f} m from the subject ({}); cutting pace {:+.1f} ({}% fresh angle per turn, new angle every {}-{} lines, hold at least {:.1f} s)",
+			preset, from, interior ? "interior" : "exterior", g.maxDistance, capFrom, g.pace, g.freshAngleChance, g.minLines, g.maxLines, g.shortestHold);
 		REX::INFO("Settings in effect: focus on the person in shot {}, focus style {} (wide beyond {:.1f} m), emotion close-ups {} ({}% extreme): {}",
 			s.focusOnSubject ? "on" : "off", s.deepFocusLongShots ? "Wide" : "Cinematic", s.deepFocusBeyond, EmotionCloseUps() == 0 ? "off" : EmotionCloseUps() == 3 ? "strong lines only" : "on", ExtremeCloseUpChanceNpc(),
 			std::format("mild {}% ({}), medium {}% ({}), strong {}% ({})", s.closeUpChanceMild, s.closeUpEmotionsMild, s.closeUpChanceMedium, s.closeUpEmotionsMedium,
@@ -1471,7 +1533,7 @@ namespace CCC::Director
 				}
 				g.intensePending = false;
 			} else if (g_shotSwitch.load() && g.current) {
-				// 1.1.4 (Chronicles5 on Nexus): another angle now, on the key or the controller's
+				// 1.2.0 (Chronicles5 on Nexus): another angle now, on the key or the controller's
 				// button; this person's angle until it's due a new one anyway.
 				g_shotSwitch.store(false);
 				if (const auto pick = Pick(a_frame)) {
@@ -1690,8 +1752,7 @@ namespace CCC::Director
 			if (s.conversationLens >= 0.0f) {
 				return 0.0f;  // the game's
 			}
-			std::string preset{ s.preset };
-			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			const std::string preset = PresetLower();
 			return preset == "frontier" || preset == "starborn" || preset == "constellation" || preset == "nebula" ? 37.5f : 45.0f;
 		}
 	}
@@ -1779,16 +1840,13 @@ namespace CCC::Director
 	{
 		bool CccPreset()
 		{
-			std::string preset{ Settings::Get().preset };
-			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			const std::string preset = PresetLower();
 			return preset.empty() || preset == "standard" || preset == "close" || preset == "room";
 		}
 
 		bool ClosePreset()
 		{
-			std::string preset{ Settings::Get().preset };
-			std::ranges::transform(preset, preset.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			return preset == "close";
+			return PresetLower() == "close";
 		}
 	}
 

@@ -5,6 +5,18 @@ All notable changes to Cinematic Conversation Camera SF, newest first. The forma
 (a beta); every 0.x version was an alpha test build. "Diagnostic" items only add information
 to the log for testing.
 
+## 1.2.1 - unreleased (in testing)
+
+### Added
+- **Presets by place:** a preset of its own for conversations indoors, outdoors and aboard a
+  ship (yours or another), on the settings page (Director, Presets by place) or in the INI
+  (`sPresetInterior`, `sPresetExterior`, `sPresetShip`; empty = `sPreset`). Aboard a ship
+  comes first, then indoors or outdoors. Each conversation keeps the preset it started with,
+  and with any of these set, Next preset changes the preset for that conversation only. The
+  idea is adapted from the original Cinematic Conversation Camera 1.5.5's presets by
+  situation, by hashhbbrown. Per city, kind of place or planet may follow. The log names the
+  preset and why ("indoors, sPresetInterior").
+
 ## 1.2.0 - 2026-12-01 (public beta)
 
 ### Changed

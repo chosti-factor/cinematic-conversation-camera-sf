@@ -52,9 +52,9 @@ namespace CCC::Director
 		bool  pastNear{ false };                                 // the line touched the near person, and was checked beyond them
 		bool  bystander{ false };                                // blocked by someone standing still, not by the scenery
 		bool  besideLens{ false };                               // blocked just beside the lens, off the line to the face (1.1.3)
-		bool  fromLens{ false };                                 // found only by the cast back from the lens to the face (1.1.4)
-		bool  insideSomething{ false };                          // the lens itself is inside or against something (1.1.4)
-		bool  alongView{ false };                                // blocked on the way the lens looks, below or above the face (1.1.4)
+		bool  fromLens{ false };                                 // found only by the cast back from the lens to the face (1.2.0)
+		bool  insideSomething{ false };                          // the lens itself is inside or against something (1.2.0)
+		bool  alongView{ false };                                // blocked on the way the lens looks, below or above the face (1.2.0)
 		bool  fallbackOk{ false };                               // blocked, but pulled in to limit it still makes a shot when nothing else fits
 	};
 	using ObstacleTest = Clearance (*)(const RE::NiPoint3& a_subjectHead, const RE::NiPoint3& a_camera, const RE::NiPoint3& a_nearHead, bool a_overShoulder, const RE::NiPoint3* a_lookAt);
@@ -64,6 +64,21 @@ namespace CCC::Director
 
 	// Call when a conversation starts (reads the INI's preset and per-shot settings).
 	void Reset();
+
+	// Presets by place (1.2.1): where you are, from the main thread outside conversations; a
+	// conversation takes sPresetShip, sPresetInterior or sPresetExterior for it, else sPreset.
+	enum class Place : int
+	{
+		kExterior = 0,
+		kInterior = 1,
+		kShip = 2
+	};
+	void SetPlace(Place a_place);
+	// The preset in use (as in Settings::kPresetNames; sPreset as written before a conversation).
+	[[nodiscard]] std::string PresetInUse();
+	// The Next preset key with presets by place on: this conversation only (any thread); the
+	// next conversation picks by place again.
+	void SetConversationPreset(int a_index);
 
 	// The camera for this frame, or nullopt when no setup fits (the caller falls back to
 	// its plain over-the-shoulder shot).
@@ -85,7 +100,7 @@ namespace CCC::Director
 	void SwitchPreset();
 
 	// The next-shot key or button was pressed (any thread): another angle of whoever is in
-	// shot on the Director's next frame (1.1.4).
+	// shot on the Director's next frame (1.2.0).
 	void NextShot();
 
 	// The conversation lens wanted, degrees: fConversationLens, or the preset's own (CCC's

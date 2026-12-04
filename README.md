@@ -81,8 +81,13 @@ New stuff compared to CCC (1.5.0)
   own camera; someone sitting low is never taken for one. Quest scenes you take part in (someone walks up and starts talking, several
   people taking turns) are filmed by this mod too; `bGameCameraInScenes=1` (the settings
   page's "Vanilla camera in quest scenes") leaves them to the game's vanilla camera instead.
+- **Presets by place** (1.2.1, adapted from CCC 1.5.5's presets by situation): a preset of
+  its own for conversations indoors, outdoors and aboard a ship (yours or another), on the
+  settings page (Director, Presets by place) or `sPresetInterior`, `sPresetExterior`,
+  `sPresetShip`; empty = `sPreset`.
 - **On the fly:** hold D-pad right on a controller for another camera angle (Next shot), and
-  press U for the next preset (Next preset). Either can be any key or controller button: on
+  press U for the next preset (Next preset; with presets by place set, for that conversation
+  only). Either can be any key or controller button: on
   the settings page (Director, On the fly), click it and press the one you want (`iShotKey`,
   `iPresetKey`).
 - **Testing messages** (off by default): each line's expression, your face's answer and the

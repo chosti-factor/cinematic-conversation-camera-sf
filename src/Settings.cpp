@@ -138,6 +138,9 @@ namespace CCC
 
 			a_s.director = ReadInt(a_path, L"Debug", L"bDirector", a_s.director ? 1 : 0) != 0;
 			a_s.preset = ReadString(a_path, L"Director", L"sPreset", a_s.preset);
+			a_s.presetInterior = ReadString(a_path, L"Director", L"sPresetInterior", a_s.presetInterior);
+			a_s.presetExterior = ReadString(a_path, L"Director", L"sPresetExterior", a_s.presetExterior);
+			a_s.presetShip = ReadString(a_path, L"Director", L"sPresetShip", a_s.presetShip);
 			// 0.9.8: the named cutting styles (sCuttingStyle) are gone; the cutting pace nudges the
 			// preset's own rhythm instead of replacing it. The fine-tuning keys override it (0 =
 			// the preset's own).

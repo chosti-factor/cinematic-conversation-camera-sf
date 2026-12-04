@@ -150,7 +150,7 @@ namespace CCC
 			std::chrono::steady_clock::time_point directLastSample{};
 			std::optional<RE::NiPoint3>           directLastHead{};
 			float                                 directStartHead{ 0.0f };  // head above feet when the rebuild was asked for (0.9.3)
-			bool                                  directBuildingLogged{ false };  // "the game is building your body" said (1.1.4)
+			bool                                  directBuildingLogged{ false };  // "the game is building your body" said (1.2.0)
 			bool                                  bodyReady{ true };         // safe to show the player
 			float                                 startFov{ 0.0f };          // the gameplay field of view at the start (0.8.18)
 			float                                 cutLens{ 0.0f };           // the lens last put on with the camera (0.9.51)
@@ -1453,7 +1453,7 @@ namespace CCC
 			if (!hit || !std::isfinite(a_fraction)) {
 				a_fraction = 1.0f;
 			}
-			// 1.1.4: a hit whose fraction reads clear (the fraction at +0x2B4 isn't always the
+			// 1.2.0: a hit whose fraction reads clear (the fraction at +0x2B4 isn't always the
 			// cast's: straight up it reads 0 while the safe point is right). The safe point the
 			// cast writes back into `to` says where it stopped.
 			if (hit && a_fraction >= 0.999f) {
@@ -1668,7 +1668,7 @@ namespace CCC
 					}
 				}
 			}
-			// 1.1.4 (the user's test, a Freestar guard: the camera went into a wall and a vent, every
+			// 1.2.0 (the user's test, a Freestar guard: the camera went into a wall and a vent, every
 			// shot having passed the check): the casts above all start at the face in shot, and
 			// a cast doesn't always see a surface from behind or from inside, so a lens standing
 			// behind a wall, or inside a vent or a pillar, can come out clear. Once more the
@@ -1696,7 +1696,7 @@ namespace CCC
 					}
 				}
 			}
-			// 1.1.4 (the user's test, Masako Imada at her desk: the low shot of you, PlayerLow,
+			// 1.2.0 (the user's test, Masako Imada at her desk: the low shot of you, PlayerLow,
 			// filled with a cabinet's side and then the desk, twice, every check clear): a low or
 			// high camera doesn't look at the face, it looks past it (at the chest, tilting up to
 			// the face), and the casts above all run to the face, over what's in the way below.
@@ -4299,7 +4299,7 @@ namespace CCC
 					if (waited < 1200) {
 						return;
 					}
-					// 1.1.4 (the user's test, Akila, Ethan Nash at Aggies, from first person: headless, the
+					// 1.2.0 (the user's test, Akila, Ethan Nash at Aggies, from first person: headless, the
 					// third time with the same pattern): the game took the request at once, then 1.2 s in
 					// your head was at 1.17 m, the body coming apart for the rebuild, and asking again
 					// then, and the camera cycle at 2 s, landed on a rebuild under way (that session's
@@ -5721,7 +5721,7 @@ namespace CCC
 		void UpdatePresetKey()
 		{
 			const auto& s = Settings::Get();
-			// 1.1.4 (the user): one binding each for the next shot and the next preset, a key or a
+			// 1.2.0 (the user): one binding each for the next shot and the next preset, a key or a
 			// controller button (Settings::kButtonBinding + the XInput mask; the settings page
 			// records either). A key acts as it goes down; a button held half a second, in a
 			// conversation this mod films only: in the dialogue menu the D-pad's left and right are
@@ -5764,7 +5764,7 @@ namespace CCC
 				a_state.wasDown = down;
 				return pressed;
 			};
-			// 1.1.4 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle now.
+			// 1.2.0 (Chronicles5 on Nexus: switch shots on the fly with the D-pad): another angle now.
 			static Binding shotState, presetState;
 			if (fired(shotState, s.shotKey, inConversation)) {
 				// 1.2.0 (code review): the plain shots (seated people, merchants) aren't the
@@ -5781,7 +5781,9 @@ namespace CCC
 			static bool wasDown = false;
 			if (down && !wasDown) {
 				constexpr std::array<const char*, 7> kOrder{ "Standard", "Close", "Room", "Frontier", "Starborn", "Constellation", "Nebula" };
-				std::string current{ s.preset };
+				// 1.2.1: with presets by place on, from the one this conversation uses, and for it only.
+				const bool  byPlace = s.PresetsByPlace();
+				std::string current{ byPlace ? Director::PresetInUse() : s.preset };
 				std::ranges::transform(current, current.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 				std::size_t next = 0;
 				for (std::size_t i = 0; i < kOrder.size(); ++i) {
@@ -5792,18 +5794,23 @@ namespace CCC
 						break;
 					}
 				}
-				Settings::SetPresetOverride(kOrder[next]);
+				if (byPlace) {
+					Director::SetConversationPreset(static_cast<int>(next));
+				} else {
+					Settings::SetPresetOverride(kOrder[next]);
+				}
 				Director::SwitchPreset();
 				g_remeasureRoom.store(true);
-				REX::INFO("Preset key: now {} (until the game is restarted; sPreset in the INI sets the one it starts with)", kOrder[next]);
-				// 1.1.4: say which, on screen (before, only with the testing messages on).
+				REX::INFO("Preset key: now {} ({})", kOrder[next], byPlace ? "this conversation; the next picks by place again" :
+				                                                         "until the game is restarted; sPreset in the INI sets the one it starts with");
+				// 1.2.0: say which, on screen (before, only with the testing messages on).
 				if (!s.showMessages) {
 					ShowHudMessage(std::format("Preset: {}", kOrder[next]));
 				}
 			}
 			wasDown = down;
 			if (s.showMessages) {
-				std::string label = std::format("PRESET: {}", Settings::Get().preset);
+				std::string label = std::format("PRESET: {}", Director::PresetInUse());
 				std::ranges::transform(label, label.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
 				Hud::SetPresetLabel(label);
 			}
@@ -6390,7 +6397,7 @@ namespace CCC
 				return;
 			}
 			const RE::NiPoint3 sh = *speakerHead, lh = *listenerHead;
-			// 1.1.4 (the user: filming from first person showed the empty space where you should be):
+			// 1.2.0 (the user: filming from first person showed the empty space where you should be):
 			// someone in the scene turns to talk to you. From first person you're hidden while it
 			// films (no full body of you is built), so a shot over your shoulder, or of you both, shows
 			// nobody there. Then only shots of them alone: close, three-quarter and medium, from your
@@ -6987,6 +6994,28 @@ namespace CCC
 					if (live && !g_menusLogged) {
 						g_menusLogged = true;
 						LogOpenMenus();
+					}
+				}
+
+				// Presets by place (1.2.1): where you are, a few times a second outside conversations
+				// (the one in progress keeps the preset it started with). Aboard a ship is the game's
+				// own IsInSpaceship condition (its function, 119881, on you; your ship or another).
+				if (!g_state.active) {
+					static std::chrono::steady_clock::time_point placeAt{};
+					static int                                   placeLogged = -1;
+					if (now - placeAt >= 250ms) {
+						placeAt = now;
+						if (auto* player = RE::PlayerCharacter::GetSingleton(); player && player->parentCell) {  // not while loading
+							const bool ship = player->GetSpaceship(true) != nullptr;
+							const bool interior = player->parentCell->IsInterior();
+							const auto place = ship ? Director::Place::kShip : interior ? Director::Place::kInterior : Director::Place::kExterior;
+							Director::SetPlace(place);
+							if (Settings::Get().debugLog && static_cast<int>(place) != placeLogged) {
+								placeLogged = static_cast<int>(place);
+								REX::INFO("Place: {} (for the presets by place)", ship ? (interior ? "aboard a ship (an interior cell)" : "aboard a ship (not an interior cell)") :
+								                                                  interior ? "indoors" : "outdoors");
+							}
+						}
 					}
 				}
 

@@ -4,7 +4,7 @@ Every setting the mod reads, where it goes, its default, and whether it's on the
 settings page or hidden. The INI explains each one in full; this is the reference. How the
 layout came about (the reviews, what moved where and why): [INI_HISTORY.md](INI_HISTORY.md).
 
-Last updated: 1.2.0 (2026-12-04).
+Last updated: 1.2.1 in testing (2026-12-04: presets by place).
 
 - **The INI:** `Data\SFSE\Plugins\CinematicConversationCameraSF.ini`. Your own changes go in
   `CinematicConversationCameraSF_user.ini` (same folder, same section names), which updates
@@ -32,6 +32,9 @@ Last updated: 1.2.0 (2026-12-04).
 | Setting | Default | Settings page | What it does |
 |---|---|---|---|
 | `sPreset` | Starborn | Director | The preset: Standard, Close, Room (CCC's); Frontier, Starborn, Constellation, Nebula (CCC SF's) |
+| `sPresetInterior` | (empty) | Director: Presets by place, Indoors | The preset for conversations indoors; empty = `sPreset` (1.2.1) |
+| `sPresetExterior` | (empty) | Director: Presets by place, Outdoors | The preset for conversations outdoors; empty = `sPreset` (1.2.1) |
+| `sPresetShip` | (empty) | Director: Presets by place, Aboard a ship | The preset for conversations aboard a ship, yours or another; before indoors and outdoors; empty = `sPreset` (1.2.1) |
 | `fCuttingPace` | 0 | Director | How lively the cutting is (also per preset: fCuttingPace<Preset>) |
 | `bTrue180` | 0 | Director | 180-degree rule |
 | `bCameraMoves` | 1 | Director | Camera moves (push-ins, drifts...) |
@@ -82,7 +85,7 @@ Last updated: 1.2.0 (2026-12-04).
 | `bDebugLog` | 0 | Debug | Detailed log, for bug reports |
 | `bShowMessages` | 0 | Debug | Testing messages |
 | `fMessageSeconds` | 6 |  | How long a testing message stays |
-| `iPresetKey` | 85 (U) | Director: Next preset | The preset key: a Windows virtual-key code, or 65536 + a controller button's XInput code (held half a second in a conversation); 0 = none. Recorded by pressing it on the settings page (1.2.0; the U key since 0.8.3) |
+| `iPresetKey` | 85 (U) | Director: Next preset | The preset key: a Windows virtual-key code, or 65536 + a controller button's XInput code (held half a second in a conversation); 0 = none. Recorded by pressing it on the settings page (1.2.0; the U key since 0.8.3). With any preset by place set, for that conversation only (1.2.1) |
 | `iShotKey` | 65544 (D-pad right, held) | Director: Next shot | The next-shot key: another camera angle now, in a conversation this mod films. A key or a button, as `iPresetKey` (1.2.0) |
 | `bObstacleCheck` | 1 |  | Avoid walls and objects |
 | `bAvoidBystandersNpc` | 1 |  | Avoid people in the way |
@@ -199,6 +202,6 @@ Fine-tuning found by testing, rarely worth changing. Add under the section shown
 
 | Where | How many |
 |---|---|
-| Settings page | 28 |
-| In the INI | 59 ([General] 1, [Director] 13, [Camera] 3, [Interface] 4, [SceneFilming] 7, [Debug] 12, [Advanced] 19) |
+| Settings page | 31 |
+| In the INI | 62 ([General] 1, [Director] 16, [Camera] 3, [Interface] 4, [SceneFilming] 7, [Debug] 12, [Advanced] 19) |
 | Hidden settings | 56 (20 preset numbers, 32 technical, and the 4 marked Hidden in the section tables above), plus `[Shots]`, `[GameSettings]` and the per-preset cutting paces |
