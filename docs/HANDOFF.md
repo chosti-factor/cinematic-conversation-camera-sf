@@ -9,12 +9,15 @@ Last updated: 1.2.0 (2026-12-01).
 
 ## Working rules
 
-- Ask before any push that changes more than `.md` files: every such push starts a GitHub
-  Actions build (Windows, xmake, CommonLibSF). Pushes to `main` also replace the rolling
-  "Test build" pre-release; pushes to other branches only build.
-- `.md`-only pushes don't build and can go out freely.
-- A fix for a build that failed can be pushed without asking (the user, 2026-11-20): only
-  the fix for the failure, nothing else in the same push.
+- Build on the user's PC, then push without asking (the user, 2026-12-12; the old rule to wait for
+  "push" was there because every push meant waiting for GitHub's build). Compile here before each
+  push and never push code that doesn't build. GitHub still builds each push (and `main` replaces
+  the rolling "Test build" pre-release): no need to wait for it, but fix it if it fails.
+- The local build (15-20 s in full, about 2 s for one file): xmake 3.1.3 in `C:\Program Files\xmake`
+  and Visual Studio's Build Tools. `xmake config -y -p windows -a x64 -m releasedbg`, then
+  `xmake build -y`; the DLL is in `build/windows/x64/releasedbg`. From Git Bash the `-p windows` is
+  needed, or xmake picks Git's own mingw.
+- Release tags are still only pushed when the user says "tag it".
 - Commit as the owner, before the first commit in a new workspace (it defaults to
   "Claude <noreply@anthropic.com>", which GitHub lists as a separate contributor):
   `git config user.name chosti-factor` and
@@ -59,8 +62,7 @@ Last updated: 1.2.0 (2026-12-01).
 - A pure SFSE DLL, no .esp. Minor versions mark milestones (0.6 obstacle detection, 0.7 the
   interface, 0.8 room shots, the lens and filming people talking, 0.9 polish and
   optimization); 1.0 is the public beta.
-- The code can't be compiled locally in the cloud workspace; the GitHub build is the
-  compiler. Watch the run with `gh run watch` and read errors with `gh run view --log-failed`
+- In a cloud workspace the code can't be compiled; there the GitHub build is the compiler. Watch the run with `gh run watch` and read errors with `gh run view --log-failed`
   (in the cloud session GitHub's GraphQL is refused: use the REST API, `gh api
   repos/{owner}/{repo}/actions/runs`, `.../releases`).
 - Versions (the user, 2026-11-26): test builds go under the next version (`xmake.lua` bumped
