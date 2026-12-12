@@ -432,11 +432,11 @@ log on (`bDebugLog=1`, or **Detailed log** on the settings page's Debug page).
 ## Building
 
 GitHub Actions builds every push (`.github/workflows/build.yml`). Locally: Visual
-Studio 2022 with C++ tools and [xmake](https://xmake.io), then
+Studio 2022 or later (or its Build Tools) with C++ and [xmake](https://xmake.io), then
 
 ```
 git clone --recurse-submodules <this repo>
-xmake config -m releasedbg
+xmake config -p windows -a x64 -m releasedbg
 xmake build
 ```
 
