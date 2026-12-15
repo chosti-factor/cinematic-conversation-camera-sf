@@ -9,6 +9,10 @@ Last updated: 1.2.0 (2026-12-01).
 
 ## Working rules
 
+- The `starfield-sfse-modding` skill (the user, 2026-12-14): use the one from the claude.ai plugin, the only copy to edit
+  (copies on the PC are refreshed from it). If a session learns something general (a game fact, a trap, a tool, a working
+  rule), it drafts the change to SKILL.md for the user to paste into the plugin. If the skill changed during a session,
+  reload it: a session keeps the text it loaded first.
 - Build on the user's PC, then push without asking (the user, 2026-12-12; the old rule to wait for
   "push" was there because every push meant waiting for GitHub's build). Compile here before each
   push and never push code that doesn't build. GitHub still builds each push (and `main` replaces
