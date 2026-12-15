@@ -7,7 +7,7 @@ and exits), [PRESETS.md](PRESETS.md), [REACTIONS.md](REACTIONS.md) and
 [EMOTIONS.md](EMOTIONS.md); the full story of each version is in
 [CHANGELOG.md](../CHANGELOG.md).
 
-Last updated: 1.2.0 (2026-12-04).
+Last updated: 1.2.1 in testing (2026-12-14: what the claude.ai chat of 2026-11-30 to 12-04 found and decided).
 
 **The code as it was before the pass:** commit `04abb04` (0.9.29). Any removed piece can be
 read back with `git show 04abb04:src/Plugin.cpp` (or `Settings.h`, `Settings.cpp`,
@@ -231,6 +231,92 @@ Showing you from frame 1 with the switch popped you in (2026-12-01 18:09), so th
 single stays, checked to leave you out (Director's LeavesYouOut), you shown from the first cut
 once StepSwitchWait says ready. The settings page's Experimental switch and "Fix my character's
 body" button (one rebuild once the menu closed) were taken out once the switch worked.
+
+## 1.2.0-1.2.1: findings, decisions and why (the claude.ai chat, 2026-11-30 to 12-04)
+
+Kept here when the work moved to Claude Code, so the reasoning isn't lost with the chat. The
+working notes (each test, each clip) are in TODO.md's 1.1.4, 1.2.0 and 1.2.1 sections.
+
+**Why 1.1.4 was never released.** It tested fine except that the headless body came back on a
+heavy setup (Player Dialogue Overhaul's loose voice files, Horizon). The user: too significant
+to ship and see more of it; a day spent on the third-person switch instead, and 1.1.4's work
+shipped inside 1.2.0. Before that, a code review of everything since 1.1.0 (bugs, and what the
+switch would touch); its fixes are in the 1.2.0 CHANGELOG.
+
+**Where the switch came from.** Asked how Player Dialogue Overhaul and the original CCC handle
+the body: CCC (Skyrim) switches to third person for its conversations. The user chose our own
+take on CCC's idea, found with our own reverse engineering, and not PDO's code (the user preferred
+not to ask for it, though on good terms with its author). Credit
+wording: "adapted from" the original CCC, never "ported", since none of its code is used for
+this. Assessment at the time: the body rebuild had many things built around it, so the switch
+went in beside it (bThirdPersonSwitch, then an Experimental switch on the settings page) rather
+than replacing it, and the rebuild became the fallback.
+
+**Why the rebuild stays as a fallback.** Asked whether to keep it or move it to MEMORY: kept,
+because the switch can't run everywhere: quest scenes that switch off changing view (g_viewLocked),
+a conversation starting while people talking are filmed (the game is in third person then),
+the two calls already taken by another mod, or bThirdPersonSwitch=0. bFixFirstPersonBodyPlayer
+now governs only that fallback.
+
+**The opening shot with the switch.** Showing you from frame 1 (the body is usually ready at
+the first sample) popped you in. The user's call: keep the safe opening singles, since slower
+setups may take longer to build the body, and only ever show you from a cut. LeavesYouOut
+checks an opening single against your head, chest, waist and shoulders through its own lens
+(tan(h/2) * 1.02 across, tan(h/2) / 1.7778 * 0.80 up and down, for the bars) at the start and
+end of its move; the fallback order is three-quarter, medium, close-up, then any.
+
+**The actor fade near the camera** (people dithering in for about a second after cuts; Masako,
+merchants). The game fades out any actor its own dialogue camera comes near (73306 +0x339 and
++0x754): within fActorFadeOutLimit:Camera (0.429) + min(the actor's bound radius,
+fActorFadeOutBoundMax:Camera 1.429), back in over fActorAlphaFadeSeconds (1.0). That camera,
+which this mod doesn't draw from, often stands close to the speaker. Tries:
+- v1, both settings at 0 while filming: Masako fine, but merchants still faded and your own
+  character went see-through in close shots (the wall through the face). 73303 also reads
+  BoundMax (+0x1DF, to pick which point the distance is measured from), so zeroing it broke
+  that. The user suspected our fix was making the merchants worse; right.
+- v2, only the limit, set to minus BoundMax (the near distance becomes radius - 1.429, so only
+  a camera inside someone counts), BoundMax untouched: nobody faded, merchants included, in
+  the release test (2026-12-01 19:14-19:37). The "different fade" leads noted for merchants
+  (BGSFadeManager, its vtable 394090/394092) weren't needed.
+- Cost: none worth measuring. It changes one game setting at the start of filming and puts it
+  back at the end; it affects only actors near the game's hidden dialogue camera. Actors far
+  from the camera never faded through this, so nothing far away is kept drawn that wasn't.
+  Skipped when [GameSettings] in the INI sets that key itself (the player's own tweak wins).
+
+**Your look at the speaker.** In conversations with three or more people your character kept
+looking (and turning) at whoever spoke last. The game's head tracking: 102223 =
+SetHeadtrack(process, actor, target, priority), 102225 = ClearHeadtrack(process, actor,
+priority, bool), found from the Papyrus natives SetLookAt (116764) and ClearLookAt (116677).
+Priority 3 is the game's own for dialogue, and 102808 clears it at the end, so nothing of ours
+lingers. Set every 250 ms or on a change of speaker: negligible cost.
+
+**Bindings (Next shot, Next preset).** Chronicles5 asked for "changing camera shots on the fly"
+with the D-pad; first misread as presets. Lesson: quote a player's request word for word in
+TODO before designing for it. The user's design: one key or button per action, set on the
+settings page by pressing it; D-pad right for Next shot, U for Next preset, D-pad left off.
+A button must be held 0.5 s and works only in conversations this mod films, because the D-pad
+also moves through the dialogue options. Settings::kButtonBinding (65536) + the XInput mask =
+a button. Next shot does nothing on the plain shots (seated people, merchants): they're one
+fixed angle.
+
+**Presets by place (1.2.1).** CCC 1.5.5 does "presets by situation" with preset files carrying
+when / unless / priority rules (inside, the location and its parents' names and keywords, time,
+weather, who, race, faction, keyword, conversation, chance), put on for one conversation and
+taken off after. CCC SF has no preset files yet, so the user chose three settings (indoors,
+outdoors, aboard a ship), Next preset for that conversation only while any is set, and any ship
+you're aboard. Aboard a ship = the game's own IsInSpaceship condition (opcode 0x1338; its
+function calls 119881, TESObjectREFR::GetSpaceship, with dl=1 on its subject, true on non-null),
+read on the main thread every 250 ms outside conversations. Space stations: unknown until
+tested. CCC's rule model is the plan for cities, kinds of place and planet types later.
+
+**Process lessons from the cloud sessions.**
+- Watching GitHub's build: match the run's head SHA to the commit just pushed; the newest run
+  in the list can be an older push's, and its result was once read as the new build's.
+- A scripted edit across several files should check every replacement before writing any; one
+  that stopped halfway left the CHANGELOG changed and TODO not.
+- A build that fails on a name used before its declaration (twice in 1.2.0: BindingName,
+  g_switchedForConversation): declare it earlier or forward-declare; Plugin.cpp's anonymous
+  namespace is long, so check the order before using a new global.
 
 ## Shots
 

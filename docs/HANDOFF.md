@@ -56,6 +56,8 @@ Last updated: 1.2.0 (2026-12-01).
     read back from. Read it before re-trying an idea.
   - docs/TODO.md (the working list to 1.0): ticked as items are done, items added as they come
     up; items moved to after 1.0 only on the user's call.
+  - CLAUDE.md (2026-12-14, when the work moved to Claude Code): what a new session reads first
+    and the rules that matter most; keep it short and in step with this list.
   - Each document has a "Last updated: version" line near the top; bump it whenever the
     document is checked against a build, even with nothing to change, so one that fell
     behind is easy to spot.
@@ -75,6 +77,23 @@ Last updated: 1.2.0 (2026-12-01).
   tag push was refused (HTTP 403, 2026-11-25; branch pushes work), so the user pushes the tag.
 - The session's stop hook flags the owner-authored commits as "Unverified" and asks for them to
   be re-authored as Claude: they stay the owner's (the rule above); say so briefly and go on.
+
+## Answers for players (Nexus)
+
+Answers that worked, to reuse:
+- **A browser warning on the download** (Firefox, 1.1.3): Google Safe Browsing flags new files
+  few people have downloaded, and SFSE plugins that patch game code can trip heuristics. The
+  zip is built by GitHub Actions from the public source and Nexus's scan marks it safe; give the
+  DLL's SHA-256 (`Get-FileHash`) so they can check it on VirusTotal. It cleared on its own as
+  downloads grew.
+- **The mod does nothing / no settings page:** start the game with sfse_loader.exe; the game is
+  1.16.244; the files in Data\SFSE\Plugins; then look for the mod's log in
+  Documents\My Games\Starfield\SFSE\Logs (no log = not loading; otherwise ask for it on
+  pastebin).
+- **A bug report:** ask for the detailed log (F1, Debug) from a session where it happened, the
+  mod list, and whether it happens with the mod off.
+- **Tactical Cover:** works out of the box in its newest version; older ones need
+  CinematicConversationCameraSF.dll added to `sCameraChainModules` in its INI.
 
 ## Where things stand (2026-12-04, 1.2.0)
 
