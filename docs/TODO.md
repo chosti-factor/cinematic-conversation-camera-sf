@@ -312,6 +312,21 @@ Wednesday the 25th, about two days earlier.
 
 ## To 1.2.1 (high priority, the user, 2026-12-01)
 
+- [ ] Open items carried over from the claude.ai chat (2026-12-01 to 12-04), written here when
+      the work moved to Claude Code:
+      - The 1.2.1 test build (presets by place) was pushed and built on 2026-12-04; no in-game
+        test reported yet (the test list is in the next item).
+      - Ship hails: after choosing an option, the subtitles and options fade at once. Seen with
+        Planets, Not Balls loaded as well; not yet known which mod. Not in COMPATIBILITY or
+        Known issues until it is.
+      - The user's own INI still had `iBodyUpdateFlags=60` from a test: back to 63 (or remove it).
+      - Nexus posts answered by 1.2.0 (Stormie and MemoryKill, FelipiComI, Jimmbalaya,
+        T90TankHero, Chronicles5, A2zlackz, Janrith), and three not about it (tilcir: the mod
+        not loading; neosquall777: no lip movement in dialogue, not the 0.9.43 bug; LAwburrrr:
+        lighting): replies drafted in the chat, the user posts them. Ask for neosquall777's and
+        tilcir's logs if they answer.
+      - An idea, not planned: lighting for conversations (a soft light on faces; LAwburrrr).
+
 - [ ] Presets by location (the user, 2026-12-04): a different preset for exteriors, interiors
       and ships to start with; later per city, type of POI or type of planet. Adapted from the
       latest original CCC's presets by location. First: how CCC does it, and how this mod can
